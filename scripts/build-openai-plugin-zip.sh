@@ -4,18 +4,24 @@
 # Only allowlisted files go in, so the upload never contains package.json,
 # openapi/ or the development .mcp.json at the repository root.
 #
-# Usage: build-openai-plugin-zip.sh <source-ref> <out-zip>
+# Usage: build-openai-plugin-zip.sh <source-ref> <out-zip> [plugin-name]
 #   <source-ref> may be any commit-ish. To include uncommitted changes to
 #   tracked files, pass "$(git stash create)" (falls back to HEAD when clean).
+#   [plugin-name] overrides `name` in the ZIP's plugin.json. The portal rejects
+#   an upload whose name differs from the existing plugin's, and a plugin
+#   created from an MCP URL gets a generated name (app-...). The name belongs to
+#   that portal entry, not to the repository, so it is passed in rather than
+#   committed; the repository keeps "freee-mcp" for the Codex marketplace.
 set -euo pipefail
 
-if [ "$#" -ne 2 ]; then
-  echo "usage: $0 <source-ref> <out-zip>" >&2
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+  echo "usage: $0 <source-ref> <out-zip> [plugin-name]" >&2
   exit 2
 fi
 
 source_sha=$(git rev-parse --verify "$1^{commit}")
 out_zip=$2
+plugin_name=${3:-}
 
 # Kept in sync with EXCLUDE_FROM_PLUGIN in build-claude-plugin-branch.sh: the
 # plugin directories flag the sign recipe's curl example as credential
@@ -54,6 +60,9 @@ link_to_main() {
 }
 
 manifest=$(git cat-file blob "$source_sha:.codex-plugin/plugin.json")
+if [ -n "$plugin_name" ]; then
+  manifest=$(jq --arg name "$plugin_name" '.name = $name' <<<"$manifest")
+fi
 mcp_url=$(jq -er '.mcpServers.freee.url' <<<"$manifest")
 
 git read-tree --empty
