@@ -20,14 +20,8 @@
     "shortDescription": "会話で freee のデータを確認・操作",
     "longDescription": "「今月の試算表を見せて」「未払いの請求書を一覧にして」のように話しかけるだけで、freee 会計・freee 請求書・freee 人事労務のデータを確認し、操作できます。\n\n試算表や損益計算書・貸借対照表の確認、取引や経費精算の登録、請求書・見積書の作成、従業員情報や勤怠の集計、工数実績の参照まで、ブラウザで freee を開き直すことなく会話の流れの中で進められます。\n\n接続は freee の OAuth 認証で行い、ログインしたアカウントに権限のある事業所のデータだけを扱います。データを登録・更新する操作は実行前に内容が示されるため、確認してから進められます。",
     "developerName": "freee株式会社",
-    "category": "Productivity",
-    "capabilities": [
-      "試算表・損益計算書・貸借対照表の確認",
-      "取引・経費精算の登録",
-      "請求書・見積書の作成",
-      "従業員情報・勤怠の集計",
-      "工数実績の参照"
-    ],
+    "category": "Finance",
+    "capabilities": [],
     "websiteURL": "https://corp.freee.co.jp/",
     "supportURL": "https://support.freee.co.jp/",
     "privacyPolicyURL": "https://www.freee.co.jp/privacy_policy/",
