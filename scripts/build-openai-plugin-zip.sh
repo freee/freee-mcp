@@ -4,7 +4,7 @@
 # Only allowlisted files go in, so the upload never contains package.json,
 # openapi/ or the development .mcp.json at the repository root.
 #
-# Usage: build-openai-plugin-zip.sh <source-ref> <out-zip> [plugin-name]
+# Usage: build-openai-plugin-zip.sh [--no-skills] <source-ref> <out-zip> [plugin-name]
 #   <source-ref> may be any commit-ish. To include uncommitted changes to
 #   tracked files, pass "$(git stash create)" (falls back to HEAD when clean).
 #   [plugin-name] overrides `name` in the ZIP's plugin.json. The portal rejects
@@ -12,16 +12,32 @@
 #   created from an MCP URL gets a generated name (app-...). The name belongs to
 #   that portal entry, not to the repository, so it is passed in rather than
 #   committed; the repository keeps "freee-mcp" for the Codex marketplace.
+#   --no-skills leaves skills/ out and drops `skills` from plugin.json, giving
+#   an MCP-only package.
+#
+# Icons referenced from interface (logo, composerIcon and their dark variants)
+# are copied to ./assets/ in the ZIP, the location the package guide
+# recommends, and the paths in plugin.json are rewritten to match.
 set -euo pipefail
 
-if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-  echo "usage: $0 <source-ref> <out-zip> [plugin-name]" >&2
+usage="usage: $0 [--no-skills] <source-ref> <out-zip> [plugin-name]"
+include_skills=1
+args=()
+for arg in "$@"; do
+  case $arg in
+    --no-skills) include_skills=0 ;;
+    -*) echo "$usage" >&2; exit 2 ;;
+    *) args+=("$arg") ;;
+  esac
+done
+if [ "${#args[@]}" -lt 2 ] || [ "${#args[@]}" -gt 3 ]; then
+  echo "$usage" >&2
   exit 2
 fi
 
-source_sha=$(git rev-parse --verify "$1^{commit}")
-out_zip=$2
-plugin_name=${3:-}
+source_sha=$(git rev-parse --verify "${args[0]}^{commit}")
+out_zip=${args[1]}
+plugin_name=${args[2]:-}
 
 # Kept in sync with EXCLUDE_FROM_PLUGIN in build-claude-plugin-branch.sh: the
 # plugin directories flag the sign recipe's curl example as credential
@@ -65,17 +81,44 @@ if [ -n "$plugin_name" ]; then
 fi
 mcp_url=$(jq -er '.mcpServers.freee.url' <<<"$manifest")
 
+package_version=$(git cat-file blob "$source_sha:package.json" | jq -r .version)
+
 git read-tree --empty
-git read-tree --prefix=skills/ "$source_sha:skills"
-for path in "${EXCLUDE_FROM_PLUGIN[@]}"; do
-  if [ "$(git cat-file -t "$source_sha:$path" 2>/dev/null)" != blob ]; then
-    echo "error: $path is in EXCLUDE_FROM_PLUGIN but is not a file in $source_sha" >&2
+if [ "$include_skills" -eq 1 ]; then
+  git read-tree --prefix=skills/ "$source_sha:skills"
+  for path in "${EXCLUDE_FROM_PLUGIN[@]}"; do
+    if [ "$(git cat-file -t "$source_sha:$path" 2>/dev/null)" != blob ]; then
+      echo "error: $path is in EXCLUDE_FROM_PLUGIN but is not a file in $source_sha" >&2
+      exit 1
+    fi
+  done
+  git update-index --force-remove -- "${EXCLUDE_FROM_PLUGIN[@]}"
+  link_to_main skills/freee-api-skill/SIGN-GUIDE.md recipes/sign-document-operations.md \
+    skills/freee-api-skill/recipes/sign-document-operations.md
+  # SKILL.md treats a missing VERSION.md as a development build.
+  add_text skills/freee-api-skill/VERSION.md "freee-mcp version: $package_version"
+else
+  manifest=$(jq 'del(.skills)' <<<"$manifest")
+fi
+
+# Copy each icon to assets/<basename> and point plugin.json at the copy.
+# Lines of "<dest> <src>" already copied (no associative arrays: macOS bash 3.2).
+copied_assets=""
+for key in logo logoDark composerIcon composerIconDark; do
+  src=$(jq -r --arg k "$key" '.interface[$k] // empty' <<<"$manifest")
+  [ -n "$src" ] || continue
+  src=${src#./}
+  dest=assets/${src##*/}
+  prior=$(awk -v d="$dest" '$1 == d { print $2 }' <<<"$copied_assets")
+  if [ -z "$prior" ]; then
+    add_blob "$dest" "$src"
+    copied_assets+="$dest $src"$'\n'
+  elif [ "$prior" != "$src" ]; then
+    echo "error: $src and $prior would both be copied to $dest" >&2
     exit 1
   fi
+  manifest=$(jq --arg k "$key" --arg p "./$dest" '.interface[$k] = $p' <<<"$manifest")
 done
-git update-index --force-remove -- "${EXCLUDE_FROM_PLUGIN[@]}"
-link_to_main skills/freee-api-skill/SIGN-GUIDE.md recipes/sign-document-operations.md \
-  skills/freee-api-skill/recipes/sign-document-operations.md
 
 # The Codex package format declares MCP servers in a separate .mcp.json that
 # plugin.json points at. The repository keeps them inline because its root
@@ -83,11 +126,6 @@ link_to_main skills/freee-api-skill/SIGN-GUIDE.md recipes/sign-document-operatio
 add_text .codex-plugin/plugin.json "$(jq '.mcpServers = "./.mcp.json"' <<<"$manifest")"
 add_text .mcp.json "$(jq -n --arg url "$mcp_url" '{mcpServers: {freee: {url: $url}}}')"
 add_blob LICENSE LICENSE
-for icon in $(jq -r '.interface | .logo, .composerIcon | select(. != null)' <<<"$manifest" | sort -u); do
-  add_blob "${icon#./}" "${icon#./}"
-done
-package_version=$(git cat-file blob "$source_sha:package.json" | jq -r .version)
-add_text skills/freee-api-skill/VERSION.md "freee-mcp version: $package_version"
 tree=$(git write-tree)
 
 # Submission rules: no app references, no lifecycle hooks, no $schema in the
