@@ -28,5 +28,64 @@
     "termsOfServiceURL": "https://www.freee.co.jp/terms/",
     "composerIcon": "./.claude-plugin/icon.png",
     "logo": "./.claude-plugin/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List the companies the signed-in user can access",
+              "prompt": "Which freee companies can I access?",
+              "tools_triggered": "freee_list_companies",
+              "expected_behavior": "Returns the names and IDs of the companies the connected freee account belongs to."
+            },
+            {
+              "description": "Show the profit and loss trial balance",
+              "prompt": "Show this month's profit and loss trial balance in freee.",
+              "tools_triggered": "freee_api_get",
+              "expected_behavior": "Calls freee_api_get with service accounting and path /api/1/reports/trial_pl for the current month, then presents revenue, expenses and profit by account item."
+            },
+            {
+              "description": "List unpaid invoices",
+              "prompt": "List my unpaid invoices in freee.",
+              "tools_triggered": "freee_api_get",
+              "expected_behavior": "Calls freee_api_get with service invoice and path /invoices filtered by payment status, then lists each unpaid invoice with partner, amount and due date."
+            },
+            {
+              "description": "Record an expense transaction after confirmation",
+              "prompt": "Record a 3,300 yen taxi expense paid in cash today in freee.",
+              "tools_triggered": "freee_api_get, freee_api_post",
+              "expected_behavior": "Looks up the account item and cash account, shows the transaction to be created and asks for confirmation, then calls freee_api_post with service accounting and path /api/1/deals and reports the ID of the created transaction."
+            },
+            {
+              "description": "List employees",
+              "prompt": "List the employees in my freee company.",
+              "tools_triggered": "freee_api_get",
+              "expected_behavior": "Calls freee_api_get with service hr and path /api/v1/employees, then lists the employees' names and employee numbers."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Money transfers are not supported",
+              "prompt": "Transfer 100,000 yen from my bank account to a vendor."
+            },
+            {
+              "description": "Request unrelated to freee data",
+              "prompt": "What's the weather in Tokyo tomorrow?"
+            },
+            {
+              "description": "General accounting knowledge that needs no account data",
+              "prompt": "Explain how straight-line depreciation works."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. Users sign in to their existing freee account."
+      },
+      "publication": {
+        "release_notes": "Initial release: view and update freee Accounting, Invoice and HR data from ChatGPT, including trial balances, transactions, invoices and employee information."
+      }
+    }
   }
 }
