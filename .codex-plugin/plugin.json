@@ -80,10 +80,12 @@
             }
           ]
         },
+        "demo_recording_url": "https://www.youtube.com/watch?v=pUPxfrDxlPc",
         "commerce": false,
         "commerce_description": "This plugin does not sell products or process payments. Users sign in to their existing freee account."
       },
       "publication": {
+        "countries": ["JP"],
         "release_notes": "Initial release: view and update freee Accounting, Invoice and HR data from ChatGPT, including trial balances, transactions, invoices and employee information."
       }
     }
