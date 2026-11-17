@@ -1,11 +1,19 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
+import { join } from "path";
 import { describe, expect, it } from "vitest";
 import {
   buildEndpointsMarkdown,
   countOperations,
+  countReferenceFiles,
   findServicesMissingFromIndex,
+  formatIndexLocation,
+  layoutReferences,
+  replaceFileCounts,
   replaceOperationCount,
+  toReadmeLabel,
   type OpenAPISchema,
   type PathData,
+  type RenderedReference,
 } from "./generate-references";
 
 /**
@@ -819,8 +827,221 @@ describe("replaceOperationCount", () => {
   });
 });
 
+describe("countReferenceFiles", () => {
+  it("service の prefix ごとに .md を数え、README の行名をキーにする", () => {
+    const counts = countReferenceFiles(
+      ["INDEX.md", "accounting-deals.md", "accounting-misc.md", "hr-employees.md", "pm-misc.md"],
+      {},
+      0
+    );
+
+    expect(counts.get("会計")).toBe(2);
+    expect(counts.get("人事労務")).toBe(1);
+    expect(counts.get("工数管理")).toBe(1);
+    expect(counts.get("販売")).toBe(0);
+  });
+
+  it("prefix が他の service の一部でも取り違えない", () => {
+    const counts = countReferenceFiles(
+      ["it-management-misc.md", "fixed-asset-management-fixed-assets.md", "receivable-management-misc.md"],
+      {},
+      0
+    );
+
+    expect(counts.get("IT管理")).toBe(1);
+    expect(counts.get("固定資産")).toBe(1);
+    expect(counts.get("債権管理")).toBe(1);
+  });
+
+  it("追加分とサインのファイル数を加える", () => {
+    const counts = countReferenceFiles(["tax-return-corporate.md"], { "tax-return": 30 }, 8);
+
+    expect(counts.get("申告")).toBe(31);
+    expect(counts.get("サイン")).toBe(8);
+  });
+});
+
+describe("replaceFileCounts", () => {
+  const readme = [
+    "## Agent Skills の内容",
+    "",
+    "<!-- SKILL-FILE-COUNTS-START -->",
+    "",
+    "| API          | 内容       | ファイル数 |",
+    "| ------------ | ---------- | ---------- |",
+    "| 会計         | 取引など   | 33         |",
+    "| 業務委託管理 | 部門など   | 3          |",
+    "",
+    "<!-- SKILL-FILE-COUNTS-END -->",
+    "",
+  ].join("\n");
+
+  it("ファイル数の列だけを、列幅を保って書き換える", () => {
+    const result = replaceFileCounts(readme, new Map([["会計", 20], ["業務委託管理", 3]]));
+
+    expect(result?.readme).toBe(readme.replace("| 33         |", "| 20         |"));
+    expect(result?.unknownLabels).toEqual([]);
+  });
+
+  it("同じ件数なら入力と等しい文字列を返す", () => {
+    const result = replaceFileCounts(readme, new Map([["会計", 33], ["業務委託管理", 3]]));
+
+    expect(result?.readme).toBe(readme);
+  });
+
+  it("列幅に収まらない件数はセルを広げる", () => {
+    const result = replaceFileCounts(
+      "<!-- SKILL-FILE-COUNTS-START -->\n| API | n |\n| --- | - |\n| 会計 | 1 |\n<!-- SKILL-FILE-COUNTS-END -->",
+      new Map([["会計", 1234]])
+    );
+
+    expect(result?.readme).toContain("| 会計 | 1234 |");
+  });
+
+  it("件数が分からない行は書き換えずに返す", () => {
+    const result = replaceFileCounts(readme, new Map([["会計", 20]]));
+
+    expect(result?.readme).toContain("| 業務委託管理 | 部門など   | 3          |");
+    expect(result?.unknownLabels).toEqual(["業務委託管理"]);
+  });
+
+  it("ヘッダー行と区切り行は書き換えない", () => {
+    const result = replaceFileCounts(readme, new Map([["API", 1], ["会計", 20], ["業務委託管理", 3]]));
+
+    expect(result?.readme).toContain("| API          | 内容       | ファイル数 |");
+  });
+
+  it("マーカーが無ければ null を返す", () => {
+    expect(replaceFileCounts("# freee-mcp\n", new Map())).toBeNull();
+  });
+});
+
+describe("README の Agent Skills の内容", () => {
+  const readme = readFileSync(join(__dirname, "..", "README.md"), "utf-8");
+  const counts = countReferenceFiles([], {}, 0);
+
+  it("表のすべての行の件数を数えられる", () => {
+    expect(replaceFileCounts(readme, counts)?.unknownLabels).toEqual([]);
+  });
+
+  it("SERVICE_LABELS のすべての service に表の行がある", () => {
+    const table = readme.slice(
+      readme.indexOf("<!-- SKILL-FILE-COUNTS-START -->"),
+      readme.indexOf("<!-- SKILL-FILE-COUNTS-END -->")
+    );
+    const rowLabels = table
+      .split("\n")
+      .filter((line) => line.startsWith("|"))
+      .map((line) => line.split("|")[1].trim());
+    const missing = [...counts.keys()].filter((label) => !rowLabels.includes(label));
+
+    expect(missing).toEqual([]);
+  });
+
+  it("toReadmeLabel は freee 接頭辞だけを外す", () => {
+    expect(toReadmeLabel("freee会計")).toBe("会計");
+    expect(toReadmeLabel("人事評価")).toBe("人事評価");
+  });
+});
+
 describe("API_CONFIGS と SERVICE_LABELS の整合", () => {
   it("索引対象の service がすべて SERVICE_LABELS に存在する", () => {
     expect(findServicesMissingFromIndex()).toEqual([]);
+  });
+});
+
+describe("layoutReferences", () => {
+  const labels = { pm: { label: "freee工数管理" }, hr: { label: "freee人事労務" } };
+
+  function ref(prefix: string, name: string, tagName: string, bodyLines: number): RenderedReference {
+    const body = Array.from({ length: bodyLines }, (_, i) => `line ${i + 1}`).join("\n");
+    return {
+      prefix,
+      fileName: `${prefix}-${name}.md`,
+      tagName,
+      summary: tagName,
+      isMcpOnly: false,
+      markdown: `# ${tagName}\n\n${body}\n`,
+    };
+  }
+
+  it("しきい値未満のタグを service ごとに束ね、行範囲が各タグの節を指す", () => {
+    const refs = [ref("pm", "teams", "Teams", 2), ref("pm", "users", "Users", 3), ref("pm", "projects", "Projects", 50)];
+    const { files, entries } = layoutReferences(refs, labels, 200);
+
+    expect(files.map((f) => f.fileName).sort()).toEqual(["pm-misc.md", "pm-projects.md"]);
+
+    const misc = files.find((f) => f.fileName === "pm-misc.md")?.content.split("\n") ?? [];
+    for (const entry of entries.filter((e) => e.lines)) {
+      const { start, end } = entry.lines ?? { start: 0, end: 0 };
+      const section = misc.slice(start - 1, end);
+      expect(section[0]).toBe(`# ${entry.tagName}`);
+      expect(section.at(-1)).toMatch(/^line \d+$/);
+      // 範囲の直後は空行か、次のタグの見出し前の区切り
+      expect(misc[end] ?? "").toBe("");
+    }
+  });
+
+  it("索引はタグの並び順を保ち、束ねたタグにだけ行範囲を付ける", () => {
+    const refs = [ref("pm", "users", "Users", 1), ref("pm", "projects", "Projects", 50), ref("pm", "teams", "Teams", 1)];
+    const { entries } = layoutReferences(refs, labels, 200);
+
+    expect(entries.map((e) => e.tagName)).toEqual(["Projects", "Teams", "Users"]);
+    expect(entries.map(formatIndexLocation)).toEqual(["pm-projects.md", "pm-misc.md L3-5", "pm-misc.md L7-9"]);
+  });
+
+  it("束ねる対象が1つしかない service は単独ファイルのままにする", () => {
+    const refs = [ref("hr", "groups", "Groups", 1), ref("hr", "employees", "Employees", 50)];
+    const { files, entries } = layoutReferences(refs, labels, 200);
+
+    expect(files.map((f) => f.fileName).sort()).toEqual(["hr-employees.md", "hr-groups.md"]);
+    expect(entries.every((e) => e.lines === undefined)).toBe(true);
+  });
+});
+
+const SKILL_DIR = join(__dirname, "..", "skills", "freee-api-skill");
+
+/**
+ * skill ディレクトリに置けるファイル数の上限。配布時に VERSION.md が1つ足されるので
+ * リポジトリ上はこれより1つ少なくなければならない。
+ */
+const SKILL_FILE_LIMIT = 200;
+
+function countFiles(dir: string): number {
+  return readdirSync(dir).reduce((sum, name) => {
+    const path = join(dir, name);
+    return sum + (statSync(path).isDirectory() ? countFiles(path) : 1);
+  }, 0);
+}
+
+describe("skill ディレクトリ", () => {
+  it("配布時の VERSION.md を含めてもファイル数が上限以内に収まる", () => {
+    expect(countFiles(SKILL_DIR) + 1).toBeLessThanOrEqual(SKILL_FILE_LIMIT);
+  });
+
+  it("レシピ・SKILL.md から参照している references/ のファイルと見出しが存在する", () => {
+    const sources = [
+      join(SKILL_DIR, "SKILL.md"),
+      ...readdirSync(join(SKILL_DIR, "recipes")).map((name) => join(SKILL_DIR, "recipes", name)),
+    ];
+    const broken: string[] = [];
+
+    for (const source of sources) {
+      const text = readFileSync(source, "utf-8");
+      // `references/foo.md` と、束ねたファイルの `references/foo-misc.md` の `# Tag`
+      for (const m of text.matchAll(/(?<![-\w])`references\/([\w-]+\.md)`(?: の `# ([^`]+)`)?/g)) {
+        const [, fileName, heading] = m;
+        const path = join(SKILL_DIR, "references", fileName);
+        if (!existsSync(path)) {
+          broken.push(`${source}: references/${fileName}`);
+          continue;
+        }
+        if (heading && !readFileSync(path, "utf-8").split("\n").includes(`# ${heading}`)) {
+          broken.push(`${source}: references/${fileName} # ${heading}`);
+        }
+      }
+    }
+
+    expect(broken).toEqual([]);
   });
 });
