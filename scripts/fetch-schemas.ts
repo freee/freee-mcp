@@ -322,6 +322,13 @@ const SCHEMA_SOURCES = [
     outputFile: "receivable-management-api-schema.json",
     minimalFile: "receivable-management.json",
   },
+  {
+    // freeeアカウント Public API（/hub/account/ プレフィックス）。
+    name: "account-api",
+    url: "https://api-schema.freee.co.jp/account.yml",
+    outputFile: "account-api-schema.json",
+    minimalFile: "account.json",
+  },
 ];
 
 /**

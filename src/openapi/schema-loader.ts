@@ -59,6 +59,7 @@ type SchemaSourceId =
   | 'it_management'
   | 'fixed_asset_management'
   | 'receivable_management'
+  | 'account'
   | 'partner_management'
   | 'tax_return'
   | 'mcponly';
@@ -72,6 +73,7 @@ const SCHEMA_FILES: Record<SchemaSourceId, string> = {
   it_management: 'it-management.json',
   fixed_asset_management: 'fixed-asset-management.json',
   receivable_management: 'receivable-management.json',
+  account: 'account.json',
   partner_management: 'partner-management.json',
   tax_return: 'tax-return.json',
   mcponly: 'mcponly.json',
@@ -102,6 +104,7 @@ export type ApiType =
   | 'it_management'
   | 'fixed_asset_management'
   | 'receivable_management'
+  | 'account'
   | 'partner_management'
   | 'survey'
   | 'launch'
@@ -168,6 +171,11 @@ const SERVICE_METADATA: Record<ApiType, ServiceMetadata> = {
     source: 'receivable_management',
     baseUrl: 'https://api.freee.co.jp',
     name: 'freee債権管理 API',
+  },
+  account: {
+    source: 'account',
+    baseUrl: 'https://api.freee.co.jp',
+    name: 'freeeアカウント API',
   },
   partner_management: {
     source: 'partner_management',

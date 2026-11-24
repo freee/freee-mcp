@@ -21,6 +21,7 @@ describe('schema-loader', () => {
       'it_management',
       'fixed_asset_management',
       'receivable_management',
+      'account',
       'partner_management',
       'survey',
       'launch',
@@ -132,6 +133,17 @@ describe('schema-loader', () => {
 
       expect(result.isValid).toBe(true);
       expect(result.apiType).toBe('receivable_management');
+    });
+
+    it('should validate account API paths', () => {
+      const usersMe = validatePathForService('GET', '/hub/account/users/me', 'account');
+      expect(usersMe.isValid).toBe(true);
+      expect(usersMe.apiType).toBe('account');
+      expect(usersMe.baseUrl).toBe('https://api.freee.co.jp');
+
+      const companies = validatePathForService('GET', '/hub/account/companies', 'account');
+      expect(companies.isValid).toBe(true);
+      expect(companies.apiType).toBe('account');
     });
 
     it('should return serialization metadata for referenced IT management parameters', () => {
@@ -296,6 +308,7 @@ describe('schema-loader', () => {
       'FREEE_API_BASE_URL_IT_MANAGEMENT',
       'FREEE_API_BASE_URL_FIXED_ASSET_MANAGEMENT',
       'FREEE_API_BASE_URL_RECEIVABLE_MANAGEMENT',
+      'FREEE_API_BASE_URL_ACCOUNT',
       'FREEE_API_BASE_URL_PARTNER_MANAGEMENT',
       'FREEE_API_BASE_URL_SURVEY',
       'FREEE_API_BASE_URL_LAUNCH',
@@ -320,6 +333,7 @@ describe('schema-loader', () => {
       expect(API_CONFIGS.it_management.baseUrl).toBe('https://api.freee.co.jp');
       expect(API_CONFIGS.fixed_asset_management.baseUrl).toBe('https://api.freee.co.jp');
       expect(API_CONFIGS.receivable_management.baseUrl).toBe('https://api.freee.co.jp');
+      expect(API_CONFIGS.account.baseUrl).toBe('https://api.freee.co.jp');
       expect(API_CONFIGS.tax_return.baseUrl).toBe('https://api.freee.co.jp');
     });
 
@@ -339,6 +353,7 @@ describe('schema-loader', () => {
       expect(API_CONFIGS.it_management.baseUrl).toBe('https://api.freee.co.jp');
       expect(API_CONFIGS.fixed_asset_management.baseUrl).toBe('https://api.freee.co.jp');
       expect(API_CONFIGS.receivable_management.baseUrl).toBe('https://api.freee.co.jp');
+      expect(API_CONFIGS.account.baseUrl).toBe('https://api.freee.co.jp');
     });
 
     it('should override receivable management base URL with its env var', () => {
@@ -346,6 +361,13 @@ describe('schema-loader', () => {
       _resetApiConfigs();
       expect(API_CONFIGS.receivable_management.baseUrl).toBe('https://staging.example.com');
       expect(API_CONFIGS.fixed_asset_management.baseUrl).toBe('https://api.freee.co.jp');
+    });
+
+    it('should override account base URL with its env var', () => {
+      process.env.FREEE_API_BASE_URL_ACCOUNT = 'https://staging.example.com';
+      _resetApiConfigs();
+      expect(API_CONFIGS.account.baseUrl).toBe('https://staging.example.com');
+      expect(API_CONFIGS.receivable_management.baseUrl).toBe('https://api.freee.co.jp');
     });
 
     it('should strip trailing slashes from env var values', () => {
@@ -381,6 +403,7 @@ describe('schema-loader', () => {
       expect(paths).toContain('freee販売 API');
       expect(paths).toContain('freee固定資産 API');
       expect(paths).toContain('freee債権管理 API');
+      expect(paths).toContain('freeeアカウント API');
       expect(paths).toContain('freee申告 API');
     });
 
@@ -449,6 +472,7 @@ describe('schema-loader', () => {
       expect(isMcpOnlyPath('/hub/it_management/members')).toBe(false);
       expect(isMcpOnlyPath('/hub/fixed_asset_management/fixed_assets')).toBe(false);
       expect(isMcpOnlyPath('/hub/receivable_management/receivables')).toBe(false);
+      expect(isMcpOnlyPath('/hub/account/users/me')).toBe(false);
       expect(isMcpOnlyPath('/hub/tax_return/corporate')).toBe(false);
     });
 

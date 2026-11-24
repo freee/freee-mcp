@@ -133,6 +133,10 @@
     "receivable_management_receivables": "receivables",
     "receivable_management_usages": "usages"
   },
+  "account-api": {
+    "account_companies": "companies",
+    "account_users": "users"
+  },
   "tax-return-api": {
     "tax_return_corporate": "corporate"
   },

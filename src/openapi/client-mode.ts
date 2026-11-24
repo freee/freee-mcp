@@ -48,6 +48,7 @@ const serviceSchema = z
     'it_management',
     'fixed_asset_management',
     'receivable_management',
+    'account',
     'partner_management',
     'survey',
     'launch',
