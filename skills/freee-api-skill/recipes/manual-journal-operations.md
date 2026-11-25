@@ -49,7 +49,7 @@ freee_api_post {
         "account_item_id": <取得した勘定科目ID>,
         "tax_code": <取得した税区分コード>,
         "amount": 10000,
-        "description": "前払費用の振替",
+        "description": "決算整理（未払費用の計上）",
         "tag_ids": [TAG_ID]
       },
       {
@@ -57,7 +57,7 @@ freee_api_post {
         "account_item_id": <取得した勘定科目ID>,
         "tax_code": <取得した税区分コード>,
         "amount": 10000,
-        "description": "前払費用の振替",
+        "description": "決算整理（未払費用の計上）",
         "tag_ids": [TAG_ID]
       }
     ]
