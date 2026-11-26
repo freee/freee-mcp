@@ -1,5 +1,5 @@
 import { type Attributes, ROOT_CONTEXT, SpanKind } from '@opentelemetry/api';
-import { SamplingDecision } from '@opentelemetry/sdk-trace-base';
+import { SamplingDecision } from '@opentelemetry/sdk-trace';
 import { describe, expect, it } from 'vitest';
 import { parseRulesFromEnv, RuleBasedSampler, resolveRootSampler } from './sampler.js';
 

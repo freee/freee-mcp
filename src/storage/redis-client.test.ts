@@ -9,7 +9,8 @@ const mockInstances: Array<{
 
 vi.mock('ioredis', () => {
   return {
-    Redis: vi.fn().mockImplementation(() => {
+    // biome-ignore lint/complexity/useArrowFunction: vitest 4+ requires a non-arrow implementation for mocks called with `new`
+    Redis: vi.fn().mockImplementation(function () {
       const instance = {
         quit: vi.fn().mockResolvedValue('OK'),
         ping: vi.fn().mockResolvedValue('PONG'),

@@ -9,11 +9,7 @@ import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { MeterProvider, PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
-import {
-  BasicTracerProvider,
-  BatchSpanProcessor,
-  ParentBasedSampler,
-} from '@opentelemetry/sdk-trace-base';
+import { BatchSpanProcessor, ParentBasedSampler, TracerProvider } from '@opentelemetry/sdk-trace';
 import { resolveRootSampler } from './sampler.js';
 
 let _enabled = false;
@@ -154,10 +150,10 @@ export function initTelemetry(serviceVersion: string): OtelHandle | null {
     ),
   });
 
-  const provider = new BasicTracerProvider({
+  const provider = new TracerProvider({
     resource,
     sampler,
-    spanProcessors: [new BatchSpanProcessor(exporter)],
+    spanProcessors: [new BatchSpanProcessor({ exporter })],
   });
 
   // Register global context manager, propagator, and tracer provider.
