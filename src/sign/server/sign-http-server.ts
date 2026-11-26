@@ -1,4 +1,5 @@
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { toNodeHandler } from '@modelcontextprotocol/node';
+import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Request, Response } from 'express';
 import { RedisClientStore } from '../../server/client-store.js';
 import { makeErrorChain, serializeErrorChain } from '../../server/error-serializer.js';
@@ -226,7 +227,27 @@ export async function startSignHttpServer(options?: {
     resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
   });
 
-  // MCP endpoint handler (stateless: each request creates a fresh transport)
+  // MCP endpoint handler. createMcpHandler serves both protocol eras from one
+  // factory (2026-07-28 and the 2025-era stateless fallback), building a fresh
+  // McpServer per request. toNodeHandler forwards `req.auth` from
+  // requireBearerAuth as the handler's authInfo (`ctx.http.authInfo`).
+  // Failures inside the SDK handler are answered by the SDK itself (JSON-RPC
+  // error or 500), so record them here to keep them in the canonical log line.
+  const recordMcpHandlerError = (err: Error): void => {
+    getCurrentRecorder()?.recordError({
+      source: 'mcp_handler',
+      status_code: 500,
+      error_type: 'unhandled_exception',
+      chain: serializeErrorChain(err),
+    });
+  };
+  const mcpHttpHandler = toNodeHandler(
+    createMcpHandler(() => createSignMcpServer({ remote: true }), {
+      onerror: recordMcpHandlerError,
+    }),
+    { onerror: recordMcpHandlerError },
+  );
+
   async function handleMcpRequest(req: Request, res: Response): Promise<void> {
     const sessionId = req.headers['mcp-session-id'] as string | undefined;
 
@@ -249,21 +270,7 @@ export async function startSignHttpServer(options?: {
       return;
     }
 
-    // Create a fresh transport for each request (stateless)
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: undefined,
-    });
-
-    const mcpServer = createSignMcpServer({ remote: true });
-    await mcpServer.connect(transport);
-
-    // Clean up transport when the HTTP response finishes (normal completion or client disconnect).
-    // Cannot use a finally block here because handleRequest resolves before SSE streaming completes.
-    res.on('close', () => {
-      transport.close().catch(() => {});
-    });
-
-    await transport.handleRequest(req, res);
+    await mcpHttpHandler(req, res);
   }
 
   function mcpHandler(req: Request, res: Response): void {

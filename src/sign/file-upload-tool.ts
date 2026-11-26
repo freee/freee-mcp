@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { createTextResponse, formatErrorMessage } from '../utils/error.js';
 import { uploadSignDocument } from './file-upload.js';

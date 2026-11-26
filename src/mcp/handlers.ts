@@ -1,5 +1,5 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { type Config, loadConfig } from '../config.js';
 import { generateClientModeTool } from '../openapi/client-mode.js';
 import { getLogger } from '../server/logger.js';
@@ -33,9 +33,8 @@ export function createMcpServer(
 
 export async function createAndStartServer(): Promise<void> {
   const config = await loadConfig();
-  const server = createMcpServer(config);
-
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
+  // serveStdio negotiates the protocol era per connection (2025-era initialize
+  // or 2026-07-28 server/discover) and pins one instance from the factory.
+  serveStdio(() => createMcpServer(config));
   getLogger().info('Freee MCP Server running on stdio');
 }

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { getDefaultAuthManager, startCallbackServerWithAutoStop } from '../auth/server.js';
 import { AUTH_TIMEOUT_MS, PACKAGE_VERSION } from '../constants.js';

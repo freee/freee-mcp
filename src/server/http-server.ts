@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { toNodeHandler } from '@modelcontextprotocol/node';
+import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Request, RequestHandler, Response } from 'express';
 import { ipKeyGenerator } from 'express-rate-limit';
 import {
@@ -138,7 +139,7 @@ export async function startHttpServer(options?: {
   app.set('trust proxy', 1);
   // No global express.json() -- mcpAuthRouter installs per-route body parsers
   // (urlencoded for /token, /authorize, /revoke; json for /register),
-  // and StreamableHTTPServerTransport reads the raw request stream directly.
+  // and the MCP handler reads the raw request stream directly.
 
   // --- Tracing middleware (must be first to wrap entire request lifecycle) ---
   app.use(createTracingMiddleware());
@@ -290,7 +291,29 @@ export async function startHttpServer(options?: {
     resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
   });
 
-  // MCP endpoint handler (stateless: each request creates a fresh transport)
+  // MCP endpoint handler. createMcpHandler serves both protocol eras from one
+  // factory: 2026-07-28 requests (server/discover + per-request envelope) and
+  // 2025-era requests via its built-in stateless fallback. Each request gets a
+  // fresh McpServer, so the remote server stays stateless either way.
+  // toNodeHandler forwards `req.auth` (set by requireBearerAuth) as the
+  // handler's authInfo, which tool handlers read from `ctx.http.authInfo`.
+  // Failures inside the SDK handler are answered by the SDK itself (JSON-RPC
+  // error or 500), so record them here to keep them in the canonical log line.
+  const recordMcpHandlerError = (err: Error): void => {
+    getCurrentRecorder()?.recordError({
+      source: 'mcp_handler',
+      status_code: 500,
+      error_type: 'unhandled_exception',
+      chain: serializeErrorChain(err),
+    });
+  };
+  const mcpHttpHandler = toNodeHandler(
+    createMcpHandler(() => createMcpServer(config, { remote: true }), {
+      onerror: recordMcpHandlerError,
+    }),
+    { onerror: recordMcpHandlerError },
+  );
+
   async function handleMcpRequest(req: Request, res: Response): Promise<void> {
     const sessionId = req.headers['mcp-session-id'] as string | undefined;
 
@@ -323,21 +346,7 @@ export async function startHttpServer(options?: {
       return;
     }
 
-    // Create a fresh transport for each request (stateless)
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: undefined,
-    });
-
-    const mcpServer = createMcpServer(config, { remote: true });
-    await mcpServer.connect(transport);
-
-    // Clean up transport when the HTTP response finishes (normal completion or client disconnect).
-    // Cannot use a finally block here because handleRequest resolves before SSE streaming completes.
-    res.on('close', () => {
-      transport.close().catch(() => {});
-    });
-
-    await transport.handleRequest(req, res);
+    await mcpHttpHandler(req, res);
   }
 
   function mcpHandler(req: Request, res: Response): void {

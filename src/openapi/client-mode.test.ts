@@ -1,11 +1,13 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ZodIssue } from 'zod';
+import type { core } from 'zod';
+
+type ZodIssue = core.$ZodIssue;
 
 function collectIssueMessages(issues: ZodIssue[]): string[] {
   return issues.flatMap((issue) =>
     issue.code === 'invalid_union'
-      ? issue.unionErrors.flatMap((err) => collectIssueMessages(err.issues))
+      ? issue.errors.flatMap((branch) => collectIssueMessages(branch))
       : [issue.message],
   );
 }
@@ -747,9 +749,9 @@ describe('coercibleRecord', () => {
   });
 
   it('publishes anyOf JSON Schema so MCP clients accept both object and string bodies', async () => {
-    const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
-    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
-    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const { McpServer } = await import('@modelcontextprotocol/server');
+    const { Client } = await import('@modelcontextprotocol/client');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/server');
     const { coercibleRecord } = await import('./client-mode.js');
 
     const server = new McpServer({ name: 'test', version: '1.0.0' });
@@ -1057,9 +1059,9 @@ describe('bulk tools', () => {
   });
 
   it('publishes anyOf [array, string] for `requests`', async () => {
-    const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
-    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
-    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const { McpServer } = await import('@modelcontextprotocol/server');
+    const { Client } = await import('@modelcontextprotocol/client');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/server');
     await getHandler('freee_api_bulk_get');
 
     const server = new McpServer({ name: 'test', version: '1.0.0' });

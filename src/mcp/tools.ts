@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { makeApiRequest } from '../api/client.js';
 import { buildAuthUrl, generatePKCE } from '../auth/oauth.js';
