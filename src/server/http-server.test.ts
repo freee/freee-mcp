@@ -59,12 +59,15 @@ const mockHandleRequest = vi.fn().mockResolvedValue(undefined);
 const mockClose = vi.fn().mockResolvedValue(undefined);
 
 vi.mock('@modelcontextprotocol/sdk/server/streamableHttp.js', () => ({
-  StreamableHTTPServerTransport: vi.fn().mockImplementation(() => ({
-    sessionId: undefined,
-    handleRequest: mockHandleRequest,
-    close: mockClose,
-    onclose: null,
-  })),
+  // biome-ignore lint/complexity/useArrowFunction: vitest 4+ requires a non-arrow implementation for mocks called with `new`
+  StreamableHTTPServerTransport: vi.fn().mockImplementation(function () {
+    return {
+      sessionId: undefined,
+      handleRequest: mockHandleRequest,
+      close: mockClose,
+      onclose: null,
+    };
+  }),
 }));
 
 const mockConnect = vi.fn().mockResolvedValue(undefined);

@@ -60,16 +60,18 @@ describe('handlers', () => {
       const mockServerInstance = {
         connect: vi.fn().mockResolvedValue(undefined),
       };
-      vi.mocked(mockMcpServer.McpServer).mockReturnValue(
-        mockServerInstance as unknown as InstanceType<typeof mockMcpServer.McpServer>,
-      );
+      // biome-ignore lint/complexity/useArrowFunction: vitest 4+ requires a non-arrow implementation for mocks called with `new`
+      vi.mocked(mockMcpServer.McpServer).mockImplementation(function () {
+        return mockServerInstance as unknown as InstanceType<typeof mockMcpServer.McpServer>;
+      });
 
       const mockTransportInstance = {};
-      vi.mocked(mockStdioTransport.StdioServerTransport).mockReturnValue(
-        mockTransportInstance as unknown as InstanceType<
+      // biome-ignore lint/complexity/useArrowFunction: vitest 4+ requires a non-arrow implementation for mocks called with `new`
+      vi.mocked(mockStdioTransport.StdioServerTransport).mockImplementation(function () {
+        return mockTransportInstance as unknown as InstanceType<
           typeof mockStdioTransport.StdioServerTransport
-        >,
-      );
+        >;
+      });
 
       await createAndStartServer();
 
