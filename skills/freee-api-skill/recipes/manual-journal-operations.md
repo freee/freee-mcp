@@ -4,6 +4,8 @@ freee会計APIを使った振替伝票の登録・検索ガイド。
 
 債権・債務データの登録には取引（deals）を使う（`recipes/deal-operations.md`）。
 
+取引の明細行として登録されている金額を別の勘定科目へ振り替えるとき（前払費用で計上した取引を毎月費用へ振り替えるなど）は、振替伝票ではなく取引の +更新を使う（`recipes/deal-operations.md` の「取引の振替（+更新）」）。振替伝票は、取引に紐づかない振替（振替元が振替伝票や開始残高で計上されている場合、決算整理仕訳など）や、ユーザーが振替伝票を指定した場合に使う。登録済みの口座の間の資金移動は、振替伝票ではなく口座振替（API では取引（振替）。`references/accounting-transfers.md`）を使う。
+
 ## 作成前の注意
 
 振替伝票の作成に必要な勘定科目ID（`account_item_id`）、税区分コード（`tax_code`）は事業所ごとに異なる。推測せず、事前にAPIで取得すること（取得方法は `recipes/deal-operations.md` の「取引作成の前準備」を参照）。
@@ -47,7 +49,7 @@ freee_api_post {
         "account_item_id": <取得した勘定科目ID>,
         "tax_code": <取得した税区分コード>,
         "amount": 10000,
-        "description": "前払費用の振替",
+        "description": "決算整理（未払費用の計上）",
         "tag_ids": [TAG_ID]
       },
       {
@@ -55,7 +57,7 @@ freee_api_post {
         "account_item_id": <取得した勘定科目ID>,
         "tax_code": <取得した税区分コード>,
         "amount": 10000,
-        "description": "前払費用の振替",
+        "description": "決算整理（未払費用の計上）",
         "tag_ids": [TAG_ID]
       }
     ]
