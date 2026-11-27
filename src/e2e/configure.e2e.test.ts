@@ -360,6 +360,54 @@ describe('E2E: Configure Command', () => {
       );
     });
 
+    it('should use the freee account API first and save companies without role', async () => {
+      mockFetch.mockImplementation((url: string) => {
+        if (url.includes('/hub/account/companies')) {
+          return Promise.resolve({
+            ok: true,
+            json: () =>
+              Promise.resolve({
+                data: [
+                  { id: 12345, display_name: 'アカウント事業所', company_number: '1234567890' },
+                  { id: 67890, display_name: null, company_number: 'e0e87e9f63' },
+                ],
+                next_page_token: null,
+              }),
+          });
+        }
+        return Promise.resolve({
+          ok: false,
+          status: 404,
+          json: () => Promise.resolve({ error: 'Not found' }),
+        });
+      });
+      mockPromptsResponses = [
+        {
+          clientId: 'test-client-id',
+          clientSecret: 'test-client-secret',
+          callbackPort: '54321',
+        },
+        {
+          companyId: 12345,
+        },
+      ];
+
+      const { configure } = await import('../cli');
+      await configure();
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://api.freee.co.jp/hub/account/companies?page_size=100',
+        expect.anything(),
+      );
+      expect(mockFetch).not.toHaveBeenCalledWith(
+        'https://api.freee.co.jp/api/1/companies',
+        expect.anything(),
+      );
+      expect(mockSavedConfig?.companies['12345'].name).toBe('アカウント事業所');
+      expect(mockSavedConfig?.companies['12345'].description).toBeUndefined();
+      expect(mockSavedConfig?.companies['67890'].name).toBe('事業所 67890');
+    });
+
     it('should save selected company as default', async () => {
       mockPromptsResponses = [
         {

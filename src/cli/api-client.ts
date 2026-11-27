@@ -1,3 +1,4 @@
+import { ACCOUNT_COMPANIES_PATH, fetchAccountApi, listAccountCompanies } from '../api/account.js';
 import { getConfig } from '../config.js';
 import { formatResponseErrorInfo } from '../utils/error.js';
 import { CompaniesResponseSchema, type Company, HrUsersMeResponseSchema } from './types.js';
@@ -5,9 +6,17 @@ import { CompaniesResponseSchema, type Company, HrUsersMeResponseSchema } from '
 export async function fetchCompanies(accessToken: string): Promise<Company[]> {
   let companies: Company[] = [];
   try {
-    companies = await fetchAccountingCompanies(accessToken);
+    // freee account API returns every company the user belongs to, regardless of product access
+    companies = await fetchAccountCompanies(accessToken);
   } catch {
-    // Accounting API failed - will fall back to HR API below
+    // Account API failed - will fall back to accounting API below
+  }
+  if (companies.length === 0) {
+    try {
+      companies = await fetchAccountingCompanies(accessToken);
+    } catch {
+      // Accounting API failed - will fall back to HR API below
+    }
   }
   if (companies.length === 0) {
     // Fall back to HR API when accounting API fails or returns no companies (e.g., HR-only users)
@@ -18,6 +27,22 @@ export async function fetchCompanies(accessToken: string): Promise<Company[]> {
     }
   }
   return companies;
+}
+
+async function fetchAccountCompanies(accessToken: string): Promise<Company[]> {
+  const apiUrl = getConfig().freee.apiUrl;
+  const companies = await listAccountCompanies((query) =>
+    fetchAccountApi(apiUrl, ACCOUNT_COMPANIES_PATH, accessToken, {
+      query,
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  );
+  // freee account API has neither the official name (name) nor the user's role
+  return companies.map((c) => ({
+    id: c.id,
+    name: null,
+    display_name: c.display_name || `事業所 ${c.id}`,
+  }));
 }
 
 async function fetchAccountingCompanies(accessToken: string): Promise<Company[]> {

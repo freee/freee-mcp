@@ -1,6 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import type { OAuthRegisteredClientsStore } from '@modelcontextprotocol/sdk/server/auth/clients.js';
 import type { Request, Response } from 'express';
+import {
+  ACCOUNT_COMPANIES_PATH,
+  ACCOUNT_USERS_ME_PATH,
+  AccountUserSchema,
+  fetchAccountApi,
+  listAccountCompanies,
+} from '../api/account.js';
 import { createTokenData } from '../auth/token-utils.js';
 import { OAuthTokenResponseSchema } from '../auth/tokens.js';
 import {
@@ -70,6 +77,17 @@ async function exchangeFreeeCode(
 }
 
 async function fetchFreeeUserId(accessToken: string, apiUrl: string): Promise<string> {
+  // Try freee account API first. It works even for users without access to any product.
+  try {
+    const raw = await fetchAccountApi(apiUrl, ACCOUNT_USERS_ME_PATH, accessToken, {
+      headers: { 'User-Agent': getUserAgent() },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_USERINFO_MS),
+    });
+    return String(AccountUserSchema.parse(raw).id);
+  } catch (err) {
+    getLogger().warn({ err }, 'freee account users/me failed, falling back to accounting API');
+  }
+
   const response = await fetch(`${apiUrl}/api/1/users/me`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -94,7 +112,27 @@ async function fetchFirstCompany(
   accessToken: string,
   apiUrl: string,
 ): Promise<{ id: number; name?: string | null; display_name?: string | null } | null> {
-  // Try accounting API first
+  // Try freee account API first. It returns every company the user belongs to,
+  // regardless of which products the user can use. It has no official name (name).
+  try {
+    const companies = await listAccountCompanies(
+      (query) =>
+        fetchAccountApi(apiUrl, ACCOUNT_COMPANIES_PATH, accessToken, {
+          query,
+          headers: { 'User-Agent': getUserAgent() },
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_USERINFO_MS),
+        }),
+      { firstPageOnly: true },
+    );
+    const first = companies[0];
+    if (first) {
+      return { id: first.id, name: null, display_name: first.display_name };
+    }
+  } catch {
+    // Fall through to accounting API
+  }
+
+  // Fall back to accounting API
   try {
     const response = await fetch(`${apiUrl}/api/1/companies`, {
       headers: {

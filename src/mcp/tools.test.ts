@@ -148,6 +148,47 @@ describe('tools', () => {
         expect(result.content[0].text).toContain(JSON.stringify(mockUserInfo, null, 2));
       });
 
+      it('should use the freee account API first', async () => {
+        const mockMakeApiRequest = await import('../api/client.js');
+        const accountUser = { id: 1, email: 'test@example.com', display_name: null };
+        vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(async (_method, path) =>
+          path === '/hub/account/users/me' ? accountUser : { user: { id: 1 } },
+        );
+
+        addAuthenticationTools(mockServer);
+        const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_current_user')?.[2];
+
+        const result = await handler();
+
+        expect(result.content[0].text).toContain(JSON.stringify(accountUser, null, 2));
+        expect(mockMakeApiRequest.makeApiRequest).not.toHaveBeenCalledWith(
+          'GET',
+          '/api/1/users/me',
+          undefined,
+          undefined,
+          undefined,
+          expect.anything(),
+        );
+      });
+
+      it('should fall back to /api/1/users/me when the account API fails', async () => {
+        const mockMakeApiRequest = await import('../api/client.js');
+        const accountingUser = { user: { id: 1, email: 'test@example.com' } };
+        vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(async (_method, path) => {
+          if (path === '/hub/account/users/me') {
+            throw new Error('404');
+          }
+          return accountingUser;
+        });
+
+        addAuthenticationTools(mockServer);
+        const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_current_user')?.[2];
+
+        const result = await handler();
+
+        expect(result.content[0].text).toContain(JSON.stringify(accountingUser, null, 2));
+      });
+
       it('should handle authentication error', async () => {
         const mockMakeApiRequest = await import('../api/client.js');
         vi.mocked(mockMakeApiRequest.makeApiRequest).mockRejectedValue(
@@ -355,6 +396,59 @@ describe('tools', () => {
     });
 
     describe('freee_list_companies', () => {
+      it('should list companies from the freee account API across pages', async () => {
+        const mockMakeApiRequest = await import('../api/client.js');
+        vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(
+          async (_method, path, params) => {
+            if (path !== '/hub/account/companies') {
+              throw new Error(`unexpected path: ${path}`);
+            }
+            if (!(params as Record<string, string>).page_token) {
+              return {
+                data: [{ id: 12345, display_name: 'Co A', company_number: '1234567890' }],
+                next_page_token: 'token-1',
+              };
+            }
+            return {
+              data: [{ id: 456, display_name: null, company_number: null }],
+              next_page_token: null,
+            };
+          },
+        );
+
+        addAuthenticationTools(mockServer);
+        const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_list_companies')?.[2];
+
+        const result = await handler();
+
+        expect(result.content[0].text).toBe('事業所一覧:\nCo A (12345) *\n(未設定) (456)');
+        expect(mockMakeApiRequest.makeApiRequest).toHaveBeenCalledWith(
+          'GET',
+          '/hub/account/companies',
+          { page_size: '100', page_token: 'token-1' },
+          undefined,
+          undefined,
+          expect.anything(),
+        );
+      });
+
+      it('should fall back to /api/1/companies when the account API fails', async () => {
+        const mockMakeApiRequest = await import('../api/client.js');
+        vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(async (_method, path) => {
+          if (path === '/hub/account/companies') {
+            throw new Error('404');
+          }
+          return { companies: [{ id: 123, name: 'Company A', display_name: 'Co A' }] };
+        });
+
+        addAuthenticationTools(mockServer);
+        const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_list_companies')?.[2];
+
+        const result = await handler();
+
+        expect(result.content[0].text).toContain('Company A (123) [display_name: Co A]');
+      });
+
       it('should return company list when API response is valid', async () => {
         const mockMakeApiRequest = await import('../api/client.js');
         const validResponse = {
@@ -519,6 +613,40 @@ describe('tools', () => {
         expect(secondCall[4]).toBe('Resolved DBA');
         expect(result.content[0].text).toContain('Resolved Name');
         expect(result.content[0].text).toContain('[display_name: Resolved DBA]');
+      });
+
+      it('resolves display_name from the freee account API first', async () => {
+        const tokenStore = createTokenStore(null);
+        const mockMakeApiRequest = await import('../api/client.js');
+        vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(async (_method, path) =>
+          path === '/hub/account/companies'
+            ? {
+                data: [{ id: 12345, display_name: 'Account DBA', company_number: 'e0e87e9f63' }],
+                next_page_token: null,
+              }
+            : { companies: [] },
+        );
+
+        addAuthenticationTools(mockServer);
+        const handler = mockTool.mock.calls.find(
+          (call) => call[0] === 'freee_set_current_company',
+        )?.[2];
+        const extra = { authInfo: { extra: { tokenStore, userId: 'u1' } } };
+
+        const result = await handler({ company_id: '12345' }, extra);
+
+        expect(mockMakeApiRequest.makeApiRequest).not.toHaveBeenCalledWith(
+          'GET',
+          '/api/1/companies',
+          undefined,
+          undefined,
+          undefined,
+          expect.anything(),
+        );
+        const secondCall = tokenStore.setCurrentCompany.mock.calls[1];
+        expect(secondCall[2]).toBeUndefined();
+        expect(secondCall[4]).toBe('Account DBA');
+        expect(result.content[0].text).toContain('[display_name: Account DBA]');
       });
 
       it('skips lookup when the cache already has a name', async () => {

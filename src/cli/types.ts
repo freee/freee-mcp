@@ -15,7 +15,7 @@ export type SelectedCompany = {
   id: number;
   name: string | null;
   displayName: string;
-  role: string;
+  role?: string;
 };
 
 export const CompanySchema = z.object({
@@ -23,7 +23,8 @@ export const CompanySchema = z.object({
   name: z.string().nullable(),
   name_kana: z.string().nullable().optional(),
   display_name: z.string(),
-  role: z.string(),
+  // freee account API does not return the role, so it can be missing
+  role: z.string().optional(),
 });
 
 export const CompaniesResponseSchema = z.object({
