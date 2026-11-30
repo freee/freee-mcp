@@ -5,10 +5,10 @@ import type { SignTokenStore } from './server/sign-redis-token-store.js';
 // 生文字列を 2 箇所に散らすと改名時に片方だけ取り残される
 export const SIGN_FILE_UPLOAD_TOOL_NAME = 'sign_file_upload';
 
-export type SignAuthExtra = { authInfo?: { extra?: Record<string, unknown> } };
+export type SignAuthExtra = { http?: { authInfo?: { extra?: Record<string, unknown> } } };
 
 function extractSignTokenContext(extra?: SignAuthExtra): SignTokenContext | undefined {
-  const authExtra = extra?.authInfo?.extra;
+  const authExtra = extra?.http?.authInfo?.extra;
   if (authExtra?.tokenStore && typeof authExtra.userId === 'string') {
     return {
       tokenStore: authExtra.tokenStore as SignTokenStore,

@@ -316,6 +316,33 @@ describe('createTracingMiddleware', () => {
     });
   });
 
+  it('does not classify a rejected GET /mcp as an SSE stream', async () => {
+    // ステートレスなサーバーは GET /mcp を 405 で返す。SSE の接続時間メトリクスに入れない
+    process.env.OTEL_ENABLED = 'true';
+    const { exporter, provider } = setupInMemoryOtel();
+
+    vi.doMock('./init.js', () => ({ isOtelEnabled: () => true }));
+    const { createTracingMiddleware } = await import('./middleware.js');
+    const app = express();
+    app.use(createTracingMiddleware());
+    app.get('/mcp', (_req, res) => {
+      res.status(405).set('Allow', 'POST').json({ error: 'Method not allowed.' });
+    });
+
+    ({ server, port } = await listenOnLoopback(app));
+
+    await makeRequest(port, '/mcp', 'GET');
+
+    const spans = exporter.getFinishedSpans();
+    expect(spans.length).toBe(1);
+    expect(spans[0].attributes['http.transport']).toBe('jsonrpc');
+
+    await provider.shutdown();
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+    });
+  });
+
   it('classifies non-/mcp GET requests as JSON-RPC, not SSE', async () => {
     // OAuth callbacks and other GET endpoints are one-shot, not streaming.
     // The transport label exists to separate SSE long-lived connections

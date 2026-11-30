@@ -32,10 +32,8 @@ describe('schema', () => {
 
       const schema = convertParameterToZodSchema(parameter);
 
-      // ZodNumber.int() creates a ZodEffects schema internally, but vitest might see the outer type
-      expect((schema._def as unknown as { typeName: string }).typeName).toMatch(
-        /^Zod(Effects|Number)$/,
-      );
+      expect(schema.def.type).toBe('number');
+      expect(schema.safeParse(1.5).success).toBe(false);
     });
 
     it('should convert number parameter to ZodNumber', () => {
@@ -87,7 +85,7 @@ describe('schema', () => {
 
       const schema = convertParameterToZodSchema(parameter);
 
-      expect((schema._def as unknown as { typeName: string }).typeName).toBe('ZodOptional');
+      expect(schema.def.type).toBe('optional');
     });
 
     it('should add description when provided', () => {
@@ -101,7 +99,7 @@ describe('schema', () => {
 
       const schema = convertParameterToZodSchema(parameter);
 
-      expect(schema._def.description).toBe('The name of the resource');
+      expect(schema.description).toBe('The name of the resource');
     });
 
     it('should handle type string directly', () => {
