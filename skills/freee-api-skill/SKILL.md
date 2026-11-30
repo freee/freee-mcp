@@ -87,7 +87,7 @@ API リファレンスが `references/` に含まれます。各リファレン�
 
 API 呼び出し:
 
-- `freee_api_get` - GET リクエスト
+- `freee_api_get` - GET リクエスト。`fields` で返すフィールドを絞れる（Google APIs の fields と同じ文法。例: `taxes(code,name_ja,available)`）。一覧が大きいときに使う
 - `freee_api_post` - POST リクエスト
 - `freee_api_put` - PUT リクエスト
 - `freee_api_delete` - DELETE リクエスト

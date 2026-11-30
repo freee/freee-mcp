@@ -365,6 +365,7 @@ npx --package=freee-mcp -- freee-sign-mcp configure
 <a href="https://github.com/RaphaelP07"><img src="https://github.com/RaphaelP07.png" width="40" height="40" alt="@RaphaelP07"></a>
 <a href="https://github.com/faizjamal0111-svg"><img src="https://github.com/faizjamal0111-svg.png" width="40" height="40" alt="@faizjamal0111-svg"></a>
 <a href="https://github.com/konkonrong-lgtm"><img src="https://github.com/konkonrong-lgtm.png" width="40" height="40" alt="@konkonrong-lgtm"></a>
+<a href="https://github.com/sugurutakahashi-1234"><img src="https://github.com/sugurutakahashi-1234.png" width="40" height="40" alt="@sugurutakahashi-1234"></a>
 <!-- CONTRIBUTORS-END -->
 
 ## 開発者向け

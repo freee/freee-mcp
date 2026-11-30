@@ -1078,3 +1078,101 @@ describe('bulk tools', () => {
     expect(requests.anyOf?.map((s) => s.type)).toEqual(['array', 'string']);
   });
 });
+
+describe('fields (partial response)', () => {
+  type ToolResponse = {
+    isError?: boolean;
+    content: Array<{ type: string; text: string }>;
+  };
+
+  async function getHandler(name: string): Promise<CapturedHandler> {
+    const { generateClientModeTool } = await import('./client-mode.js');
+    generateClientModeTool(stubServer);
+    const handler = capturedHandlers.get(name);
+    if (!handler) throw new Error(`${name} not registered`);
+    return handler;
+  }
+
+  const taxes = {
+    taxes: [
+      { code: 1, name: 'sales_with_tax_10', name_ja: '課税売上10%', available: true, rate: 10 },
+      { code: 2, name: 'old', name_ja: '旧税区分', available: false, rate: 5 },
+    ],
+  };
+
+  it('freee_api_get returns only the selected fields', async () => {
+    const clientModule = await import('../api/client.js');
+    vi.mocked(clientModule.makeApiRequest).mockResolvedValueOnce(taxes);
+
+    const handler = await getHandler('freee_api_get');
+    const res = (await handler({
+      service: 'accounting',
+      path: '/api/1/taxes/companies/1001',
+      fields: 'taxes(code,name_ja,available)',
+    })) as ToolResponse;
+
+    expect(res.isError).toBeUndefined();
+    expect(JSON.parse(res.content[0].text)).toEqual({
+      taxes: [
+        { code: 1, name_ja: '課税売上10%', available: true },
+        { code: 2, name_ja: '旧税区分', available: false },
+      ],
+    });
+  });
+
+  it('freee_api_get rejects an invalid fields value without calling the API', async () => {
+    const clientModule = await import('../api/client.js');
+    const handler = await getHandler('freee_api_get');
+    const res = (await handler({
+      service: 'accounting',
+      path: '/api/1/deals',
+      fields: 'deals(id',
+    })) as ToolResponse;
+
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toMatch(/fields の構文エラー/);
+    expect(clientModule.makeApiRequest).not.toHaveBeenCalled();
+  });
+
+  it('freee_api_get adds a note when nothing matched', async () => {
+    const clientModule = await import('../api/client.js');
+    vi.mocked(clientModule.makeApiRequest).mockResolvedValueOnce(taxes);
+
+    const handler = await getHandler('freee_api_get');
+    const res = (await handler({
+      service: 'accounting',
+      path: '/api/1/taxes/companies/1001',
+      fields: 'tax_list',
+    })) as ToolResponse;
+
+    expect(res.content[0].text).toMatch(/fields に一致するフィールドがありませんでした/);
+  });
+
+  it('freee_api_bulk_get applies fields per request and rejects invalid ones per item', async () => {
+    const clientModule = await import('../api/client.js');
+    vi.mocked(clientModule.makeApiRequest)
+      .mockResolvedValueOnce({ deal: { id: 1, amount: 100, details: [] } })
+      .mockResolvedValueOnce({ deal: { id: 3, amount: 300, details: [] } });
+
+    const handler = await getHandler('freee_api_bulk_get');
+    const res = (await handler({
+      requests: [
+        { service: 'accounting', path: '/api/1/deals/1', fields: 'deal/id' },
+        { service: 'accounting', path: '/api/1/deals/2', fields: 'deal(' },
+        { service: 'accounting', path: '/api/1/deals/3' },
+      ],
+      concurrency: 1,
+    })) as ToolResponse;
+
+    const body = JSON.parse(res.content[0].text) as {
+      summary: { succeeded: number; failed: number };
+      results: Array<{ status: string; data?: unknown; error?: string }>;
+    };
+    expect(body.summary).toMatchObject({ succeeded: 2, failed: 1 });
+    expect(body.results[0].data).toEqual({ deal: { id: 1 } });
+    expect(body.results[1].error).toMatch(/fields の構文エラー/);
+    expect(body.results[2].data).toEqual({ deal: { id: 3, amount: 300, details: [] } });
+    // 不正な fields のリクエストは API を呼ばない
+    expect(clientModule.makeApiRequest).toHaveBeenCalledTimes(2);
+  });
+});
