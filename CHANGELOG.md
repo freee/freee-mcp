@@ -1,5 +1,36 @@
 # freee-mcp
 
+## 0.39.0
+
+### Minor Changes
+
+- [`c246362`](https://github.com/freee/freee-mcp/commit/c246362ab8cdd57c928d1fda48154f5f2a54af83): MCP TypeScript SDK v2 に移行し、MCP プロトコル revision 2026-07-28 に対応
+  
+  - stdio / remote (HTTP) の両方で、2026-07-28 の接続（`server/discover`）と従来の 2025 年版の接続の両方を受け付けるようにした
+  - remote の `GET` / `DELETE /mcp` は 405（`Allow: POST`）を返すようになった。ステートレスなサーバーのため、単独の SSE ストリームとセッションは提供しない
+  - 公開する inputSchema の JSON Schema が draft-07 から 2020-12 になり、トップレベルの `additionalProperties: false` がなくなった。未知の引数は従来どおり取り除いてから実行するため、ツールの動作は変わらない
+  - 引数の検証エラーのメッセージが zod v4 の文言になった（例: `Expected number, received string` → `Invalid input: expected number, received string`）
+  - OAuth 認可フローは変更なし
+
+### Patch Changes
+
+- [`b51c689`](https://github.com/freee/freee-mcp/commit/b51c6894b21a97e14977e5800ec0fcd4b055a307): Claude プラグインに、プラグインが宣言していないローカル MCP サーバーの追加手順を含めないように変更
+  
+  - サイン（電子契約）のセットアップ手順を SIGN-GUIDE.md から SETUP.md に移動
+  - Claude プラグインでは SETUP.md をプラグイン用（Remote MCP のみ）に差し替え、README からローカル MCP の案内を削除
+- [`0a329b3`](https://github.com/freee/freee-mcp/commit/0a329b325ae284c1ca5f8c510c232b39c7a653cd): 取引のレシピの +更新で、エラー時の扱いと、振替伝票で振り替えてきた取引の確かめ方を追加
+  
+  - タイムアウト・通信エラーはすぐに呼び直さず、時間を置いて登録済みの分を確かめる。認証・権限・利用制限のエラーや取引が見つからないときは呼び直さず、登録済みの分を示して止める
+  - 振替可能な残高を求めたら、これまで振替伝票で振り替えてきていないかを振替伝票の一覧で確かめ、振り替えてきた場合はどちらで続けるかをユーザーに確かめる
+- [`d143681`](https://github.com/freee/freee-mcp/commit/d143681a35248ba7dbe1082276ece03653d9f7c4): 取引のレシピに +更新（renews）による振替の手順を追加
+  
+  - 登録済みの取引の金額を別の勘定科目へ振り替えるときは +更新を使うことと、その組み立て方（一部だけの振替、月割り、振替可能な残高の求め方）を追加
+  - 振替伝票のレシピに、取引に紐づく振替は +更新を使うという使い分けを追加し、例の摘要を取引に紐づかない振替に変更
+  - SKILL.md のレシピ一覧で、取引の振替（+更新）と振替伝票の使い分けを示すように変更
+  - 振替伝票を使う場合（振替元が振替伝票や開始残高、ユーザーの指定）と、債権・債務の振替はこのレシピの手順の対象外であることを明記
+- [`75bcd1c`](https://github.com/freee/freee-mcp/commit/75bcd1cb322af68f241fb9956f7c08f7c3bbda42): 依存パッケージを更新（OpenTelemetry SDK 3.x、TypeScript 7、Vitest 5 など）
+- [`e66f656`](https://github.com/freee/freee-mcp/commit/e66f656d355cacfbeb12251f338020680e91d7b4): OpenAPIスキーマを最新版に同期 ( 6 files changed, 4902 insertions(+), 1372 deletions(-))
+
 ## 0.38.7
 
 ### Patch Changes
