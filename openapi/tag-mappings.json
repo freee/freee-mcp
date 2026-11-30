@@ -139,7 +139,16 @@
   "mcponly-api": {
     "survey": "surveys",
     "launch_kaigyo_application": "kaigyo-application",
-    "employee_evaluation": "evaluation-results"
+    "employee_evaluation": "evaluation-results",
+    "employee_evaluation_employee_evaluation_sheet_roleplayers": "employee-evaluation-sheet-roleplayers",
+    "employee_evaluation_employee_evaluation_sheet_steps": "employee-evaluation-sheet-steps",
+    "employee_evaluation_employee_evaluation_sheets": "employee-evaluation-sheets",
+    "employee_evaluation_evaluation_cycle_sheet_cell_rules": "evaluation-cycle-sheet-cell-rules",
+    "employee_evaluation_evaluation_cycle_sheet_cells": "evaluation-cycle-sheet-cells",
+    "employee_evaluation_evaluation_cycle_sheet_permissions": "evaluation-cycle-sheet-permissions",
+    "employee_evaluation_evaluation_cycle_sheet_roles": "evaluation-cycle-sheet-roles",
+    "employee_evaluation_evaluation_cycle_sheet_sections": "evaluation-cycle-sheet-sections",
+    "employee_evaluation_evaluation_cycle_sheets": "evaluation-cycle-sheets"
   },
   "sign-api": {
     "文書": "documents",

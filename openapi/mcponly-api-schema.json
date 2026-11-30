@@ -24,6 +24,51 @@
       "name": "employee_evaluation",
       "description": "employee_evaluation",
       "x-displayName": "人事評価"
+    },
+    {
+      "name": "employee_evaluation_evaluation_cycle_sheets",
+      "description": "評価イベントシートの参照",
+      "x-displayName": "評価イベントシート"
+    },
+    {
+      "name": "employee_evaluation_evaluation_cycle_sheet_sections",
+      "description": "評価イベントシートのセクションの参照",
+      "x-displayName": "評価イベントシートのセクション"
+    },
+    {
+      "name": "employee_evaluation_evaluation_cycle_sheet_cells",
+      "description": "評価イベントシートのセルの参照",
+      "x-displayName": "評価イベントシートのセル"
+    },
+    {
+      "name": "employee_evaluation_evaluation_cycle_sheet_cell_rules",
+      "description": "評価イベントシートのセルルールの参照",
+      "x-displayName": "評価イベントシートのセルルール"
+    },
+    {
+      "name": "employee_evaluation_employee_evaluation_sheets",
+      "description": "評価シートの参照",
+      "x-displayName": "評価シート"
+    },
+    {
+      "name": "employee_evaluation_evaluation_cycle_sheet_roles",
+      "description": "評価イベントシートのロールの参照",
+      "x-displayName": "評価イベントシートのロール"
+    },
+    {
+      "name": "employee_evaluation_employee_evaluation_sheet_roleplayers",
+      "description": "評価シートのロール割当の参照",
+      "x-displayName": "評価シートのロール割当"
+    },
+    {
+      "name": "employee_evaluation_evaluation_cycle_sheet_permissions",
+      "description": "評価イベントシートの権限の参照",
+      "x-displayName": "評価イベントシートの権限"
+    },
+    {
+      "name": "employee_evaluation_employee_evaluation_sheet_steps",
+      "description": "評価シートのステップの参照",
+      "x-displayName": "評価シートのステップ"
     }
   ],
   "paths": {
@@ -1169,6 +1214,1110 @@
           "employee_evaluation"
         ]
       }
+    },
+    "/hub/employee_evaluation/evaluation_cycle_sheets": {
+      "get": {
+        "operationId": "list_employee_evaluation_cycle_sheets",
+        "summary": "評価イベントシート一覧取得（リモート版freee-mcp限定）",
+        "description": "評価イベントシートを一覧で取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートの評価イベントシートだけを返します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheets.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheets.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheets.ListRequest.evaluation_cycle_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheets.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheets.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価イベントシート一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheets.EvaluationCycleSheet"
+                      },
+                      "maxItems": 500,
+                      "description": "評価イベントシートのリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_evaluation_cycle_sheets"
+        ]
+      }
+    },
+    "/hub/employee_evaluation/evaluation_cycle_sheet_sections": {
+      "get": {
+        "operationId": "list_employee_evaluation_cycle_sheet_sections",
+        "summary": "評価イベントシートのセクション一覧取得（リモート版freee-mcp限定）",
+        "description": "評価イベントシートのセクションを一覧で取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートのうち、現在のステップで閲覧できるセルを含むセクションだけを返します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.evaluation_cycle_sheet_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価イベントシートのセクション一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetSections.EvaluationCycleSheetSection"
+                      },
+                      "maxItems": 500,
+                      "description": "評価イベントシートのセクションのリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_evaluation_cycle_sheet_sections"
+        ]
+      }
+    },
+    "/hub/employee_evaluation/evaluation_cycle_sheet_cells": {
+      "get": {
+        "operationId": "list_employee_evaluation_cycle_sheet_cells",
+        "summary": "評価イベントシートのセル一覧取得（リモート版freee-mcp限定）",
+        "description": "評価イベントシートのセルを一覧で取得します。セルに記入された値や入力ルールは含みません。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートのうち、現在のステップで閲覧できるセルだけを返します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.evaluation_cycle_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.evaluation_cycle_sheet_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.evaluation_cycle_sheet_section_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価イベントシートのセル一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCells.EvaluationCycleSheetCell"
+                      },
+                      "maxItems": 500,
+                      "description": "評価イベントシートのセルのリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_evaluation_cycle_sheet_cells"
+        ]
+      }
+    },
+    "/hub/employee_evaluation/evaluation_cycle_sheet_cell_rules": {
+      "get": {
+        "operationId": "list_employee_evaluation_cycle_sheet_cell_rules",
+        "summary": "評価イベントシートのセルルール一覧取得（リモート版freee-mcp限定）",
+        "description": "評価イベントシートのセルに設定されたルール（固定値、入力できる範囲、選択肢、計算式）を一覧で取得します。セルに記入された値は含みません。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートのうち、現在のステップで閲覧できるセルのルールだけを返します。閲覧できないセルのIDを指定した場合は、エラーにせず結果から除きます。人事評価の閲覧・編集権限があっても、閲覧範囲が部門で制限されているユーザーは、権限がないユーザーと同じ扱いです。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCellRules.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCellRules.ListRequest.evaluation_cycle_sheet_cell_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCellRules.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetCellRules.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価イベントシートのセルルール一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.EvaluationCycleSheetCellRule"
+                      },
+                      "maxItems": 500,
+                      "description": "評価イベントシートのセルルールのリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_evaluation_cycle_sheet_cell_rules"
+        ]
+      }
+    },
+    "/hub/employee_evaluation/employee_evaluation_sheets": {
+      "get": {
+        "operationId": "list_employee_evaluation_sheets",
+        "summary": "評価シート一覧取得（リモート版freee-mcp限定）",
+        "description": "評価シートを評価シートIDの昇順で一覧取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートだけを返し、開始前の評価シートは返しません。人事評価の閲覧・編集権限がなく従業員情報に紐づいていないユーザーは403、退職済みの従業員は404になります。人事評価プランを契約していない事業所では403になります。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.evaluation_cycle_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.evaluation_cycle_sheet_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.employee_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.statuses"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価シート一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EmployeeEvaluationSheets.EmployeeEvaluationSheet"
+                      },
+                      "maxItems": 500,
+                      "description": "評価シートのリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_employee_evaluation_sheets"
+        ]
+      }
+    },
+    "/hub/employee_evaluation/evaluation_cycle_sheet_roles": {
+      "get": {
+        "operationId": "list_employee_evaluation_cycle_sheet_roles",
+        "summary": "評価イベントシートのロール一覧取得（リモート版freee-mcp限定）",
+        "description": "評価イベントシートのロールをロールIDの昇順で一覧取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートの評価イベントシートのうち、ステップを担当するロールだけを返します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.evaluation_cycle_sheet_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.role_types"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価イベントシートのロール一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetRoles.EvaluationCycleSheetRole"
+                      },
+                      "maxItems": 500,
+                      "description": "評価イベントシートのロールのリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_evaluation_cycle_sheet_roles"
+        ]
+      }
+    },
+    "/hub/employee_evaluation/employee_evaluation_sheet_roleplayers": {
+      "get": {
+        "operationId": "list_employee_evaluation_sheet_roleplayers",
+        "summary": "評価シートのロール割当一覧取得（リモート版freee-mcp限定）",
+        "description": "評価シートの各ロールに割り当てられた従業員を、ロール割当IDの昇順で一覧取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートのうち、ステップを担当するロールのロール割当だけを返し、開始前の評価シートのロール割当は返しません。\n人事評価の閲覧・編集権限がなく従業員情報に紐づいていないユーザーは403、退職済みの従業員は404になります。人事評価プランを契約していない事業所では403になります。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.employee_evaluation_sheet_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.employee_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.evaluation_cycle_sheet_role_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価シートのロール割当一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.EmployeeEvaluationSheetRoleplayer"
+                      },
+                      "maxItems": 500,
+                      "description": "評価シートのロール割当のリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_employee_evaluation_sheet_roleplayers"
+        ]
+      }
+    },
+    "/hub/employee_evaluation/evaluation_cycle_sheet_permissions": {
+      "get": {
+        "operationId": "list_employee_evaluation_cycle_sheet_permissions",
+        "summary": "評価イベントシートの権限一覧取得（リモート版freee-mcp限定）",
+        "description": "評価イベントシートの権限を、権限IDの昇順で一覧取得します。権限は、あるステップで、あるロールが、あるセルをどう扱えるか（閲覧、編集、非表示、必須入力）を表します。\n人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートについて、現在のステップでそのロールに設定された閲覧・編集・必須入力の権限だけを返します。自分が現在のステップでロールに割り当てられていない評価イベントシートは結果から除くため、空のリストになることがあります。人事評価の閲覧・編集権限があっても、閲覧範囲が部門で制限されているユーザーは、権限がないユーザーと同じ扱いです。\n人事評価の閲覧・編集権限がなく従業員情報に紐づいていないユーザーは403、退職済みの従業員は404になります。人事評価プランを契約していない事業所では403になります。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.evaluation_cycle_sheet_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.evaluation_cycle_sheet_cell_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.evaluation_cycle_sheet_step_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.evaluation_cycle_sheet_role_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価イベントシートの権限一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetPermissions.EvaluationCycleSheetPermission"
+                      },
+                      "maxItems": 500,
+                      "description": "評価イベントシートの権限のリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_evaluation_cycle_sheet_permissions"
+        ]
+      }
+    },
+    "/hub/employee_evaluation/employee_evaluation_sheet_steps": {
+      "get": {
+        "operationId": "list_employee_evaluation_sheet_steps",
+        "summary": "評価シートのステップ一覧取得（リモート版freee-mcp限定）",
+        "description": "評価シートのステップを評価シートステップIDの昇順で一覧取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートのステップだけを返し、開始前の評価シートのステップは返しません。\n人事評価の閲覧・編集権限がなく従業員情報に紐づいていないユーザーは403、退職済みの従業員は404になります。人事評価プランを契約していない事業所では403になります。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.employee_evaluation_sheet_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.evaluation_cycle_sheet_step_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価シートのステップ一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EmployeeEvaluationSheetSteps.EmployeeEvaluationSheetStep"
+                      },
+                      "maxItems": 500,
+                      "description": "評価シートのステップのリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_employee_evaluation_sheet_steps"
+        ]
+      }
     }
   },
   "security": [
@@ -1574,6 +2723,711 @@
         "explode": false
       },
       "EmployeeEvaluation.EvaluationResults.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheets.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheets.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントシートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheets.ListRequest.evaluation_cycle_ids": {
+        "name": "evaluation_cycle_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheets.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheets.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "セクションIDでのフィルタ。最大50件まで指定できます。指定しない場合はセクションIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.evaluation_cycle_sheet_ids": {
+        "name": "evaluation_cycle_sheet_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントシートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSections.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "セルIDでのフィルタ。最大50件まで指定できます。指定しない場合はセルIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.evaluation_cycle_id": {
+        "name": "evaluation_cycle_id",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントIDでのフィルタ。指定しない場合は評価イベントIDで絞り込みません。",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.evaluation_cycle_sheet_ids": {
+        "name": "evaluation_cycle_sheet_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントシートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.evaluation_cycle_sheet_section_ids": {
+        "name": "evaluation_cycle_sheet_section_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "セクションIDでのフィルタ。最大50件まで指定できます。指定しない場合はセクションIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCells.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.ListRequest.evaluation_cycle_sheet_cell_ids": {
+        "name": "evaluation_cycle_sheet_cell_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "セルIDでのフィルタ。最大50件まで指定できます。指定しない場合はセルIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価シートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価シートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.evaluation_cycle_ids": {
+        "name": "evaluation_cycle_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.evaluation_cycle_sheet_ids": {
+        "name": "evaluation_cycle_sheet_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントシートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.employee_ids": {
+        "name": "employee_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "従業員IDでのフィルタ。最大50件まで指定できます。指定しない場合は従業員IDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.statuses": {
+        "name": "statuses[]",
+        "in": "query",
+        "required": false,
+        "description": "評価シートのステータスでのフィルタ。指定しない場合はステータスで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EmployeeEvaluation.EmployeeEvaluationSheets.EmployeeEvaluationSheetStatus"
+          }
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "ロールIDでのフィルタ。最大50件まで指定できます。指定しない場合はロールIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.evaluation_cycle_sheet_ids": {
+        "name": "evaluation_cycle_sheet_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントシートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.role_types": {
+        "name": "role_types[]",
+        "in": "query",
+        "required": false,
+        "description": "ロールの種類でのフィルタ。指定しない場合はロールの種類で絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetRoles.EvaluationCycleSheetRoleType"
+          }
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetRoles.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "ロール割当IDでのフィルタ。最大50件まで指定できます。指定しない場合はロール割当IDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.employee_evaluation_sheet_ids": {
+        "name": "employee_evaluation_sheet_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価シートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価シートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.employee_ids": {
+        "name": "employee_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "ロールに割り当てられた従業員IDでのフィルタ。最大50件まで指定できます。指定しない場合は従業員IDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.evaluation_cycle_sheet_role_ids": {
+        "name": "evaluation_cycle_sheet_role_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "ロールIDでのフィルタ。最大50件まで指定できます。指定しない場合はロールIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "権限IDでのフィルタ。最大50件まで指定できます。指定しない場合は権限IDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.evaluation_cycle_sheet_ids": {
+        "name": "evaluation_cycle_sheet_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントシートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.evaluation_cycle_sheet_cell_ids": {
+        "name": "evaluation_cycle_sheet_cell_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "セルIDでのフィルタ。最大50件まで指定できます。指定しない場合はセルIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.evaluation_cycle_sheet_step_ids": {
+        "name": "evaluation_cycle_sheet_step_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "ステップIDでのフィルタ。最大50件まで指定できます。指定しない場合はステップIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.evaluation_cycle_sheet_role_ids": {
+        "name": "evaluation_cycle_sheet_role_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "ロールIDでのフィルタ。最大50件まで指定できます。指定しない場合はロールIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価シートステップIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価シートステップIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.employee_evaluation_sheet_ids": {
+        "name": "employee_evaluation_sheet_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価シートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価シートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.evaluation_cycle_sheet_step_ids": {
+        "name": "evaluation_cycle_sheet_step_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "ステップIDでのフィルタ。最大50件まで指定できます。指定しない場合はステップIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetSteps.ListRequest.page_token": {
         "name": "page_token",
         "in": "query",
         "required": false,
@@ -2987,6 +4841,1086 @@
           }
         },
         "description": "人事評価結果",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheets.EvaluationCycleSheet": {
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_cycle_id",
+          "evaluation_cycle_name",
+          "name",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "評価イベントシートID",
+            "example": "1"
+          },
+          "evaluation_cycle_id": {
+            "type": "string",
+            "description": "評価イベントID",
+            "example": "10"
+          },
+          "evaluation_cycle_name": {
+            "type": "string",
+            "description": "評価イベント名",
+            "example": "2026年上期評価"
+          },
+          "evaluation_sheet_template_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "評価テンプレートシートID。人事評価の閲覧・編集権限があるユーザーにだけ返します。",
+            "example": "30"
+          },
+          "evaluation_sheet_template_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "評価テンプレートシート名。人事評価の閲覧・編集権限があるユーザーにだけ返します。評価テンプレートシートが削除されている場合はnullです。",
+            "example": "freee人事制度設計_評価シート（一次評価ver.）"
+          },
+          "name": {
+            "type": "string",
+            "description": "評価イベントシート名",
+            "example": "freee人事制度設計_評価シート（一次評価ver.）"
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true,
+            "description": "備考。人事評価の閲覧・編集権限があるユーザーにだけ返します。",
+            "example": "2026年度から目標設定欄を追加"
+          },
+          "is_editing": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "編集中かどうか。人事評価の閲覧・編集権限があるユーザーにだけ返します。",
+            "example": false
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "更新日時",
+            "example": "2026-08-12T00:00:00Z"
+          }
+        },
+        "description": "評価イベントシート",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSections.EvaluationCycleSheetSection": {
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_cycle_sheet_id",
+          "evaluation_cycle_sheet_name",
+          "name",
+          "display_order",
+          "row_count",
+          "col_count",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "セクションID",
+            "example": "100"
+          },
+          "evaluation_cycle_sheet_id": {
+            "type": "string",
+            "description": "評価イベントシートID",
+            "example": "1"
+          },
+          "evaluation_cycle_sheet_name": {
+            "type": "string",
+            "description": "評価イベントシート名",
+            "example": "freee人事制度設計_評価シート（一次評価ver.）"
+          },
+          "name": {
+            "type": "string",
+            "description": "セクション名",
+            "example": "成果評価"
+          },
+          "display_order": {
+            "type": "integer",
+            "format": "int32",
+            "description": "評価イベントシート内での表示順。小さいほど上に表示されます。",
+            "example": 1
+          },
+          "row_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "セクションの行数",
+            "example": 3
+          },
+          "col_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "セクションの列数",
+            "example": 10
+          },
+          "description": {
+            "type": "string",
+            "description": "セクションの説明",
+            "example": "会社/部門目標の達成や貢献につながる個人目標の達成度を評価する。"
+          }
+        },
+        "description": "評価イベントシートのセクション",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCells.CellType": {
+        "type": "string",
+        "enum": [
+          "CELL_TYPE_UNSPECIFIED",
+          "CELL_TYPE_TEXT",
+          "CELL_TYPE_TEXT_INPUT",
+          "CELL_TYPE_NUMBER",
+          "CELL_TYPE_NUMBER_INPUT",
+          "CELL_TYPE_SELECTBOX_OPTION",
+          "CELL_TYPE_EVALUATION_CATEGORY",
+          "CELL_TYPE_FORMULA"
+        ],
+        "description": "セルの種類"
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCells.EvaluationCycleSheetCell": {
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_cycle_sheet_id",
+          "evaluation_cycle_sheet_name",
+          "evaluation_cycle_sheet_section_id",
+          "evaluation_cycle_sheet_section_name",
+          "name",
+          "row_start",
+          "col_start",
+          "row_end",
+          "col_end",
+          "cell_type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "セルID",
+            "example": "1000"
+          },
+          "evaluation_cycle_sheet_id": {
+            "type": "string",
+            "description": "評価イベントシートID",
+            "example": "1"
+          },
+          "evaluation_cycle_sheet_name": {
+            "type": "string",
+            "description": "評価イベントシート名",
+            "example": "freee人事制度設計_評価シート（一次評価ver.）"
+          },
+          "evaluation_cycle_sheet_section_id": {
+            "type": "string",
+            "description": "セクションID",
+            "example": "100"
+          },
+          "evaluation_cycle_sheet_section_name": {
+            "type": "string",
+            "description": "セクション名",
+            "example": "成果評価"
+          },
+          "name": {
+            "type": "string",
+            "description": "セル名。設定されていない場合は空文字列です。",
+            "example": "一次評価"
+          },
+          "row_start": {
+            "type": "integer",
+            "format": "int32",
+            "description": "セクション内での開始行（0始まり）",
+            "example": 0
+          },
+          "col_start": {
+            "type": "integer",
+            "format": "int32",
+            "description": "セクション内での開始列（0始まり）",
+            "example": 3
+          },
+          "row_end": {
+            "type": "integer",
+            "format": "int32",
+            "description": "セクション内での終了行（0始まり）。結合していないセルでは開始行と同じ値です。",
+            "example": 0
+          },
+          "col_end": {
+            "type": "integer",
+            "format": "int32",
+            "description": "セクション内での終了列（0始まり）。結合していないセルでは開始列と同じ値です。",
+            "example": 4
+          },
+          "cell_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCells.CellType"
+              }
+            ],
+            "description": "セルの種類\n- CELL_TYPE_UNSPECIFIED: 不明\n- CELL_TYPE_TEXT: 固定テキスト\n- CELL_TYPE_TEXT_INPUT: テキスト入力\n- CELL_TYPE_NUMBER: 固定数値\n- CELL_TYPE_NUMBER_INPUT: 数値入力\n- CELL_TYPE_SELECTBOX_OPTION: 選択肢\n- CELL_TYPE_EVALUATION_CATEGORY: 評価種別の選択肢\n- CELL_TYPE_FORMULA: 計算式",
+            "example": "CELL_TYPE_EVALUATION_CATEGORY"
+          },
+          "evaluation_category_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "評価種別ID。評価種別を使わないセルではnullです。",
+            "example": "20"
+          },
+          "evaluation_category_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "評価種別名。評価種別IDがnullの場合はnullです。",
+            "example": "能力評価"
+          }
+        },
+        "description": "評価イベントシートのセル",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.TextRule": {
+        "type": "object",
+        "required": [
+          "id",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "固定テキストのルールID",
+            "example": "1"
+          },
+          "value": {
+            "type": "string",
+            "description": "セルに表示する固定テキスト",
+            "example": "期初に設定した目標に対する達成度を記入してください"
+          }
+        },
+        "description": "固定テキストのルール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.TextInputRule": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "テキスト入力のルールID",
+            "example": "2"
+          },
+          "min_length": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "最小文字数。設定されていない場合はnullです。",
+            "example": 10
+          },
+          "max_length": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "最大文字数。設定されていない場合はnullです。",
+            "example": 400
+          }
+        },
+        "description": "テキスト入力のルール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.NumberRule": {
+        "type": "object",
+        "required": [
+          "id",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "固定数値のルールID",
+            "example": "3"
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "description": "セルに表示する固定数値",
+            "example": 0.6
+          }
+        },
+        "description": "固定数値のルール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.NumberInputRule": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "数値入力のルールID",
+            "example": "4"
+          },
+          "min_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "入力できる最小値。設定されていない場合はnullです。",
+            "example": 0
+          },
+          "max_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "入力できる最大値。設定されていない場合はnullです。",
+            "example": 100
+          }
+        },
+        "description": "数値入力のルール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.SelectboxOption": {
+        "type": "object",
+        "required": [
+          "id",
+          "option_name",
+          "display_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "選択肢ID",
+            "example": "5"
+          },
+          "option_name": {
+            "type": "string",
+            "description": "選択肢名",
+            "example": "期待を上回る"
+          },
+          "display_order": {
+            "type": "integer",
+            "format": "int32",
+            "description": "並び順",
+            "example": 1
+          },
+          "conversion_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "換算値。人事評価の閲覧・編集権限があるユーザーにだけ返します。換算値が設定されていない場合もnullです。",
+            "example": 100
+          }
+        },
+        "description": "選択肢",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.SelectboxOptionRule": {
+        "type": "object",
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.SelectboxOption"
+            },
+            "description": "選択肢のリスト"
+          }
+        },
+        "description": "選択肢のルール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.CategorySelectboxOption": {
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_category_selectbox_option_id",
+          "evaluation_category_selectbox_option_name",
+          "display_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "選択肢ID",
+            "example": "6"
+          },
+          "evaluation_category_selectbox_option_id": {
+            "type": "string",
+            "description": "評価種別の選択肢ID",
+            "example": "60"
+          },
+          "evaluation_category_selectbox_option_name": {
+            "type": "string",
+            "description": "評価種別の選択肢名",
+            "example": "S"
+          },
+          "display_order": {
+            "type": "integer",
+            "format": "int32",
+            "description": "並び順",
+            "example": 1
+          },
+          "conversion_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "換算値。人事評価の閲覧・編集権限があるユーザーにだけ返します。",
+            "example": 100
+          }
+        },
+        "description": "評価種別の選択肢",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.CategorySelectboxOptionRule": {
+        "type": "object",
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.CategorySelectboxOption"
+            },
+            "description": "評価種別の選択肢のリスト"
+          }
+        },
+        "description": "評価種別の選択肢のルール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaType": {
+        "type": "string",
+        "enum": [
+          "FORMULA_TYPE_UNSPECIFIED",
+          "FORMULA_TYPE_NUMBER",
+          "FORMULA_TYPE_CHOICES",
+          "FORMULA_TYPE_CATEGORY"
+        ],
+        "description": "計算式の表示方法"
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.ReferencedEvaluationCycleSheetCell": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "セルID",
+            "example": "2000"
+          },
+          "name": {
+            "type": "string",
+            "description": "セル名",
+            "example": "成果評価"
+          }
+        },
+        "description": "計算式が参照するセル",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaNumberInputRule": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "計算結果を数値で表示するときのルールID",
+            "example": "8"
+          },
+          "min_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "計算結果の最小値。設定されていない場合はnullです。",
+            "example": 0
+          },
+          "max_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "計算結果の最大値。設定されていない場合はnullです。",
+            "example": 100
+          }
+        },
+        "description": "計算結果を数値で表示するときのルール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaSelectboxOption": {
+        "type": "object",
+        "required": [
+          "id",
+          "option_name",
+          "display_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "選択肢ID",
+            "example": "9"
+          },
+          "option_name": {
+            "type": "string",
+            "description": "選択肢名",
+            "example": "期待を上回る"
+          },
+          "display_order": {
+            "type": "integer",
+            "format": "int32",
+            "description": "並び順",
+            "example": 1
+          },
+          "from_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "この選択肢になる計算結果の下限値（以上）。人事評価の閲覧・編集権限があるユーザーにだけ返します。下限がない場合もnullです。",
+            "example": 80
+          },
+          "to_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "この選択肢になる計算結果の上限値（未満）。人事評価の閲覧・編集権限があるユーザーにだけ返します。上限がない場合もnullです。",
+            "example": 100
+          }
+        },
+        "description": "計算結果に応じた選択肢",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaSelectboxOptionRule": {
+        "type": "object",
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaSelectboxOption"
+            },
+            "description": "選択肢のリスト"
+          }
+        },
+        "description": "計算結果に応じた選択肢のルール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaCategoryOption": {
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_category_selectbox_option_id",
+          "evaluation_category_selectbox_option_name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "選択肢ID",
+            "example": "10"
+          },
+          "evaluation_category_selectbox_option_id": {
+            "type": "string",
+            "description": "評価種別の選択肢ID",
+            "example": "60"
+          },
+          "evaluation_category_selectbox_option_name": {
+            "type": "string",
+            "description": "評価種別の選択肢名",
+            "example": "S"
+          },
+          "from_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "この選択肢になる計算結果の下限値（以上）。人事評価の閲覧・編集権限があるユーザーにだけ返します。下限がない場合もnullです。",
+            "example": 80
+          },
+          "to_value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "この選択肢になる計算結果の上限値（未満）。人事評価の閲覧・編集権限があるユーザーにだけ返します。上限がない場合もnullです。",
+            "example": 100
+          }
+        },
+        "description": "計算結果に応じた評価種別の選択肢",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaCategoryOptionRule": {
+        "type": "object",
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaCategoryOption"
+            },
+            "description": "評価種別の選択肢のリスト"
+          }
+        },
+        "description": "計算結果に応じた評価種別の選択肢のルール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaRule": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "is_result_value_visible",
+          "referenced_evaluation_cycle_sheet_cells"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "計算式のルールID",
+            "example": "7"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaType"
+              }
+            ],
+            "description": "計算式の表示方法\n- FORMULA_TYPE_UNSPECIFIED: 不明\n- FORMULA_TYPE_NUMBER: 計算結果を数値で表示\n- FORMULA_TYPE_CHOICES: 計算結果に応じた選択肢を表示\n- FORMULA_TYPE_CATEGORY: 計算結果に応じた評価種別の選択肢を表示",
+            "example": "FORMULA_TYPE_CHOICES"
+          },
+          "formula": {
+            "type": "string",
+            "nullable": true,
+            "description": "計算式。ほかのセルをセル名で参照します。人事評価の閲覧・編集権限があるユーザーにだけ返します。",
+            "example": "成果評価 * 0.6 + 能力評価 * 0.4"
+          },
+          "is_result_value_visible": {
+            "type": "boolean",
+            "description": "選択肢と一緒に計算結果の数値を表示するかどうか",
+            "example": false
+          },
+          "referenced_evaluation_cycle_sheet_cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.ReferencedEvaluationCycleSheetCell"
+            },
+            "description": "計算式が参照するセルのリスト。人事評価の閲覧・編集権限がないユーザーには空配列を返します。"
+          },
+          "number_input_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaNumberInputRule"
+              }
+            ],
+            "description": "計算結果を数値で表示するときのルール。type が FORMULA_TYPE_NUMBER の場合だけ返します。"
+          },
+          "selectbox_option_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaSelectboxOptionRule"
+              }
+            ],
+            "description": "計算結果に応じた選択肢のルール。type が FORMULA_TYPE_CHOICES の場合だけ返します。"
+          },
+          "category_option_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaCategoryOptionRule"
+              }
+            ],
+            "description": "計算結果に応じた評価種別の選択肢のルール。type が FORMULA_TYPE_CATEGORY で、選択肢ごとの範囲が設定されている場合だけ返します。"
+          }
+        },
+        "description": "計算式のルール。type に対応する表示方法のルールだけを返します。",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetCellRules.EvaluationCycleSheetCellRule": {
+        "type": "object",
+        "required": [
+          "evaluation_cycle_sheet_cell_id",
+          "evaluation_cycle_sheet_cell_name",
+          "cell_type"
+        ],
+        "properties": {
+          "evaluation_cycle_sheet_cell_id": {
+            "type": "string",
+            "description": "セルID",
+            "example": "1000"
+          },
+          "evaluation_cycle_sheet_cell_name": {
+            "type": "string",
+            "description": "セル名。設定されていない場合は空文字列です。",
+            "example": "総合評価"
+          },
+          "cell_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCells.CellType"
+              }
+            ],
+            "description": "セルの種類\n- CELL_TYPE_UNSPECIFIED: 不明\n- CELL_TYPE_TEXT: 固定テキスト\n- CELL_TYPE_TEXT_INPUT: テキスト入力\n- CELL_TYPE_NUMBER: 固定数値\n- CELL_TYPE_NUMBER_INPUT: 数値入力\n- CELL_TYPE_SELECTBOX_OPTION: 選択肢\n- CELL_TYPE_EVALUATION_CATEGORY: 評価種別の選択肢\n- CELL_TYPE_FORMULA: 計算式",
+            "example": "CELL_TYPE_FORMULA"
+          },
+          "text_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.TextRule"
+              }
+            ],
+            "description": "固定テキストのルール。cell_type が CELL_TYPE_TEXT の場合だけ返します。"
+          },
+          "text_input_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.TextInputRule"
+              }
+            ],
+            "description": "テキスト入力のルール。cell_type が CELL_TYPE_TEXT_INPUT の場合だけ返します。"
+          },
+          "number_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.NumberRule"
+              }
+            ],
+            "description": "固定数値のルール。cell_type が CELL_TYPE_NUMBER の場合だけ返します。"
+          },
+          "number_input_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.NumberInputRule"
+              }
+            ],
+            "description": "数値入力のルール。cell_type が CELL_TYPE_NUMBER_INPUT の場合だけ返します。"
+          },
+          "selectbox_option_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.SelectboxOptionRule"
+              }
+            ],
+            "description": "選択肢のルール。cell_type が CELL_TYPE_SELECTBOX_OPTION の場合だけ返します。"
+          },
+          "category_selectbox_option_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.CategorySelectboxOptionRule"
+              }
+            ],
+            "description": "評価種別の選択肢のルール。cell_type が CELL_TYPE_EVALUATION_CATEGORY の場合だけ返します。"
+          },
+          "formula_rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetCellRules.FormulaRule"
+              }
+            ],
+            "description": "計算式のルール。cell_type が CELL_TYPE_FORMULA の場合だけ返します。"
+          }
+        },
+        "description": "評価イベントシートのセルルール。cell_type に対応するルールだけを返します。",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.EmployeeEvaluationSheetStatus": {
+        "type": "string",
+        "enum": [
+          "EMPLOYEE_EVALUATION_SHEET_STATUS_NOT_STARTED",
+          "EMPLOYEE_EVALUATION_SHEET_STATUS_IN_PROGRESS",
+          "EMPLOYEE_EVALUATION_SHEET_STATUS_PAUSED",
+          "EMPLOYEE_EVALUATION_SHEET_STATUS_PAUSE_EDITING",
+          "EMPLOYEE_EVALUATION_SHEET_STATUS_COMPLETED"
+        ],
+        "description": "評価シートのステータス。今後値が追加される可能性があるため、未知の値も扱えるようにしてください。\n- EMPLOYEE_EVALUATION_SHEET_STATUS_NOT_STARTED: 開始前\n- EMPLOYEE_EVALUATION_SHEET_STATUS_IN_PROGRESS: 進行中\n- EMPLOYEE_EVALUATION_SHEET_STATUS_PAUSED: 停止中\n- EMPLOYEE_EVALUATION_SHEET_STATUS_PAUSE_EDITING: 編集一時停止中（評価イベントシートの編集のために一時停止している状態）\n- EMPLOYEE_EVALUATION_SHEET_STATUS_COMPLETED: 確定"
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheets.EmployeeEvaluationSheet": {
+        "type": "object",
+        "required": [
+          "id",
+          "employee_id",
+          "evaluation_cycle_sheet_id",
+          "evaluation_cycle_sheet_name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "評価シートID",
+            "example": "1"
+          },
+          "employee_id": {
+            "type": "string",
+            "description": "従業員ID",
+            "example": "1001"
+          },
+          "evaluation_cycle_sheet_id": {
+            "type": "string",
+            "description": "評価イベントシートID",
+            "example": "30"
+          },
+          "evaluation_cycle_sheet_name": {
+            "type": "string",
+            "description": "評価イベントシート名",
+            "example": "freee人事制度設計_評価シート（一次評価ver.）"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EmployeeEvaluation.EmployeeEvaluationSheets.EmployeeEvaluationSheetStatus"
+          },
+          "current_evaluation_cycle_sheet_step_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "現在のステップID。現在のステップがない場合はnullです。",
+            "example": "100"
+          },
+          "current_evaluation_cycle_sheet_step_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "現在のステップ名。現在のステップがない場合はnullです。",
+            "example": "一次評価"
+          },
+          "last_modified_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "最終更新日時。セルの入力やステップの進行による更新を含みます。まだ更新されていない場合はnullです。",
+            "example": "2026-08-12T00:00:00Z"
+          },
+          "results_reflected_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "評価結果を反映した日時。人事評価の閲覧・編集権限があるユーザーにだけ返します。評価結果を反映していない場合はnullです。",
+            "example": "2026-09-30T00:00:00Z"
+          }
+        },
+        "description": "評価シート",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetRoles.EvaluationCycleSheetRoleType": {
+        "type": "string",
+        "enum": [
+          "EVALUATION_CYCLE_SHEET_ROLE_TYPE_UNSPECIFIED",
+          "EVALUATION_CYCLE_SHEET_ROLE_TYPE_REVIEWEE",
+          "EVALUATION_CYCLE_SHEET_ROLE_TYPE_REVIEWER",
+          "EVALUATION_CYCLE_SHEET_ROLE_TYPE_SPECTATOR"
+        ],
+        "description": "ロールの種類。今後値が追加される可能性があるため、未知の値も扱えるようにしてください。\n- EVALUATION_CYCLE_SHEET_ROLE_TYPE_REVIEWEE: 対象者（評価を受ける従業員）\n- EVALUATION_CYCLE_SHEET_ROLE_TYPE_REVIEWER: 評価者（対象者を評価する従業員）\n- EVALUATION_CYCLE_SHEET_ROLE_TYPE_SPECTATOR: 閲覧者（対象者の評価シートを閲覧のみできる従業員）"
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetRoles.EvaluationCycleSheetRole": {
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_cycle_sheet_id",
+          "evaluation_cycle_sheet_name",
+          "name",
+          "description",
+          "role_type",
+          "is_optional"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ロールID",
+            "example": "1"
+          },
+          "evaluation_cycle_sheet_id": {
+            "type": "string",
+            "description": "評価イベントシートID",
+            "example": "10"
+          },
+          "evaluation_cycle_sheet_name": {
+            "type": "string",
+            "description": "評価イベントシート名",
+            "example": "freee人事制度設計_評価シート（一次評価ver.）"
+          },
+          "name": {
+            "type": "string",
+            "description": "ロール名",
+            "example": "1次評価者"
+          },
+          "description": {
+            "type": "string",
+            "description": "ロールの説明。未設定の場合は空文字列です。",
+            "example": "対象者の1次評価をする従業員"
+          },
+          "role_type": {
+            "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetRoles.EvaluationCycleSheetRoleType"
+          },
+          "is_optional": {
+            "type": "boolean",
+            "description": "担当者の割り当てが任意のロールかどうか。trueの場合、担当者を割り当てなくても評価を開始できます。",
+            "example": false
+          }
+        },
+        "description": "評価イベントシートのロール",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetRoleplayers.EmployeeEvaluationSheetRoleplayer": {
+        "type": "object",
+        "required": [
+          "id",
+          "employee_evaluation_sheet_id",
+          "evaluation_cycle_sheet_role_id",
+          "evaluation_cycle_sheet_role_name",
+          "employee_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ロール割当ID",
+            "example": "1"
+          },
+          "employee_evaluation_sheet_id": {
+            "type": "string",
+            "description": "評価シートID",
+            "example": "10"
+          },
+          "evaluation_cycle_sheet_role_id": {
+            "type": "string",
+            "description": "ロールID",
+            "example": "30"
+          },
+          "evaluation_cycle_sheet_role_name": {
+            "type": "string",
+            "description": "ロール名",
+            "example": "1次評価者"
+          },
+          "employee_id": {
+            "type": "string",
+            "description": "ロールに割り当てられた従業員ID",
+            "example": "1001"
+          }
+        },
+        "description": "評価シートのロール割当",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.EvaluationSheetPermissionType": {
+        "type": "string",
+        "enum": [
+          "EVALUATION_SHEET_PERMISSION_TYPE_UNSPECIFIED",
+          "EVALUATION_SHEET_PERMISSION_TYPE_READ",
+          "EVALUATION_SHEET_PERMISSION_TYPE_WRITE",
+          "EVALUATION_SHEET_PERMISSION_TYPE_HIDDEN",
+          "EVALUATION_SHEET_PERMISSION_TYPE_REQUIRED"
+        ],
+        "description": "権限の種類。今後値が追加される可能性があるため、未知の値も扱えるようにしてください。\n- EVALUATION_SHEET_PERMISSION_TYPE_READ: 閲覧\n- EVALUATION_SHEET_PERMISSION_TYPE_WRITE: 編集\n- EVALUATION_SHEET_PERMISSION_TYPE_HIDDEN: 非表示\n- EVALUATION_SHEET_PERMISSION_TYPE_REQUIRED: 必須入力"
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetPermissions.EvaluationCycleSheetPermission": {
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_cycle_sheet_id",
+          "evaluation_cycle_sheet_name",
+          "evaluation_cycle_sheet_role_id",
+          "evaluation_cycle_sheet_role_name",
+          "evaluation_cycle_sheet_step_id",
+          "evaluation_cycle_sheet_step_name",
+          "evaluation_cycle_sheet_cell_id",
+          "evaluation_cycle_sheet_cell_name",
+          "permission_type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "権限ID",
+            "example": "5000"
+          },
+          "evaluation_cycle_sheet_id": {
+            "type": "string",
+            "description": "評価イベントシートID",
+            "example": "10"
+          },
+          "evaluation_cycle_sheet_name": {
+            "type": "string",
+            "description": "評価イベントシート名",
+            "example": "freee人事制度設計_評価シート（一次評価ver.）"
+          },
+          "evaluation_cycle_sheet_role_id": {
+            "type": "string",
+            "description": "ロールID",
+            "example": "30"
+          },
+          "evaluation_cycle_sheet_role_name": {
+            "type": "string",
+            "description": "ロール名",
+            "example": "1次評価者"
+          },
+          "evaluation_cycle_sheet_step_id": {
+            "type": "string",
+            "description": "ステップID",
+            "example": "20"
+          },
+          "evaluation_cycle_sheet_step_name": {
+            "type": "string",
+            "description": "ステップ名",
+            "example": "1次評価"
+          },
+          "evaluation_cycle_sheet_cell_id": {
+            "type": "string",
+            "description": "セルID",
+            "example": "1000"
+          },
+          "evaluation_cycle_sheet_cell_name": {
+            "type": "string",
+            "description": "セル名。設定されていない場合は空文字列です。",
+            "example": "総合評価"
+          },
+          "permission_type": {
+            "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetPermissions.EvaluationSheetPermissionType"
+          }
+        },
+        "description": "評価イベントシートの権限",
+        "additionalProperties": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetSteps.EmployeeEvaluationSheetStep": {
+        "type": "object",
+        "required": [
+          "id",
+          "employee_evaluation_sheet_id",
+          "evaluation_cycle_sheet_step_id",
+          "evaluation_cycle_sheet_step_name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "評価シートステップID",
+            "example": "1"
+          },
+          "employee_evaluation_sheet_id": {
+            "type": "string",
+            "description": "評価シートID",
+            "example": "10"
+          },
+          "evaluation_cycle_sheet_step_id": {
+            "type": "string",
+            "description": "ステップID",
+            "example": "30"
+          },
+          "evaluation_cycle_sheet_step_name": {
+            "type": "string",
+            "description": "ステップ名",
+            "example": "一次評価"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "完了日時。ステップが完了していない場合やスキップされた場合はnullです。",
+            "example": "2026-08-12T00:00:00Z"
+          },
+          "completed_by": {
+            "type": "string",
+            "nullable": true,
+            "description": "完了した従業員ID。ステップが完了していない場合や、管理者のステップ変更で完了した場合など、完了した従業員が記録されていない場合はnullです。",
+            "example": "1001"
+          },
+          "skipped_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "スキップされた日時。ステップを担当するロールが任意で、従業員が割り当てられていない場合にスキップされます。スキップされていない場合はnullです。",
+            "example": "2026-08-12T00:00:00Z"
+          }
+        },
+        "description": "評価シートのステップ",
         "additionalProperties": false
       }
     },

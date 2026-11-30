@@ -34,7 +34,7 @@ type を指定しない場合は、bank_account・credit_card・wallet の全種
 注意点
 同期に対応した金融機関の口座はこのAPIでは作成できません。web画面で登録してください。 type に bank_account / credit_card を指定する場合は bank_id が必須です。type に wallet を指定する場合は bank_id を省略できます。 type に wallet を指定し、かつ bank_id を省略した場合のみ、is_asset で資産口座（true）と負債口座（false）を選択できます。bank_id を指定した場合は、資産口座か負債口座かは bank_id で指定したサービスに応じて自動判定され、is_asset は無視されます。 既存の口座と重複する口座名を指定した場合は 400 エラーが返ります。
 
-### リクエストボディ
+### リクエストボディ*
 
 - name*: string - 口座名（255文字以内）。事業所内で既存の口座名と重複する場合は 400 エラーになります。 例: `ＸＸ銀行`
 - type*: string - 口座種別。
@@ -91,7 +91,7 @@ type を指定しない場合は、bank_account・credit_card・wallet の全種
   * `credit_card` - クレジットカード
   * `wallet` - その他の決済口座（現金・電子マネー・売掛/買掛など） (選択肢: bank_account, credit_card, wallet)
 
-### リクエストボディ
+### リクエストボディ*
 
 - name*: string - 口座名（255文字以内）。事業所内で既存の口座名と重複する場合は 400 エラーになります。type や bank_id、資産/負債区分は更新できません（変更したい場合は口座を作り直してください）。 例: `ＸＸ銀行`
 - company_id*: integer(int64) - 事業所ID。/api/1/companies（事業所一覧の取得）で取得できます。 例: `1` (最小: 1)

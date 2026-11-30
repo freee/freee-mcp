@@ -2555,6 +2555,30 @@
               ]
             }
           },
+          "project_tag_groups": {
+            "description": "プロジェクトに設定するプロジェクトタグの配列",
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag_group_id": {
+                  "description": "プロジェクトタググループID",
+                  "type": "integer",
+                  "example": 1
+                },
+                "tag_id": {
+                  "description": "プロジェクトタグID（省略可。省略時はタググループのみ設定）",
+                  "type": "integer",
+                  "nullable": true,
+                  "example": 10
+                }
+              },
+              "required": [
+                "tag_group_id"
+              ]
+            }
+          },
           "common_business_id": {
             "description": "案件マスタの案件ID（ULID形式）\n指定した場合は既存案件にプロジェクトを紐付けます。指定しない場合は新規案件を作成します。",
             "type": "string",
@@ -2721,6 +2745,30 @@
                 "tag_group_id",
                 "required",
                 "tag_ids"
+              ]
+            }
+          },
+          "project_tag_groups": {
+            "description": "プロジェクトに設定するプロジェクトタグの配列\n指定すると指定内容で全置換され、空配列やnullを指定するとすべて解除されます。",
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag_group_id": {
+                  "description": "プロジェクトタググループID",
+                  "type": "integer",
+                  "example": 1
+                },
+                "tag_id": {
+                  "description": "プロジェクトタグID（省略可。省略時はタググループのみ設定）",
+                  "type": "integer",
+                  "nullable": true,
+                  "example": 10
+                }
+              },
+              "required": [
+                "tag_group_id"
               ]
             }
           }
@@ -2947,6 +2995,42 @@
                       }
                     }
                   ]
+                }
+              },
+              "project_tag_groups": {
+                "type": "array",
+                "description": "プロジェクトに設定されているプロジェクトタグ",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "tag_group_id": {
+                      "type": "integer",
+                      "description": "プロジェクトタググループID",
+                      "example": 1
+                    },
+                    "tag_group_name": {
+                      "type": "string",
+                      "description": "プロジェクトタググループ名",
+                      "example": "タググループA"
+                    },
+                    "tag": {
+                      "type": "object",
+                      "description": "プロジェクトタグ（未選択の場合はnull）",
+                      "nullable": true,
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "プロジェクトタグID",
+                          "example": 10
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "プロジェクトタグ名",
+                          "example": "タグA"
+                        }
+                      }
+                    }
+                  }
                 }
               },
               "common_business_id": {

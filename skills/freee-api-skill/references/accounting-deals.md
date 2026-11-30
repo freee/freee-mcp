@@ -46,7 +46,7 @@ issue_date : 発生日 due_date : 支払期日 amount : 金額 due_amount : 支�
 注意点
 本APIでは+更新行(renews)の操作ができません。取引（収入・支出）の+更新の作成APIをご利用ください。 セグメントタグ情報は法人アドバンスプラン（および旧法人プロフェッショナルプラン）以上で利用可能です。利用可能なセグメントの数は、法人アドバンスプラン...
 
-### リクエストボディ
+### リクエストボディ*
 
 - issue_date*: string - 発生日 (yyyy-mm-dd) 例: `2019-12-17`
 - type*: string - 収支区分 (収入: income, 支出: expense) (選択肢: income, expense) 例: `income`
@@ -127,7 +127,7 @@ issue_date : 発生日 due_date : 支払期日 amount : 金額 due_amount : 支�
 
 - id* (path): integer(int64) - 取引ID
 
-### リクエストボディ
+### リクエストボディ*
 
 - issue_date*: string - 発生日 (yyyy-mm-dd) 例: `2019-12-17`
 - type*: string - 収支区分 (収入: income, 支出: expense) (選択肢: income, expense) 例: `income`
