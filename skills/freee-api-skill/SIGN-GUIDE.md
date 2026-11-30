@@ -3,13 +3,7 @@
 freee サインは freee 本体とは別の MCP サーバー（`freee-sign-mcp`）で提供されます。
 認証基盤が異なるため、freee 本体の `company_id` や事業所管理は不要です。
 
-## セットアップ
-
-```bash
-npx --package=freee-mcp@0.38.7 -- freee-sign-mcp configure
-```
-
-ブラウザで freee サインにログインし、OAuth 認証を完了します。設定は `~/.config/freee-mcp/sign-config.json` に保存されます。
+サインのツール（`sign_*`）が利用できない場合は `SETUP.md` を参照してください。
 
 ## MCP ツール
 
@@ -76,4 +70,4 @@ API リファレンスが `sign-references/` に含まれます:
 ## エラー対応
 
 - 認証エラー: `sign_auth_status` で確認 → `sign_clear_auth` → `sign_authenticate`
-- 設定エラー: `npx --package=freee-mcp@0.38.7 -- freee-sign-mcp configure --force` で再設定
+- 設定エラー: `SETUP.md` の「サイン（電子契約）のセットアップ」を参照

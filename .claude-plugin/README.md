@@ -37,7 +37,7 @@ The official freee plugin for Claude. It connects Claude to the freee Remote MCP
 
 サーベイ・開業・人事評価・申告は、対応する接続環境、契約プラン、利用者権限が必要です。
 
-freee サイン（電子契約）のリファレンスも含まれますが、サインの API は Remote MCP では提供していません。サインを使う場合はローカルの MCP サーバーが必要です（下記「ローカル MCP を使う場合」を参照）。
+freee サイン（電子契約）の API は、このプラグインの Remote MCP サーバーでは提供していません。
 
 ## データの取り扱い
 
@@ -46,10 +46,6 @@ freee サイン（電子契約）のリファレンスも含まれますが、�
 - 作成・更新・削除の操作は freee 上の実データに反映されます。Claude が書き込み系のツールを呼び出す前に、内容を確認してください
 - Claude が作成した取引・経費申請・振替伝票・支払依頼・請求書などには、freee-mcp 経由で作成したことが分かるようにメモタグ「freee-mcp」が付きます。事業所にこのタグが無い場合は、タグも作成されます。タグは freee の Web 画面にも表示され、メモタグでの絞り込みに使えます
 - 個人情報の取り扱いは [freee のプライバシーポリシー](https://www.freee.co.jp/privacy_policy/) をご覧ください
-
-## ローカル MCP を使う場合
-
-自分で登録した freee アプリケーションの認証情報を使って、ローカルで MCP サーバーを起動することもできます。freee サイン（電子契約）を使う場合もこちらです。手順は [freee-mcp の README](https://github.com/freee/freee-mcp#ローカル-mcp-を使う場合) をご覧ください。
 
 ## サポート
 
