@@ -40,6 +40,10 @@
     - tag_group_id*: integer - 工数タググループID 例: `1`
     - required*: boolean - 工数登録時の入力を必須とするか 例: `true`
     - tag_ids*: array[integer] - 当該タググループ配下で指定可能とする工数タグIDの配列（1件以上必要）
+- project_tag_groups: array[object] - プロジェクトに設定するプロジェクトタグの配列
+  配列の要素:
+    - tag_group_id*: integer - プロジェクトタググループID 例: `1`
+    - tag_id: integer - プロジェクトタグID（省略可。省略時はタググループのみ設定） 例: `10`
 - common_business_id: string - 案件マスタの案件ID（ULID形式）
   指定した場合は既存案件にプロジェクトを紐付けます。指定しない場合は新規案件を作成します。 例: `01KF06JSKZ8TXZZVG7842F0VEM`
 
@@ -128,6 +132,11 @@ IDに該当するプロジェクトを編集します。 プロジェクト変�
     - tag_group_id*: integer - 工数タググループID 例: `1`
     - required*: boolean - 工数登録時の入力を必須とするか 例: `true`
     - tag_ids*: array[integer] - 当該タググループ配下で指定可能とする工数タグIDの配列（1件以上必要）
+- project_tag_groups: array[object] - プロジェクトに設定するプロジェクトタグの配列
+  指定すると指定内容で全置換され、空配列やnullを指定するとすべて解除されます。
+  配列の要素:
+    - tag_group_id*: integer - プロジェクトタググループID 例: `1`
+    - tag_id: integer - プロジェクトタグID（省略可。省略時はタググループのみ設定） 例: `10`
 
 ### レスポンス
 

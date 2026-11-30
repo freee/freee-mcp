@@ -52,7 +52,7 @@ receivable_management_allocations
 - incoming_payments*: array[object] - 消込に使う入金 (1〜10 件)
   配列の要素:
     - incoming_payment_id*: string - 入金ID 例: `01H5D1C19V442X3BA9TEPGDSTD`
-    - adjustments: array[object] - この入金の差額調整 (振込手数料・雑収入など)。10 件まで指定できます
+    - adjustments: array[object] - この入金の差額調整 (振込手数料・雑収入など)。3 件まで指定できます
 
 ### レスポンス
 

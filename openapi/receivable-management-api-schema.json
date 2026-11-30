@@ -1810,8 +1810,8 @@
             "items": {
               "$ref": "#/components/schemas/ReceivableManagement.Allocations.AllocationAdjustmentForCreate"
             },
-            "maxItems": 10,
-            "description": "この入金の差額調整 (振込手数料・雑収入など)。10 件まで指定できます"
+            "maxItems": 3,
+            "description": "この入金の差額調整 (振込手数料・雑収入など)。3 件まで指定できます"
           }
         },
         "description": "消込に使用する入金",
