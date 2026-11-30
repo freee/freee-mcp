@@ -115,3 +115,13 @@ jobs:
             echo "$tracked"
             exit 1
           fi
+      # Runs the same checks as the release job (file count and size, version,
+      # credentials, undeclared MCP servers) so a PR fails before the release
+      # does. The built commit is thrown away; nothing is pushed.
+      - name: Check claude-plugin branch tree
+        run: bash scripts/build-claude-plugin-branch.sh HEAD HEAD "$RUNNER_TEMP/claude-plugin"
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: github-actions[bot]@users.noreply.github.com

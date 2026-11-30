@@ -33,9 +33,23 @@ Claude を再起動後、`freee_auth_status` ツールで認証状態を確認�
 
 なお、ローカルモードでは一部のエンドポイント（freee-mcp（リモート版） 限定）が利用できません。
 
-## サイン（電子契約）のセットアップ
+## freee サイン（電子契約）
 
-freee サインは別の MCP サーバー（`freee-sign-mcp`）です。手順は `SIGN-GUIDE.md` を参照してください。
+freee サインは別の MCP サーバー（`freee-sign-mcp`）です。Remote MCP では提供していないため、ローカルで起動します。
+
+```bash
+npx --package=freee-mcp@0.38.7 -- freee-sign-mcp configure
+```
+
+ブラウザで freee サインにログインし、OAuth 認証を完了します。設定は `~/.config/freee-mcp/sign-config.json` に保存されます。
+
+設定をやり直す場合は `--force` を付けて実行します。
+
+```bash
+npx --package=freee-mcp@0.38.7 -- freee-sign-mcp configure --force
+```
+
+セットアップ後のツールの使い方は `SIGN-GUIDE.md` を参照してください。
 
 ## 関連リンク
 

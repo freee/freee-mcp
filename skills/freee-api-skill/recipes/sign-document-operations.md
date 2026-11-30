@@ -1,7 +1,7 @@
 # サイン文書の作成・アップロード
 
 freee サイン（電子契約）で文書を作成し、署名依頼までつなげる操作ガイド。
-MCP ツールのセットアップと認証は `../SIGN-GUIDE.md`、API 仕様の詳細は `../sign-references/sign-documents.md` を参照。
+MCP ツールの使い方と認証は `../SIGN-GUIDE.md`、API 仕様の詳細は `../sign-references/sign-documents.md` を参照。
 
 ## 文書作成エンドポイントの選び方
 
