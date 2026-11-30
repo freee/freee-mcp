@@ -70,4 +70,4 @@ API リファレンスが `sign-references/` に含まれます:
 ## エラー対応
 
 - 認証エラー: `sign_auth_status` で確認 → `sign_clear_auth` → `sign_authenticate`
-- 設定エラー: `SETUP.md` の「サイン（電子契約）のセットアップ」を参照
+- 設定エラー: `SETUP.md` の freee サイン（電子契約）の節を参照
