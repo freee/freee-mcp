@@ -6,6 +6,10 @@ import { makeErrorChain, serializeErrorChain } from '../../server/error-serializ
 import { RedisUnavailableError } from '../../server/errors.js';
 import { createLivenessHandler, createReadinessHandler } from '../../server/health-endpoints.js';
 import { initLogger } from '../../server/logger.js';
+import {
+  holdMcpHandlerError,
+  recordMcpHandlerErrorsOnResponseEnd,
+} from '../../server/mcp-handler-errors.js';
 import { OAuthStateStore } from '../../server/oauth-store.js';
 import { getCurrentRecorder } from '../../server/request-context.js';
 import { initUserAgentTransportMode } from '../../server/user-agent.js';
@@ -231,21 +235,14 @@ export async function startSignHttpServer(options?: {
   // factory (2026-07-28 and the 2025-era stateless fallback), building a fresh
   // McpServer per request. toNodeHandler forwards `req.auth` from
   // requireBearerAuth as the handler's authInfo (`ctx.http.authInfo`).
-  // Failures inside the SDK handler are answered by the SDK itself (JSON-RPC
-  // error or 500), so record them here to keep them in the canonical log line.
-  const recordMcpHandlerError = (err: Error): void => {
-    getCurrentRecorder()?.recordError({
-      source: 'mcp_handler',
-      status_code: 500,
-      error_type: 'unhandled_exception',
-      chain: serializeErrorChain(err),
-    });
-  };
+  // The SDK handler answers its own failures and rejections (JSON-RPC error,
+  // 4xx or 500) and reports them to onerror; record them in the canonical log
+  // line with the status actually sent (see mcp-handler-errors.ts).
   const mcpHttpHandler = toNodeHandler(
     createMcpHandler(() => createSignMcpServer({ remote: true }), {
-      onerror: recordMcpHandlerError,
+      onerror: holdMcpHandlerError,
     }),
-    { onerror: recordMcpHandlerError },
+    { onerror: holdMcpHandlerError },
   );
 
   async function handleMcpRequest(req: Request, res: Response): Promise<void> {
@@ -270,6 +267,7 @@ export async function startSignHttpServer(options?: {
       return;
     }
 
+    recordMcpHandlerErrorsOnResponseEnd(res);
     await mcpHttpHandler(req, res);
   }
 

@@ -90,6 +90,10 @@ describe('handlers', () => {
         mockServerInstance,
       );
       expect(mockStdio.serveStdio).toHaveBeenCalledTimes(1);
+      // SDK は stdio の transport エラーを onerror でしか知らせないので、渡していることを確かめる
+      expect(mockStdio.serveStdio).toHaveBeenCalledWith(expect.any(Function), {
+        onerror: expect.any(Function),
+      });
     });
   });
 });

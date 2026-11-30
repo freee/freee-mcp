@@ -35,6 +35,10 @@ export async function createAndStartServer(): Promise<void> {
   const config = await loadConfig();
   // serveStdio negotiates the protocol era per connection (2025-era initialize
   // or 2026-07-28 server/discover) and pins one instance from the factory.
-  serveStdio(() => createMcpServer(config));
+  // The SDK reports transport failures (e.g. an oversized message that closes
+  // the connection) only through onerror, so log them to stderr.
+  serveStdio(() => createMcpServer(config), {
+    onerror: (err) => getLogger().error({ err }, 'MCP stdio transport error'),
+  });
   getLogger().info('Freee MCP Server running on stdio');
 }

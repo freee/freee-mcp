@@ -30,6 +30,10 @@ export function createSignMcpServer(options?: { remote?: boolean }): McpServer {
 export async function createAndStartSignServer(): Promise<void> {
   // serveStdio negotiates the protocol era per connection (2025-era initialize
   // or 2026-07-28 server/discover) and pins one instance from the factory.
-  serveStdio(() => createSignMcpServer());
+  // The SDK reports transport failures (e.g. an oversized message that closes
+  // the connection) only through onerror, so log them to stderr.
+  serveStdio(() => createSignMcpServer(), {
+    onerror: (err) => console.error('MCP stdio transport error:', err),
+  });
   console.error('Freee Sign MCP Server running on stdio');
 }

@@ -21,6 +21,7 @@ import { RedisUnavailableError } from './errors.js';
 import { createFreeeCallbackHandler } from './freee-callback.js';
 import { createLivenessHandler, createReadinessHandler } from './health-endpoints.js';
 import { initLogger } from './logger.js';
+import { holdMcpHandlerError, recordMcpHandlerErrorsOnResponseEnd } from './mcp-handler-errors.js';
 import { FreeeOAuthProvider } from './oauth-provider.js';
 import { OAuthStateStore } from './oauth-store.js';
 import { createOpenAIAppsChallengeHandler } from './openai-apps-challenge.js';
@@ -297,21 +298,14 @@ export async function startHttpServer(options?: {
   // fresh McpServer, so the remote server stays stateless either way.
   // toNodeHandler forwards `req.auth` (set by requireBearerAuth) as the
   // handler's authInfo, which tool handlers read from `ctx.http.authInfo`.
-  // Failures inside the SDK handler are answered by the SDK itself (JSON-RPC
-  // error or 500), so record them here to keep them in the canonical log line.
-  const recordMcpHandlerError = (err: Error): void => {
-    getCurrentRecorder()?.recordError({
-      source: 'mcp_handler',
-      status_code: 500,
-      error_type: 'unhandled_exception',
-      chain: serializeErrorChain(err),
-    });
-  };
+  // The SDK handler answers its own failures and rejections (JSON-RPC error,
+  // 4xx or 500) and reports them to onerror; record them in the canonical log
+  // line with the status actually sent (see mcp-handler-errors.ts).
   const mcpHttpHandler = toNodeHandler(
     createMcpHandler(() => createMcpServer(config, { remote: true }), {
-      onerror: recordMcpHandlerError,
+      onerror: holdMcpHandlerError,
     }),
-    { onerror: recordMcpHandlerError },
+    { onerror: holdMcpHandlerError },
   );
 
   async function handleMcpRequest(req: Request, res: Response): Promise<void> {
@@ -346,6 +340,7 @@ export async function startHttpServer(options?: {
       return;
     }
 
+    recordMcpHandlerErrorsOnResponseEnd(res);
     await mcpHttpHandler(req, res);
   }
 
