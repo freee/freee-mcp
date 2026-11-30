@@ -40,8 +40,8 @@
 - accounting-sections.md — 部門
 - accounting-segment-tags.md — セグメントタグ
 - accounting-misc.md L735-756 — フォーム用選択項目情報
-- accounting-misc.md L758-855 — メモタグ
-- accounting-misc.md L857-902 — 税区分
+- accounting-misc.md L758-852 — メモタグ
+- accounting-misc.md L854-899 — 税区分
 - accounting-transfers.md — 取引（振替）
 - accounting-trial-balance.md — 試算表
 - accounting-user-matchers.md — 自動登録ルール
@@ -176,7 +176,16 @@
 
 ## employee_evaluation - 人事評価
 
-- employee-evaluation-evaluation-results.md — ⚠ freee-mcp（リモート版） 限定 / employee_evaluation
+- employee-evaluation-misc.md L3-27 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのロール割当の参照
+- employee-evaluation-misc.md L29-52 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのステップの参照
+- employee-evaluation-misc.md L54-79 — ⚠ freee-mcp（リモート版） 限定 / 評価シートの参照
+- employee-evaluation-misc.md L81-102 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセルルールの参照
+- employee-evaluation-misc.md L104-128 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセルの参照
+- employee-evaluation-misc.md L130-155 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの権限の参照
+- employee-evaluation-misc.md L157-180 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのロールの参照
+- employee-evaluation-misc.md L182-204 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセクションの参照
+- employee-evaluation-misc.md L206-228 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの参照
+- employee-evaluation-misc.md L230-254 — ⚠ freee-mcp（リモート版） 限定 / employee_evaluation
 
 ## tax_return - freee申告
 
