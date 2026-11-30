@@ -2,7 +2,9 @@ import type { OutgoingHttpHeaders, ServerResponse } from 'node:http';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { createMcpHandler, type McpServer } from '@modelcontextprotocol/server';
 import type { Request, Response } from 'express';
+import { makeErrorChain } from './error-serializer.js';
 import { holdMcpHandlerError, recordMcpHandlerErrorsOnResponseEnd } from './mcp-handler-errors.js';
+import { getCurrentRecorder } from './request-context.js';
 
 function contentTypeOf(args: unknown[]): string | undefined {
   const headers = args.find(
@@ -71,4 +73,24 @@ export function createMcpNodeHandler(
     flushEventStreamHeaders(res);
     await handler(req, res);
   };
+}
+
+/**
+ * `GET` / `DELETE /mcp` handler. The server is stateless: it opens no
+ * standalone SSE stream and issues no session to delete, so both are answered
+ * with 405 (as the SDK would) but recorded explicitly, instead of leaving an
+ * unexplained 405 in the canonical log line for every 2025-era client that
+ * probes `GET /mcp` after `initialize`.
+ */
+export function rejectNonPostMcpRequest(req: Request, res: Response): void {
+  getCurrentRecorder()?.recordError({
+    source: 'mcp_handler',
+    status_code: 405,
+    error_type: 'method_not_allowed',
+    chain: makeErrorChain('MethodNotAllowed', `${req.method} /mcp is not supported (POST only)`),
+  });
+  res
+    .status(405)
+    .set('Allow', 'POST')
+    .json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null });
 }

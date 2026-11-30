@@ -4,7 +4,7 @@ import { makeErrorChain, serializeErrorChain } from '../../server/error-serializ
 import { RedisUnavailableError } from '../../server/errors.js';
 import { createLivenessHandler, createReadinessHandler } from '../../server/health-endpoints.js';
 import { initLogger } from '../../server/logger.js';
-import { createMcpNodeHandler } from '../../server/mcp-node-handler.js';
+import { createMcpNodeHandler, rejectNonPostMcpRequest } from '../../server/mcp-node-handler.js';
 import { OAuthStateStore } from '../../server/oauth-store.js';
 import { getCurrentRecorder } from '../../server/request-context.js';
 import { initUserAgentTransportMode } from '../../server/user-agent.js';
@@ -269,9 +269,9 @@ export async function startSignHttpServer(options?: {
   }
 
   app.post('/mcp', bearerAuth, mcpHandler);
-  app.get('/mcp', bearerAuth, mcpHandler);
-
-  app.delete('/mcp', bearerAuth, mcpHandler);
+  // Stateless: no standalone SSE stream (GET) and no session to delete (DELETE).
+  app.get('/mcp', bearerAuth, rejectNonPostMcpRequest);
+  app.delete('/mcp', bearerAuth, rejectNonPostMcpRequest);
 
   // Express error handler (must be after all routes)
   app.use((err: unknown, _req: Request, res: Response, next: (err?: unknown) => void) => {

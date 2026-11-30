@@ -19,7 +19,7 @@ import { RedisUnavailableError } from './errors.js';
 import { createFreeeCallbackHandler } from './freee-callback.js';
 import { createLivenessHandler, createReadinessHandler } from './health-endpoints.js';
 import { initLogger } from './logger.js';
-import { createMcpNodeHandler } from './mcp-node-handler.js';
+import { createMcpNodeHandler, rejectNonPostMcpRequest } from './mcp-node-handler.js';
 import { FreeeOAuthProvider } from './oauth-provider.js';
 import { OAuthStateStore } from './oauth-store.js';
 import { createOpenAIAppsChallengeHandler } from './openai-apps-challenge.js';
@@ -342,13 +342,13 @@ export async function startHttpServer(options?: {
     });
   }
 
-  const mcpMiddlewares = rateLimiters.mcpVerified
-    ? [bearerAuth, rateLimiters.mcpVerified, mcpHandler]
-    : [bearerAuth, mcpHandler];
-  app.post('/mcp', ...mcpMiddlewares);
-  app.get('/mcp', ...mcpMiddlewares);
-
-  app.delete('/mcp', ...mcpMiddlewares);
+  const mcpPreHandlers = rateLimiters.mcpVerified
+    ? [bearerAuth, rateLimiters.mcpVerified]
+    : [bearerAuth];
+  app.post('/mcp', ...mcpPreHandlers, mcpHandler);
+  // Stateless: no standalone SSE stream (GET) and no session to delete (DELETE).
+  app.get('/mcp', ...mcpPreHandlers, rejectNonPostMcpRequest);
+  app.delete('/mcp', ...mcpPreHandlers, rejectNonPostMcpRequest);
 
   // Express error handler (must be after all routes)
   app.use((err: unknown, _req: Request, res: Response, next: (err?: unknown) => void) => {

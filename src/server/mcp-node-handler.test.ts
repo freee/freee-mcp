@@ -4,7 +4,7 @@ import express from 'express';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { z } from 'zod';
 import { listenOnLoopback } from '../test-utils/loopback.js';
-import { createMcpNodeHandler } from './mcp-node-handler.js';
+import { createMcpNodeHandler, rejectNonPostMcpRequest } from './mcp-node-handler.js';
 import {
   type CanonicalLogPayload,
   RequestRecorder,
@@ -46,6 +46,8 @@ async function serve(factory: () => McpServer): Promise<{
   app.post('/mcp', (req, res) => {
     void mcpHandler(req, res);
   });
+  app.get('/mcp', rejectNonPostMcpRequest);
+  app.delete('/mcp', rejectNonPostMcpRequest);
   const server = await listenOnLoopback(app);
   onTestFinished(server.close);
   return { baseUrl: server.baseUrl, recorded };
@@ -222,3 +224,40 @@ describe('createMcpNodeHandler: slow tool calls', () => {
     expect(res.body).toContain('done');
   });
 });
+
+describe('rejectNonPostMcpRequest', () => {
+  it.each([
+    'GET',
+    'DELETE',
+  ])('answers %s /mcp with 405 Allow: POST and records it', async (method) => {
+    const { baseUrl, recorded } = await serve(emptyServer);
+
+    const res = await fetchRaw(`${baseUrl}/mcp`, method);
+
+    expect(res.status).toBe(405);
+    expect(res.allow).toBe('POST');
+    expect(recorded).toEqual([
+      [
+        expect.objectContaining({
+          source: 'mcp_handler',
+          status_code: 405,
+          error_type: 'method_not_allowed',
+        }),
+      ],
+    ]);
+  });
+});
+
+function fetchRaw(url: string, method: string): Promise<{ status: number; allow?: string }> {
+  return new Promise((resolve, reject) => {
+    http
+      .request(url, { method }, (res) => {
+        res.resume();
+        res.on('end', () =>
+          resolve({ status: res.statusCode ?? 0, allow: res.headers.allow as string | undefined }),
+        );
+      })
+      .on('error', reject)
+      .end();
+  });
+}
