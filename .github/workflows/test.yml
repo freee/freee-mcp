@@ -28,6 +28,19 @@ jobs:
 
   unit-test:
     runs-on: ubuntu-latest
+    services:
+      # src/**/*.real.test.ts を実 Redis に対して実行するため（REDIS_TEST_URL 未設定時はスキップ）
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      REDIS_TEST_URL: redis://localhost:6379
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

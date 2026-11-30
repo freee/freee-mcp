@@ -503,6 +503,23 @@ export interface SetupRateLimitingOptions {
   createStore?: (prefix: string) => import('express-rate-limit').Store;
 }
 
+// Builds the production Redis-backed rate limit store factory. Each call to the
+// returned factory yields an independent store whose keys live under
+// `${keyPrefix}:${prefix}:`. `keyPrefix` is overridable so real-Redis tests can
+// isolate their counters from other runs sharing the same Redis.
+export async function createRedisRateLimitStoreFactory(
+  redis: Redis,
+  keyPrefix = 'rl',
+): Promise<(prefix: string) => import('express-rate-limit').Store> {
+  const redisStoreModule = await import('rate-limit-redis');
+  const RedisStore = redisStoreModule.RedisStore ?? redisStoreModule.default;
+  return (prefix: string) =>
+    new RedisStore({
+      sendCommand: (...args: string[]) => redis.call(args[0], ...args.slice(1)) as never,
+      prefix: `${keyPrefix}:${prefix}:`,
+    });
+}
+
 export async function setupRateLimiting(
   app: import('express').Express,
   redis: Redis,
@@ -512,17 +529,9 @@ export async function setupRateLimiting(
 ): Promise<RateLimiters> {
   const rateLimitModule = await import('express-rate-limit');
   const rateLimit = rateLimitModule.rateLimit ?? rateLimitModule.default;
-  const redisStoreModule = await import('rate-limit-redis');
-  const RedisStore = redisStoreModule.RedisStore ?? redisStoreModule.default;
   const express = (await import('express')).default;
 
-  const createStore =
-    options?.createStore ??
-    ((prefix: string) =>
-      new RedisStore({
-        sendCommand: (...args: string[]) => redis.call(args[0], ...args.slice(1)) as never,
-        prefix: `rl:${prefix}:`,
-      }));
+  const createStore = options?.createStore ?? (await createRedisRateLimitStoreFactory(redis));
 
   const createLimiter = (
     windowMs: number,
