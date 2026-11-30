@@ -1,16 +1,16 @@
 import type { AddressInfo } from 'node:net';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { toNodeHandler } from '@modelcontextprotocol/node';
-import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
+import { McpServer } from '@modelcontextprotocol/server';
 import express from 'express';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { type AuthExtra, extractTokenContext } from '../storage/context.js';
 import type { TokenStore } from '../storage/token-store.js';
 import { realFetch } from '../test-utils/setup.js';
+import { createMcpNodeHandler } from './mcp-node-handler.js';
 
-// http-server.ts と同じ配線 (requireBearerAuth が付けた req.auth → toNodeHandler →
-// createMcpHandler → ctx.http.authInfo) を実 HTTP で通し、両プロトコル世代で
+// http-server.ts と同じ配線 (requireBearerAuth が付けた req.auth → createMcpNodeHandler →
+// ctx.http.authInfo) を実 HTTP で通し、両プロトコル世代で
 // ツールハンドラーまで認証情報が届くことを確かめる。
 
 const tokenStore = { name: 'per-request-store' } as unknown as TokenStore;
@@ -50,7 +50,7 @@ beforeAll(async () => {
     };
     next();
   });
-  const handler = toNodeHandler(createMcpHandler(() => createServer()));
+  const handler = createMcpNodeHandler(() => createServer());
   app.all('/mcp', (req, res) => {
     void handler(req, res);
   });

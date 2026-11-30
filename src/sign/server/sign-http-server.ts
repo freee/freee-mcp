@@ -1,15 +1,10 @@
-import { toNodeHandler } from '@modelcontextprotocol/node';
-import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Request, Response } from 'express';
 import { RedisClientStore } from '../../server/client-store.js';
 import { makeErrorChain, serializeErrorChain } from '../../server/error-serializer.js';
 import { RedisUnavailableError } from '../../server/errors.js';
 import { createLivenessHandler, createReadinessHandler } from '../../server/health-endpoints.js';
 import { initLogger } from '../../server/logger.js';
-import {
-  holdMcpHandlerError,
-  recordMcpHandlerErrorsOnResponseEnd,
-} from '../../server/mcp-handler-errors.js';
+import { createMcpNodeHandler } from '../../server/mcp-node-handler.js';
 import { OAuthStateStore } from '../../server/oauth-store.js';
 import { getCurrentRecorder } from '../../server/request-context.js';
 import { initUserAgentTransportMode } from '../../server/user-agent.js';
@@ -231,19 +226,8 @@ export async function startSignHttpServer(options?: {
     resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
   });
 
-  // MCP endpoint handler. createMcpHandler serves both protocol eras from one
-  // factory (2026-07-28 and the 2025-era stateless fallback), building a fresh
-  // McpServer per request. toNodeHandler forwards `req.auth` from
-  // requireBearerAuth as the handler's authInfo (`ctx.http.authInfo`).
-  // The SDK handler answers its own failures and rejections (JSON-RPC error,
-  // 4xx or 500) and reports them to onerror; record them in the canonical log
-  // line with the status actually sent (see mcp-handler-errors.ts).
-  const mcpHttpHandler = toNodeHandler(
-    createMcpHandler(() => createSignMcpServer({ remote: true }), {
-      onerror: holdMcpHandlerError,
-    }),
-    { onerror: holdMcpHandlerError },
-  );
+  // MCP endpoint handler (both protocol eras, stateless; see mcp-node-handler.ts).
+  const mcpHttpHandler = createMcpNodeHandler(() => createSignMcpServer({ remote: true }));
 
   async function handleMcpRequest(req: Request, res: Response): Promise<void> {
     const sessionId = req.headers['mcp-session-id'] as string | undefined;
@@ -267,7 +251,6 @@ export async function startSignHttpServer(options?: {
       return;
     }
 
-    recordMcpHandlerErrorsOnResponseEnd(res);
     await mcpHttpHandler(req, res);
   }
 

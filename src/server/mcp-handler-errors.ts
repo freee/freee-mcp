@@ -1,18 +1,23 @@
 import type { Response } from 'express';
 import { serializeErrorChain } from './error-serializer.js';
+import { getLogger } from './logger.js';
 import { getCurrentRecorder, type RequestRecorder } from './request-context.js';
 
-// The SDK's MCP HTTP handler reports to `onerror` both internal failures
-// (answered with 500) and ordinary rejections of a bad request (e.g. 415 for
-// a wrong Content-Type, 406 for a missing Accept, 400 for malformed JSON).
-// The error alone does not say which, so hold the errors per request and
-// record them once the response status is final.
+// The SDK's MCP HTTP handler reports to onerror both internal failures
+// (answered with 500) and ordinary rejections of a bad request (e.g. 415 for a
+// wrong Content-Type). The error alone does not say which, so hold the errors
+// per request and record them once the response status is final.
 const pendingErrors = new WeakMap<RequestRecorder, Error[]>();
 
 /** `onerror` for `createMcpHandler` / `toNodeHandler`. Holds the error until the response status is known. */
 export function holdMcpHandlerError(err: Error): void {
   const recorder = getCurrentRecorder();
-  if (!recorder) return;
+  if (!recorder) {
+    // Outside a request (e.g. after the response ended): no canonical log line
+    // to attach it to, so log it on its own instead of dropping it.
+    getLogger().warn({ err }, 'MCP handler error outside a request');
+    return;
+  }
   const errors = pendingErrors.get(recorder);
   if (errors) {
     errors.push(err);

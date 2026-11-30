@@ -1,6 +1,4 @@
 import { createHash } from 'node:crypto';
-import { toNodeHandler } from '@modelcontextprotocol/node';
-import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Request, RequestHandler, Response } from 'express';
 import { ipKeyGenerator } from 'express-rate-limit';
 import {
@@ -21,7 +19,7 @@ import { RedisUnavailableError } from './errors.js';
 import { createFreeeCallbackHandler } from './freee-callback.js';
 import { createLivenessHandler, createReadinessHandler } from './health-endpoints.js';
 import { initLogger } from './logger.js';
-import { holdMcpHandlerError, recordMcpHandlerErrorsOnResponseEnd } from './mcp-handler-errors.js';
+import { createMcpNodeHandler } from './mcp-node-handler.js';
 import { FreeeOAuthProvider } from './oauth-provider.js';
 import { OAuthStateStore } from './oauth-store.js';
 import { createOpenAIAppsChallengeHandler } from './openai-apps-challenge.js';
@@ -292,21 +290,8 @@ export async function startHttpServer(options?: {
     resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
   });
 
-  // MCP endpoint handler. createMcpHandler serves both protocol eras from one
-  // factory: 2026-07-28 requests (server/discover + per-request envelope) and
-  // 2025-era requests via its built-in stateless fallback. Each request gets a
-  // fresh McpServer, so the remote server stays stateless either way.
-  // toNodeHandler forwards `req.auth` (set by requireBearerAuth) as the
-  // handler's authInfo, which tool handlers read from `ctx.http.authInfo`.
-  // The SDK handler answers its own failures and rejections (JSON-RPC error,
-  // 4xx or 500) and reports them to onerror; record them in the canonical log
-  // line with the status actually sent (see mcp-handler-errors.ts).
-  const mcpHttpHandler = toNodeHandler(
-    createMcpHandler(() => createMcpServer(config, { remote: true }), {
-      onerror: holdMcpHandlerError,
-    }),
-    { onerror: holdMcpHandlerError },
-  );
+  // MCP endpoint handler (both protocol eras, stateless; see mcp-node-handler.ts).
+  const mcpHttpHandler = createMcpNodeHandler(() => createMcpServer(config, { remote: true }));
 
   async function handleMcpRequest(req: Request, res: Response): Promise<void> {
     const sessionId = req.headers['mcp-session-id'] as string | undefined;
@@ -340,7 +325,6 @@ export async function startHttpServer(options?: {
       return;
     }
 
-    recordMcpHandlerErrorsOnResponseEnd(res);
     await mcpHttpHandler(req, res);
   }
 
