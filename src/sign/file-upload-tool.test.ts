@@ -34,8 +34,10 @@ describe('sign/file-upload-tool', () => {
         title: 'Sign ファイルアップロード',
         description: expect.any(String),
         inputSchema: expect.objectContaining({
-          file_path: expect.anything(),
-          folder_id: expect.anything(),
+          shape: expect.objectContaining({
+            file_path: expect.anything(),
+            folder_id: expect.anything(),
+          }),
         }),
         annotations: expect.any(Object),
       }),

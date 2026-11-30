@@ -16,7 +16,7 @@ export function addSignFileUploadTool(server: McpServer, options?: { remote?: bo
       description:
         'ローカルファイルから freee サインの文書を作成 (POST /v1/documents/uploads または /v1/pdf_documents)。' +
         'Base64 を sign_api_post の body に渡す方法はファイルが大きいと失敗するため、ファイルからの文書作成にはこのツールを使う',
-      inputSchema: {
+      inputSchema: z.object({
         file_path: z.string().describe('アップロードするファイルのローカルパス'),
         folder_id: z.number().describe('保存先フォルダのID (GET /v1/folders で取得)'),
         uploader_id: z
@@ -45,7 +45,7 @@ export function addSignFileUploadTool(server: McpServer, options?: { remote?: bo
           .boolean()
           .optional()
           .describe('true: 配付文書、false: 署名・合意文書 (draft のみ有効。省略時は false)'),
-      },
+      }),
       annotations: { destructiveHint: false },
     },
     async (

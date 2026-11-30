@@ -579,11 +579,11 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API GET リクエスト',
       description: `freee API GET: データを取得 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals)'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('GET'),
     },
     createMethodTool('GET'),
@@ -596,12 +596,12 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API POST リクエスト',
       description: `freee API POST: データを新規作成 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals)'),
         body: coercibleRecord('リクエストボディ'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('POST'),
     },
     createMethodTool('POST'),
@@ -614,12 +614,12 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API PUT リクエスト',
       description: `freee API PUT: データを更新 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals/123)'),
         body: coercibleRecord('リクエストボディ'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('PUT'),
     },
     createMethodTool('PUT'),
@@ -632,11 +632,11 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API DELETE リクエスト',
       description: `freee API DELETE: データを削除 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals/123)'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('DELETE'),
     },
     createMethodTool('DELETE'),
@@ -649,12 +649,12 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API PATCH リクエスト',
       description: `freee API PATCH: データを部分更新 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals/123)'),
         body: coercibleRecord('リクエストボディ'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('PATCH'),
     },
     createMethodTool('PATCH'),
@@ -668,7 +668,7 @@ export function generateClientModeTool(server: McpServer): void {
       description:
         `freee API GET 一括: データをまとめて取得 (最大${BULK_GET_MAX_REQUESTS}件、部分成功あり)。` +
         `ID一覧から詳細をまとめて取得する場合などに使う。バイナリ(PDF等)は対象外 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         requests: coercibleArray(
           z
             .array(
@@ -693,7 +693,7 @@ export function generateClientModeTool(server: McpServer): void {
           .boolean()
           .optional()
           .describe('失敗時に未実行分を中止するか (既定: false)'),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('GET'),
     },
     (
@@ -718,7 +718,7 @@ export function generateClientModeTool(server: McpServer): void {
       description:
         `freee API POST/PUT/PATCH/DELETE 一括: データをまとめて作成・更新・削除 (最大${BULK_WRITE_MAX_REQUESTS}件)。` +
         `既定は直列実行・失敗時に残りを中止 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         requests: coercibleArray(
           z
             .array(
@@ -742,7 +742,7 @@ export function generateClientModeTool(server: McpServer): void {
           .optional()
           .describe(`同時実行数 (既定: ${BULK_WRITE_DEFAULT_CONCURRENCY} = 直列)`),
         stop_on_error: z.boolean().optional().describe('失敗時に未実行分を中止するか (既定: true)'),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('POST'),
     },
     createBulkTool('freee_api_bulk_write', {

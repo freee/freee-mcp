@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { core } from 'zod';
+import { type core, z } from 'zod';
 
 type ZodIssue = core.$ZodIssue;
 
@@ -757,7 +757,7 @@ describe('coercibleRecord', () => {
     const server = new McpServer({ name: 'test', version: '1.0.0' });
     server.registerTool(
       'with_body',
-      { inputSchema: { body: coercibleRecord('body') } },
+      { inputSchema: z.object({ body: coercibleRecord('body') }) },
       async () => ({ content: [{ type: 'text' as const, text: 'ok' }] }),
     );
 
@@ -1034,11 +1034,8 @@ describe('bulk tools', () => {
     'freee_api_bulk_get',
     'freee_api_bulk_write',
   ])('%s accepts `requests` as a JSON-encoded array string', async (name) => {
-    const { z } = await import('zod');
     await getHandler(name);
-    const inputSchema = z.object(
-      capturedConfigs.get(name)?.inputSchema as Record<string, z.ZodTypeAny>,
-    );
+    const inputSchema = capturedConfigs.get(name)?.inputSchema as unknown as z.ZodObject;
     const item =
       name === 'freee_api_bulk_get'
         ? { service: 'accounting', path: '/api/1/deals/1' }

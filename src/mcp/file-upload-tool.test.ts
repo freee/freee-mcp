@@ -35,7 +35,9 @@ describe('file-upload-tool', () => {
           title: 'ファイルアップロード',
           description: expect.any(String),
           inputSchema: expect.objectContaining({
-            file_path: expect.anything(),
+            shape: expect.objectContaining({
+              file_path: expect.anything(),
+            }),
           }),
           annotations: expect.any(Object),
         }),
