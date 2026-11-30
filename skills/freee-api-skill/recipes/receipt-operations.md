@@ -65,6 +65,8 @@ freee_api_put {
 }
 ```
 
+アップロードした証憑を経費申請に添付する場合は、出力の `ファイルボックスID` を経費申請の `purchase_lines[].receipt_id` に指定する（`recipes/expense-application-operations.md`）。
+
 ## アップロード後のWeb確認URL
 
 アップロードしたファイルは `https://secure.freee.co.jp/receipts/{id}` でWeb画面から確認できる。
