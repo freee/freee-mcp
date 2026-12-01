@@ -109,6 +109,7 @@ describe('file-upload-tool', () => {
 
       expect(result.content[0].text).toContain('ファイルアップロードに失敗');
       expect(result.content[0].text).toContain('ファイルが見つかりません');
+      expect(result.isError).toBe(true);
     });
   });
 });
