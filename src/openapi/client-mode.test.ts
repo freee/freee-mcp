@@ -1134,7 +1134,7 @@ describe('fields (partial response)', () => {
     expect(clientModule.makeApiRequest).not.toHaveBeenCalled();
   });
 
-  it('freee_api_get adds a note when nothing matched', async () => {
+  it('freee_api_get lists unmatched fields in a separate text block and keeps the JSON block intact', async () => {
     const clientModule = await import('../api/client.js');
     vi.mocked(clientModule.makeApiRequest).mockResolvedValueOnce(taxes);
 
@@ -1142,10 +1142,26 @@ describe('fields (partial response)', () => {
     const res = (await handler({
       service: 'accounting',
       path: '/api/1/taxes/companies/1001',
-      fields: 'tax_list',
+      fields: 'taxes(code,name_jp)',
     })) as ToolResponse;
 
-    expect(res.content[0].text).toMatch(/fields に一致するフィールドがありませんでした/);
+    expect(res.content).toHaveLength(2);
+    expect(JSON.parse(res.content[0].text)).toEqual({ taxes: [{ code: 1 }, { code: 2 }] });
+    expect(res.content[1].text).toMatch(/見つからなかったもの: taxes\/name_jp/);
+  });
+
+  it('freee_api_get returns a single JSON block when every field matched', async () => {
+    const clientModule = await import('../api/client.js');
+    vi.mocked(clientModule.makeApiRequest).mockResolvedValueOnce(taxes);
+
+    const handler = await getHandler('freee_api_get');
+    const res = (await handler({
+      service: 'accounting',
+      path: '/api/1/taxes/companies/1001',
+      fields: 'taxes/code',
+    })) as ToolResponse;
+
+    expect(res.content).toHaveLength(1);
   });
 
   it('freee_api_bulk_get applies fields per request and rejects invalid ones per item', async () => {
@@ -1157,7 +1173,7 @@ describe('fields (partial response)', () => {
     const handler = await getHandler('freee_api_bulk_get');
     const res = (await handler({
       requests: [
-        { service: 'accounting', path: '/api/1/deals/1', fields: 'deal/id' },
+        { service: 'accounting', path: '/api/1/deals/1', fields: 'deal(id,amout)' },
         { service: 'accounting', path: '/api/1/deals/2', fields: 'deal(' },
         { service: 'accounting', path: '/api/1/deals/3' },
       ],
@@ -1166,10 +1182,12 @@ describe('fields (partial response)', () => {
 
     const body = JSON.parse(res.content[0].text) as {
       summary: { succeeded: number; failed: number };
-      results: Array<{ status: string; data?: unknown; error?: string }>;
+      results: Array<{ status: string; data?: unknown; error?: string; note?: string }>;
     };
     expect(body.summary).toMatchObject({ succeeded: 2, failed: 1 });
     expect(body.results[0].data).toEqual({ deal: { id: 1 } });
+    expect(body.results[0].note).toMatch(/deal\/amout/);
+    expect(body.results[2].note).toBeUndefined();
     expect(body.results[1].error).toMatch(/fields の構文エラー/);
     expect(body.results[2].data).toEqual({ deal: { id: 3, amount: 300, details: [] } });
     // 不正な fields のリクエストは API を呼ばない

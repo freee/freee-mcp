@@ -22,7 +22,7 @@ import {
   FIELDS_MAX_DEPTH,
   FIELDS_MAX_LENGTH,
   FieldSelectorError,
-  isEmptySelectionResult,
+  findUnmatchedFields,
   parseFields,
   type Selection,
 } from '../utils/response-fields.js';
@@ -177,9 +177,20 @@ interface ApiRequestArgs {
   fields?: string;
 }
 
-const FIELDS_EMPTY_RESULT_NOTE =
-  'fields に一致するフィールドがありませんでした。' +
-  'fields を外して一度取得し、レスポンスのキー名を確認してください。';
+/**
+ * fields のうちレスポンスに見つからなかったものがあれば、LLM 向けの注記を返す。
+ * 存在しないフィールドは結果から捨てるだけなので、キー名の書き間違いに気づけるよう列挙する。
+ */
+function buildUnmatchedFieldsNote(result: unknown, selection: Selection): string | undefined {
+  const unmatched = findUnmatchedFields(result, selection);
+  if (unmatched.length === 0) {
+    return undefined;
+  }
+  return (
+    `fields のうち、レスポンスに見つからなかったもの: ${unmatched.join(', ')}。` +
+    'キー名が正しいか確認してください（省略可能なフィールドが全件で欠けている場合もあります）。'
+  );
+}
 
 const fieldsSchema = z
   .string()
@@ -187,6 +198,7 @@ const fieldsSchema = z
   .describe(
     'レスポンスから返すフィールド (オプション)。Google APIs の fields と同じ文法: ' +
       '`a,b` で複数、`a/b` または `a(b,c)` で入れ子、`*` で全フィールド。配列は各要素に適用。' +
+      `最大 ${FIELDS_MAX_LENGTH} 文字 / ${FIELDS_MAX_DEPTH} 階層 / ${FIELDS_MAX_COUNT} フィールド。` +
       '例: `taxes(code,name_ja,available)`, `deals(id,issue_date,details(account_item_id,amount)),meta`',
   );
 
@@ -430,11 +442,17 @@ function createMethodTool(method: HttpMethod) {
       }
 
       if (parsedFields.selection) {
-        const selected = applySelection(result, parsedFields.selection);
-        const text = JSON.stringify(selected);
-        return createTextResponse(
-          isEmptySelectionResult(selected) ? `${FIELDS_EMPTY_RESULT_NOTE}\n${text}` : text,
-        );
+        const text = JSON.stringify(applySelection(result, parsedFields.selection));
+        const note = buildUnmatchedFieldsNote(result, parsedFields.selection);
+        // 1 つ目の text ブロックは常に JSON のままにし、注記は別ブロックで返す
+        return note
+          ? {
+              content: [
+                { type: 'text', text },
+                { type: 'text', text: note },
+              ],
+            }
+          : createTextResponse(text);
       }
 
       return createTextResponse(JSON.stringify(result));
@@ -498,9 +516,8 @@ function toBulkResult(
   }
   if (selection && outcome.result !== null) {
     const data = applySelection(outcome.result, selection);
-    return isEmptySelectionResult(data)
-      ? { index, status: 'success', data, note: FIELDS_EMPTY_RESULT_NOTE }
-      : { index, status: 'success', data };
+    const note = buildUnmatchedFieldsNote(outcome.result, selection);
+    return note ? { index, status: 'success', data, note } : { index, status: 'success', data };
   }
   return { index, status: 'success', data: outcome.result };
 }

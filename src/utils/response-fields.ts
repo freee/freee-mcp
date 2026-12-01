@@ -14,7 +14,8 @@
  * - `*`        : その階層の全フィールド
  * - 配列は透過的に扱い、各要素に同じ選択を適用する
  * - 子を指定しないフィールドは丸ごと返す
- * - 存在しないフィールドは黙って捨てる
+ * - 存在しないフィールドは捨てる（findUnmatchedFields で一覧できる）
+ * - 空白は区切り記号の前後だけ許す（`a , b(c)` は可、`a b` は構文エラー）
  *
  * 射影（選択）だけを扱い、フィルタや式の評価は持たない。パース時に長さ・深さ・
  * フィールド数の上限をかけるので、適用コストはレスポンスサイズに比例する。
@@ -36,6 +37,7 @@ export class FieldSelectorError extends Error {
 }
 
 const NAME_CHAR = /[A-Za-z0-9_]/;
+const WHITESPACE = /\s/;
 
 /**
  * 2 つの選択を合成した新しい選択を返す（引数は変更しない）。
@@ -61,17 +63,23 @@ class Parser {
 
   parse(): Selection {
     const selection = this.parseFields(0);
-    if (this.pos < this.input.length) {
-      this.fail(`予期しない文字 '${this.input[this.pos]}'`);
+    const rest = this.peek();
+    if (rest !== undefined) {
+      this.fail(`予期しない文字 '${rest}'`);
     }
     return selection;
   }
 
   private fail(reason: string): never {
-    throw new FieldSelectorError(`fields の構文エラー (${this.pos} 文字目): ${reason}`);
+    // 利用者が数えやすいよう、元の入力での 1 始まりの位置を返す
+    throw new FieldSelectorError(`fields の構文エラー (${this.pos + 1} 文字目): ${reason}`);
   }
 
+  /** 空白を読み飛ばしてから次の文字を返す。名前の途中では呼ばない。 */
   private peek(): string | undefined {
+    while (this.pos < this.input.length && WHITESPACE.test(this.input[this.pos])) {
+      this.pos++;
+    }
     return this.input[this.pos];
   }
 
@@ -126,9 +134,8 @@ class Parser {
       this.pos++;
     }
     if (this.pos === start) {
-      this.fail(
-        this.pos < this.input.length ? `予期しない文字 '${this.peek()}'` : 'フィールド名が必要です',
-      );
+      const next = this.input[this.pos];
+      this.fail(next === undefined ? 'フィールド名が必要です' : `予期しない文字 '${next}'`);
     }
     this.countField();
     return this.input.slice(start, this.pos);
@@ -145,18 +152,17 @@ class Parser {
 }
 
 /**
- * `fields` 文字列をパースする。空白は無視する。
+ * `fields` 文字列をパースする。
  * 構文エラーや上限超過は FieldSelectorError を投げる。
  */
 export function parseFields(input: string): Selection {
   if (input.length > FIELDS_MAX_LENGTH) {
     throw new FieldSelectorError(`fields が長すぎます (最大 ${FIELDS_MAX_LENGTH} 文字)`);
   }
-  const compact = input.replace(/\s+/g, '');
-  if (compact.length === 0) {
+  if (input.trim().length === 0) {
     throw new FieldSelectorError('fields が空です');
   }
-  return new Parser(compact).parse();
+  return new Parser(input).parse();
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -200,7 +206,61 @@ export function applySelection(value: unknown, selection: Selection): unknown {
   return result;
 }
 
-/** 選択の結果、トップレベルに何も残らなかったか。 */
-export function isEmptySelectionResult(value: unknown): boolean {
-  return isPlainObject(value) && Object.keys(value).length === 0;
+const joinPath = (prefix: string, key: string): string => (prefix ? `${prefix}/${key}` : key);
+
+/**
+ * レスポンスのどこにも一致しなかった名前付きフィールドを `a/b` 形式で返す。
+ * LLM がキー名を書き間違えたことに気づけるようにするための補助。
+ *
+ * - 親のオブジェクトに 1 度もたどり着かなかったフィールドは数えない
+ *   （例: `tax_list/code` で `tax_list` が無ければ `tax_list` だけを返す。
+ *   空配列や null の下も数えない）
+ * - 配列ではいずれかの要素に存在すれば一致とみなす
+ * - `*` 自体は報告しない。`*` の下の名前付きフィールドは `*\/x` のように返す
+ */
+export function findUnmatchedFields(value: unknown, selection: Selection): string[] {
+  // パース結果の各 Selection はツリー内で 1 度しか現れないので、識別子として使える
+  const visited = new Map<Selection, { prefix: string; matched: Set<string> }>();
+
+  const walk = (current: unknown, sel: Selection, prefix: string): void => {
+    if (Array.isArray(current)) {
+      for (const item of current) walk(item, sel, prefix);
+      return;
+    }
+    if (!isPlainObject(current)) {
+      return;
+    }
+    let state = visited.get(sel);
+    if (!state) {
+      state = { prefix, matched: new Set() };
+      visited.set(sel, state);
+    }
+    for (const [key, node] of sel) {
+      if (key === '*') {
+        if (node !== true) {
+          for (const child of Object.values(current)) walk(child, node, joinPath(prefix, '*'));
+        }
+        continue;
+      }
+      if (!Object.hasOwn(current, key)) {
+        continue;
+      }
+      state.matched.add(key);
+      if (node !== true) {
+        walk(current[key], node, joinPath(prefix, key));
+      }
+    }
+  };
+
+  walk(value, selection, '');
+
+  const unmatched: string[] = [];
+  for (const [sel, { prefix, matched }] of visited) {
+    for (const key of sel.keys()) {
+      if (key !== '*' && !matched.has(key)) {
+        unmatched.push(joinPath(prefix, key));
+      }
+    }
+  }
+  return unmatched;
 }

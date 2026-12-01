@@ -5,7 +5,7 @@ import {
   FIELDS_MAX_DEPTH,
   FIELDS_MAX_LENGTH,
   FieldSelectorError,
-  isEmptySelectionResult,
+  findUnmatchedFields,
   parseFields,
 } from './response-fields.js';
 
@@ -110,8 +110,18 @@ describe('applySelection', () => {
 });
 
 describe('parseFields', () => {
-  it('ignores whitespace', () => {
+  it('allows whitespace around delimiters', () => {
     expect(select({ a: { b: 1, c: 2 }, d: 3 }, ' a ( b ) , d ')).toEqual({ a: { b: 1 }, d: 3 });
+    expect(select({ a: { b: 1 } }, 'a / b')).toEqual({ a: { b: 1 } });
+  });
+
+  it('rejects whitespace inside a name (e.g. a missing comma)', () => {
+    expect(() => parseFields('id amount')).toThrow("予期しない文字 'a'");
+  });
+
+  it('reports a 1-based position in the original input', () => {
+    expect(() => parseFields('id amount')).toThrow('(4 文字目)');
+    expect(() => parseFields('  a(b')).toThrow('(6 文字目)');
   });
 
   it.each([
@@ -151,10 +161,38 @@ describe('parseFields', () => {
   });
 });
 
-describe('isEmptySelectionResult', () => {
-  it('detects an empty top-level object', () => {
-    expect(isEmptySelectionResult({})).toBe(true);
-    expect(isEmptySelectionResult({ a: 1 })).toBe(false);
-    expect(isEmptySelectionResult([])).toBe(false);
+describe('findUnmatchedFields', () => {
+  const unmatched = (value: unknown, fields: string): string[] =>
+    findUnmatchedFields(value, parseFields(fields));
+
+  it('returns nothing when every field matched', () => {
+    expect(unmatched(deals, 'deals(id,details(amount)),meta')).toEqual([]);
+  });
+
+  it('reports a misspelled top-level field', () => {
+    expect(unmatched(deals, 'deal,meta')).toEqual(['deal']);
+  });
+
+  it('reports a misspelled nested field with its path', () => {
+    expect(unmatched(deals, 'deals(id,isue_date,details(amout))')).toEqual([
+      'deals/isue_date',
+      'deals/details/amout',
+    ]);
+  });
+
+  it('does not report children of a missing parent', () => {
+    expect(unmatched(deals, 'tax_list(code,name_ja)')).toEqual(['tax_list']);
+  });
+
+  it('treats a field present in any array element as matched', () => {
+    expect(unmatched({ items: [{ id: 1 }, { id: 2, note: 'x' }] }, 'items(id,note)')).toEqual([]);
+  });
+
+  it('does not report under empty arrays, nulls or scalars', () => {
+    expect(unmatched({ a: [], b: null, c: 1 }, 'a/x,b/y,c/z')).toEqual([]);
+  });
+
+  it('reports named fields under a wildcard', () => {
+    expect(unmatched({ a: { x: 1 }, b: { x: 2 } }, '*/x,*/nope')).toEqual(['*/nope']);
   });
 });
