@@ -42,14 +42,14 @@ describe('extractTokenContext', () => {
     });
 
     it('returns FileTokenStore when authInfo.extra is missing', () => {
-      const ctx = extractTokenContext({ http: { authInfo: {} } });
+      const ctx = extractTokenContext({ authInfo: {} });
 
       expect(ctx.tokenStore).toBeInstanceOf(FileTokenStore);
       expect(ctx.userId).toBe('local');
     });
 
     it('returns FileTokenStore when authInfo.extra has no tokenStore', () => {
-      const ctx = extractTokenContext({ http: { authInfo: { extra: { userId: 'user1' } } } });
+      const ctx = extractTokenContext({ authInfo: { extra: { userId: 'user1' } } });
 
       expect(ctx.tokenStore).toBeInstanceOf(FileTokenStore);
       expect(ctx.userId).toBe('local');
@@ -77,21 +77,19 @@ describe('extractTokenContext', () => {
     });
 
     it('throws InvalidTokenError when authInfo.extra is missing', () => {
-      expect(() => extractTokenContext({ http: { authInfo: {} } })).toThrow(InvalidTokenError);
+      expect(() => extractTokenContext({ authInfo: {} })).toThrow(InvalidTokenError);
     });
 
     it('throws InvalidTokenError when authInfo.extra has userId but no tokenStore', () => {
-      expect(() =>
-        extractTokenContext({ http: { authInfo: { extra: { userId: 'user1' } } } }),
-      ).toThrow(InvalidTokenError);
+      expect(() => extractTokenContext({ authInfo: { extra: { userId: 'user1' } } })).toThrow(
+        InvalidTokenError,
+      );
     });
 
     it('throws InvalidTokenError even when authInfo.extra is a partial object (regression guard)', () => {
       // Partial AuthExtra (has `extra` key but no tokenStore/userId) must
       // never silently fall back to the single-tenant local file store.
-      expect(() => extractTokenContext({ http: { authInfo: { extra: {} } } })).toThrow(
-        InvalidTokenError,
-      );
+      expect(() => extractTokenContext({ authInfo: { extra: {} } })).toThrow(InvalidTokenError);
     });
   });
 
@@ -109,7 +107,9 @@ describe('extractTokenContext', () => {
     };
 
     const ctx = extractTokenContext({
-      http: { authInfo: { extra: { tokenStore: mockStore, userId: 'remote-user-42' } } },
+      authInfo: {
+        extra: { tokenStore: mockStore, userId: 'remote-user-42' },
+      },
     });
 
     expect(ctx.tokenStore).toBe(mockStore);

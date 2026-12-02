@@ -1,13 +1,11 @@
-import type { McpServer } from '@modelcontextprotocol/server';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { type core, z } from 'zod';
-
-type ZodIssue = core.$ZodIssue;
+import type { ZodIssue } from 'zod';
 
 function collectIssueMessages(issues: ZodIssue[]): string[] {
   return issues.flatMap((issue) =>
     issue.code === 'invalid_union'
-      ? issue.errors.flatMap((branch) => collectIssueMessages(branch))
+      ? issue.unionErrors.flatMap((err) => collectIssueMessages(err.issues))
       : [issue.message],
   );
 }
@@ -749,15 +747,15 @@ describe('coercibleRecord', () => {
   });
 
   it('publishes anyOf JSON Schema so MCP clients accept both object and string bodies', async () => {
-    const { McpServer } = await import('@modelcontextprotocol/server');
-    const { Client } = await import('@modelcontextprotocol/client');
-    const { InMemoryTransport } = await import('@modelcontextprotocol/server');
+    const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
     const { coercibleRecord } = await import('./client-mode.js');
 
     const server = new McpServer({ name: 'test', version: '1.0.0' });
     server.registerTool(
       'with_body',
-      { inputSchema: z.object({ body: coercibleRecord('body') }) },
+      { inputSchema: { body: coercibleRecord('body') } },
       async () => ({ content: [{ type: 'text' as const, text: 'ok' }] }),
     );
 
@@ -1034,8 +1032,11 @@ describe('bulk tools', () => {
     'freee_api_bulk_get',
     'freee_api_bulk_write',
   ])('%s accepts `requests` as a JSON-encoded array string', async (name) => {
+    const { z } = await import('zod');
     await getHandler(name);
-    const inputSchema = capturedConfigs.get(name)?.inputSchema as unknown as z.ZodObject;
+    const inputSchema = z.object(
+      capturedConfigs.get(name)?.inputSchema as Record<string, z.ZodTypeAny>,
+    );
     const item =
       name === 'freee_api_bulk_get'
         ? { service: 'accounting', path: '/api/1/deals/1' }
@@ -1056,9 +1057,9 @@ describe('bulk tools', () => {
   });
 
   it('publishes anyOf [array, string] for `requests`', async () => {
-    const { McpServer } = await import('@modelcontextprotocol/server');
-    const { Client } = await import('@modelcontextprotocol/client');
-    const { InMemoryTransport } = await import('@modelcontextprotocol/server');
+    const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
     await getHandler('freee_api_bulk_get');
 
     const server = new McpServer({ name: 'test', version: '1.0.0' });

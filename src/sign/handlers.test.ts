@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/server';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSignMcpServer } from './handlers.js';
 import { addSignApiTools, addSignAuthenticationTools } from './tools.js';

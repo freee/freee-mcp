@@ -16,9 +16,6 @@ global.console = {
   error: vi.fn(),
 };
 
-// 実 HTTP を通す結合テスト用に、モック前の fetch を残しておく
-export const realFetch: typeof fetch = global.fetch;
-
 // グローバルなfetchをモック（必要に応じて個別テストで上書き）
 global.fetch = vi.fn();
 
