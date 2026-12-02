@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { PACKAGE_VERSION } from '../constants.js';
+import { STATIC_TOOLS_CAPABILITIES } from '../mcp/server-capabilities.js';
 import { SIGN_SERVER_INSTRUCTIONS } from './config.js';
 import { addSignFileUploadTool } from './file-upload-tool.js';
 import { addSignApiTools, addSignAuthenticationTools } from './tools.js';
@@ -13,6 +14,7 @@ export function createSignMcpServer(options?: { remote?: boolean }): McpServer {
     },
     {
       instructions: SIGN_SERVER_INSTRUCTIONS,
+      capabilities: STATIC_TOOLS_CAPABILITIES,
     },
   );
 

@@ -79,6 +79,7 @@ describe('handlers', () => {
         },
         {
           instructions: expect.any(String),
+          capabilities: { tools: { listChanged: false } },
         },
       );
       expect(mockAddAuthenticationTools.addAuthenticationTools).toHaveBeenCalledWith(

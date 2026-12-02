@@ -4,6 +4,7 @@ import { type Config, loadConfig } from '../config.js';
 import { generateClientModeTool } from '../openapi/client-mode.js';
 import { getLogger } from '../server/logger.js';
 import { addFileUploadTool } from './file-upload-tool.js';
+import { STATIC_TOOLS_CAPABILITIES } from './server-capabilities.js';
 import { addAuthenticationTools } from './tools.js';
 
 export function createMcpServer(
@@ -19,6 +20,7 @@ export function createMcpServer(
     },
     {
       instructions: config.server.instructions,
+      capabilities: STATIC_TOOLS_CAPABILITIES,
     },
   );
 
