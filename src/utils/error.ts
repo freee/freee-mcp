@@ -25,7 +25,7 @@ export async function parseJsonResponse(response: Response): Promise<JsonParseRe
   }
 }
 
-import type { CallToolResult } from '@modelcontextprotocol/server';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 /**
  * Creates a standardized MCP text response.

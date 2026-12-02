@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/server';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { uploadReceipt } from '../api/file-upload.js';
 import { serializeErrorChain } from '../server/error-serializer.js';
@@ -16,7 +16,7 @@ export function addFileUploadTool(server: McpServer): void {
       title: 'ファイルアップロード',
       description:
         'ファイルボックスにファイルをアップロード (POST /api/1/receipts、詳細ガイドはfreee-api-skill skillを参照)',
-      inputSchema: z.object({
+      inputSchema: {
         file_path: z.string().describe('アップロードするファイルのローカルパス'),
         company_id: z.union([z.string(), z.number()]).describe('事業所ID'),
         description: z.string().max(255).optional().describe('メモ (最大255文字)'),
@@ -32,7 +32,7 @@ export function addFileUploadTool(server: McpServer): void {
           .optional()
           .describe('適格請求書等の区分'),
         document_type: z.enum(['receipt', 'invoice', 'other']).optional().describe('書類の種類'),
-      }),
+      },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     async (

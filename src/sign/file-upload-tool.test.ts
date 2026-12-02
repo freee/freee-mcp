@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/server';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addSignFileUploadTool } from './file-upload-tool.js';
 
@@ -34,10 +34,8 @@ describe('sign/file-upload-tool', () => {
         title: 'Sign ファイルアップロード',
         description: expect.any(String),
         inputSchema: expect.objectContaining({
-          shape: expect.objectContaining({
-            file_path: expect.anything(),
-            folder_id: expect.anything(),
-          }),
+          file_path: expect.anything(),
+          folder_id: expect.anything(),
         }),
         annotations: expect.any(Object),
       }),

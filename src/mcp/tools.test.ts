@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { McpServer } from '@modelcontextprotocol/server';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addAuthenticationTools } from './tools.js';
 
@@ -303,7 +303,9 @@ describe('tools', () => {
       };
 
       const remoteExtra = {
-        http: { authInfo: { extra: { tokenStore: mockTokenStore, userId: 'remote-user-1' } } },
+        authInfo: {
+          extra: { tokenStore: mockTokenStore, userId: 'remote-user-1' },
+        },
       };
 
       const zeroArgToolNames = [
@@ -500,7 +502,7 @@ describe('tools', () => {
         const handler = mockTool.mock.calls.find(
           (call) => call[0] === 'freee_set_current_company',
         )?.[2];
-        const extra = { http: { authInfo: { extra: { tokenStore, userId: 'u1' } } } };
+        const extra = { authInfo: { extra: { tokenStore, userId: 'u1' } } };
 
         const result = await handler({ company_id: '12345' }, extra);
 
@@ -530,7 +532,7 @@ describe('tools', () => {
         const handler = mockTool.mock.calls.find(
           (call) => call[0] === 'freee_set_current_company',
         )?.[2];
-        const extra = { http: { authInfo: { extra: { tokenStore, userId: 'u1' } } } };
+        const extra = { authInfo: { extra: { tokenStore, userId: 'u1' } } };
 
         await handler({ company_id: '12345' }, extra);
 

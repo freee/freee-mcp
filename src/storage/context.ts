@@ -3,8 +3,7 @@ import { getTransportMode } from '../server/user-agent.js';
 import { FileTokenStore } from './file-token-store.js';
 import type { TokenStore } from './token-store.js';
 
-/** The subset of the MCP SDK v2 handler context (`ctx.http.authInfo`) that carries remote auth. */
-export type AuthExtra = { http?: { authInfo?: { extra?: Record<string, unknown> } } };
+export type AuthExtra = { authInfo?: { extra?: Record<string, unknown> } };
 
 export interface TokenContext {
   tokenStore: TokenStore;
@@ -39,7 +38,7 @@ export async function resolveCompanyId(ctx: TokenContext): Promise<string> {
  * Resolve the active TokenContext for an MCP tool invocation.
  *
  * SECURITY: in remote (HTTP) mode this MUST be fail-closed. The HTTP
- * transport layer is responsible for populating `ctx.http.authInfo.extra`
+ * transport layer is responsible for populating `extra.authInfo.extra`
  * with the per-request `tokenStore` and `userId` derived from the bearer
  * token. If that injection is missing for any reason, falling back to the
  * process-global single-tenant `FileTokenStore` would let one tenant's
@@ -55,7 +54,7 @@ export async function resolveCompanyId(ctx: TokenContext): Promise<string> {
  *   to protect.
  */
 export function extractTokenContext(extra?: AuthExtra): TokenContext {
-  const authExtra = extra?.http?.authInfo?.extra;
+  const authExtra = extra?.authInfo?.extra;
   if (authExtra?.tokenStore && typeof authExtra.userId === 'string') {
     return {
       tokenStore: authExtra.tokenStore as TokenStore,

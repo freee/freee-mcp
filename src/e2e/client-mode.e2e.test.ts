@@ -3,7 +3,7 @@
  * Tests the complete flow from MCP tool invocation to API response
  */
 
-import type { McpServer } from '@modelcontextprotocol/server';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateClientModeTool } from '../openapi/client-mode.js';
 import type { MinimalParameter } from '../openapi/minimal-types.js';

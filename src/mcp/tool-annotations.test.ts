@@ -1,4 +1,5 @@
-import type { McpServer, ToolAnnotations } from '@modelcontextprotocol/server';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
 import { describe, expect, it, vi } from 'vitest';
 import { generateClientModeTool } from '../openapi/client-mode.js';
 import { addFileUploadTool } from './file-upload-tool.js';

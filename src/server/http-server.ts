@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Request, RequestHandler, Response } from 'express';
 import { ipKeyGenerator } from 'express-rate-limit';
 import {
@@ -19,7 +20,6 @@ import { RedisUnavailableError } from './errors.js';
 import { createFreeeCallbackHandler } from './freee-callback.js';
 import { createLivenessHandler, createReadinessHandler } from './health-endpoints.js';
 import { initLogger } from './logger.js';
-import { createMcpNodeHandler, rejectNonPostMcpRequest } from './mcp-node-handler.js';
 import { FreeeOAuthProvider } from './oauth-provider.js';
 import { OAuthStateStore } from './oauth-store.js';
 import { createOpenAIAppsChallengeHandler } from './openai-apps-challenge.js';
@@ -138,7 +138,7 @@ export async function startHttpServer(options?: {
   app.set('trust proxy', 1);
   // No global express.json() -- mcpAuthRouter installs per-route body parsers
   // (urlencoded for /token, /authorize, /revoke; json for /register),
-  // and the MCP handler reads the raw request stream directly.
+  // and StreamableHTTPServerTransport reads the raw request stream directly.
 
   // --- Tracing middleware (must be first to wrap entire request lifecycle) ---
   app.use(createTracingMiddleware());
@@ -290,9 +290,7 @@ export async function startHttpServer(options?: {
     resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
   });
 
-  // MCP endpoint handler (both protocol eras, stateless; see mcp-node-handler.ts).
-  const mcpHttpHandler = createMcpNodeHandler(() => createMcpServer(config, { remote: true }));
-
+  // MCP endpoint handler (stateless: each request creates a fresh transport)
   async function handleMcpRequest(req: Request, res: Response): Promise<void> {
     const sessionId = req.headers['mcp-session-id'] as string | undefined;
 
@@ -325,7 +323,21 @@ export async function startHttpServer(options?: {
       return;
     }
 
-    await mcpHttpHandler(req, res);
+    // Create a fresh transport for each request (stateless)
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+    });
+
+    const mcpServer = createMcpServer(config, { remote: true });
+    await mcpServer.connect(transport);
+
+    // Clean up transport when the HTTP response finishes (normal completion or client disconnect).
+    // Cannot use a finally block here because handleRequest resolves before SSE streaming completes.
+    res.on('close', () => {
+      transport.close().catch(() => {});
+    });
+
+    await transport.handleRequest(req, res);
   }
 
   function mcpHandler(req: Request, res: Response): void {
@@ -342,13 +354,13 @@ export async function startHttpServer(options?: {
     });
   }
 
-  const mcpPreHandlers = rateLimiters.mcpVerified
-    ? [bearerAuth, rateLimiters.mcpVerified]
-    : [bearerAuth];
-  app.post('/mcp', ...mcpPreHandlers, mcpHandler);
-  // Stateless: no standalone SSE stream (GET) and no session to delete (DELETE).
-  app.get('/mcp', ...mcpPreHandlers, rejectNonPostMcpRequest);
-  app.delete('/mcp', ...mcpPreHandlers, rejectNonPostMcpRequest);
+  const mcpMiddlewares = rateLimiters.mcpVerified
+    ? [bearerAuth, rateLimiters.mcpVerified, mcpHandler]
+    : [bearerAuth, mcpHandler];
+  app.post('/mcp', ...mcpMiddlewares);
+  app.get('/mcp', ...mcpMiddlewares);
+
+  app.delete('/mcp', ...mcpMiddlewares);
 
   // Express error handler (must be after all routes)
   app.use((err: unknown, _req: Request, res: Response, next: (err?: unknown) => void) => {

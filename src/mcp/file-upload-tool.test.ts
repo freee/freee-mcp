@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/server';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addFileUploadTool } from './file-upload-tool.js';
 
@@ -35,9 +35,7 @@ describe('file-upload-tool', () => {
           title: 'ファイルアップロード',
           description: expect.any(String),
           inputSchema: expect.objectContaining({
-            shape: expect.objectContaining({
-              file_path: expect.anything(),
-            }),
+            file_path: expect.anything(),
           }),
           annotations: expect.any(Object),
         }),

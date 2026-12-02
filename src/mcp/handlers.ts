@@ -1,5 +1,5 @@
-import { McpServer } from '@modelcontextprotocol/server';
-import { serveStdio } from '@modelcontextprotocol/server/stdio';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { type Config, loadConfig } from '../config.js';
 import { generateClientModeTool } from '../openapi/client-mode.js';
 import { getLogger } from '../server/logger.js';
@@ -33,12 +33,9 @@ export function createMcpServer(
 
 export async function createAndStartServer(): Promise<void> {
   const config = await loadConfig();
-  // serveStdio negotiates the protocol era per connection (2025-era initialize
-  // or 2026-07-28 server/discover) and pins one instance from the factory.
-  // The SDK reports transport failures (e.g. an oversized message that closes
-  // the connection) only through onerror, so log them to stderr.
-  serveStdio(() => createMcpServer(config), {
-    onerror: (err) => getLogger().error({ err }, 'MCP stdio transport error'),
-  });
+  const server = createMcpServer(config);
+
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
   getLogger().info('Freee MCP Server running on stdio');
 }

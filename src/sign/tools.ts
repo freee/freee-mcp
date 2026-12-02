@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { McpServer } from '@modelcontextprotocol/server';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { getDefaultAuthManager, startCallbackServerWithAutoStop } from '../auth/server.js';
 import { AUTH_TIMEOUT_MS, PACKAGE_VERSION } from '../constants.js';
@@ -174,14 +174,12 @@ export function addSignApiTools(server: McpServer, options?: { remote?: boolean 
         .describe('APIパス (例: /v1/documents)'),
       query: z.record(z.string(), z.unknown()).optional().describe('クエリパラメータ'),
     };
-    const inputSchema = z.object(
-      hasBody
-        ? {
-            ...baseSchema,
-            body: z.record(z.string(), z.unknown()).optional().describe('リクエストボディ'),
-          }
-        : baseSchema,
-    );
+    const inputSchema = hasBody
+      ? {
+          ...baseSchema,
+          body: z.record(z.string(), z.unknown()).optional().describe('リクエストボディ'),
+        }
+      : baseSchema;
 
     server.registerTool(
       name,
