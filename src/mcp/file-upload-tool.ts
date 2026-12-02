@@ -80,7 +80,9 @@ export function addFileUploadTool(server: McpServer): void {
           duration_ms: Date.now() - toolStart,
         });
         recorder?.recordError({ source: 'tool_handler', chain: serializeErrorChain(error) });
-        return createTextResponse(`ファイルアップロードに失敗: ${formatErrorMessage(error)}`);
+        return createTextResponse(`ファイルアップロードに失敗: ${formatErrorMessage(error)}`, {
+          isError: true,
+        });
       }
     },
   );
