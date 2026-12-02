@@ -462,6 +462,21 @@ describe('createTracingMiddleware - canonical log line', () => {
     });
   });
 
+  it('records source_ip from req.ip (trust proxy), not the client-supplied leftmost X-Forwarded-For entry', async () => {
+    const { logInfo, app } = await setupAppWithLoggerSpy((_req, res) => {
+      res.status(200).json({ ok: true });
+    });
+    // Same setting as the remote servers; rate-limit keys are built from req.ip under it.
+    app.set('trust proxy', 1);
+    ({ srv: server, port } = await listen(app));
+
+    await makeRequest(port, '/mcp', 'GET', { 'X-Forwarded-For': '198.51.100.1, 203.0.113.10' });
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(logInfo).toHaveBeenCalledTimes(1);
+    expect(logInfo.mock.calls[0][0]).toMatchObject({ source_ip: '203.0.113.10' });
+  });
+
   it('emits canonical log at error level for 5xx with server_error message', async () => {
     const { logInfo, logWarn, logError, app } = await setupAppWithLoggerSpy((_req, res) => {
       res.status(500).json({ error: 'boom' });

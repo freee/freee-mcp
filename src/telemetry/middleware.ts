@@ -9,7 +9,6 @@ import {
 } from '@opentelemetry/api';
 import type { NextFunction, Request, Response } from 'express';
 import { scrubErrorMessage } from '../server/error-serializer.js';
-import { getClientIp } from '../server/http-utils.js';
 import { getLogger } from '../server/logger.js';
 import {
   type CanonicalCloseReason,
@@ -129,7 +128,8 @@ export function createTracingMiddleware(): (
 
     const recorder = new RequestRecorder({
       request_id: req.requestId,
-      source_ip: getClientIp(req),
+      // Same source as the rate-limit IP key
+      source_ip: req.ip ?? 'unknown',
       user_agent: normalizeUserAgent(req.headers['user-agent']),
       method: req.method,
       path: req.path,
