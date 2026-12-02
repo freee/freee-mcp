@@ -1,5 +1,11 @@
 # freee-mcp
 
+## 0.39.1
+
+### Patch Changes
+
+- [`6d66c0c`](https://github.com/freee/freee-mcp/commit/6d66c0c7f81c51f82abbf8a39844424c397ec15c): 経費精算レシピの作成例を OpenAPI スキーマに合わせて修正（明細を `purchase_lines[].expense_application_lines[]` にネストし、証憑を `receipt_id` で添付する流れを追記）
+
 ## 0.39.0
 
 ### Minor Changes
