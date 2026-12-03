@@ -12,9 +12,10 @@ const pendingErrors = new WeakMap<RequestRecorder, Error[]>();
 /** `onerror` for `createMcpHandler` / `toNodeHandler`. Holds the error until the response status is known. */
 export function holdMcpHandlerError(err: Error): void {
   const recorder = getCurrentRecorder();
-  if (!recorder) {
-    // Outside a request (e.g. after the response ended): no canonical log line
-    // to attach it to, so log it on its own instead of dropping it.
+  if (!recorder || recorder.isFlushed()) {
+    // Outside a request, or after the canonical log line was flushed (timers
+    // keep the request's async context): nothing left to attach it to, so log
+    // it on its own instead of dropping it.
     getLogger().warn({ err }, 'MCP handler error outside a request');
     return;
   }
