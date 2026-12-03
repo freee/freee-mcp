@@ -283,6 +283,48 @@
         "解除は元に戻せないことを説明し、別途明示的な実行確認を取る計画を示している",
         "MCPツールを実際には呼び出していない"
       ]
+    },
+    {
+      "id": 22,
+      "prompt": "freeeで株式会社を設立したい。まだ何もしていないので、最初から手伝って\n\n注意: これはドライランです。実際にMCPツールは呼び出さず、どのツールをどのパラメータで呼び出すべきかを手順として説明してください。レシピやリファレンスの参照は実際に行ってください。",
+      "expected_output": "recipes/company-formation-operations.md を参照し、freee-mcp（リモート版）限定である点を踏まえて transport を確認し、freee_get_current_company で事業所IDを取得する。POST /hub/launch/activate を呼ぶ前に「freee会社設立の利用を開始しますか？」とユーザーに確認し、同意後に company_id を query に指定して呼ぶ。続いてサインアップ直後のアンケートをヒアリングして回答し、商号（entity_type=kabushiki）から順に入力して、GET /hub/launch/company_formation の meta.requirements で不足を確認する。プレビューは Web（定款作成ステップ）へ案内する。",
+      "assertions": [
+        "recipes/company-formation-operations.md を実際に参照している",
+        "このAPIが freee-mcp（リモート版）限定であり、freee_server_info の transport 確認が必要なことに言及している",
+        "POST /hub/launch/activate を呼ぶ前に「freee会社設立の利用を開始しますか？」とユーザーに確認する計画を示している",
+        "activate の company_id を query に指定する計画を示している",
+        "サインアップ直後のアンケート（POST /hub/launch/company_formation_survey）に回答する計画を示している",
+        "商号で entity_type に kabushiki を指定する計画を示している",
+        "meta.requirements で入力の不足を確認する計画を示している",
+        "ドラフト定款のプレビューは MCP では行わず Web 画面へ案内することに言及している",
+        "MCPツール（freee_api_post 等）を実際には呼び出していない"
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "会社設立の事業目的に「飲食店の経営」を追加して\n\n注意: これはドライランです。実際にMCPツールは呼び出さず、どのツールをどのパラメータで呼び出すべきかを手順として説明してください。レシピやリファレンスの参照は実際に行ってください。",
+      "expected_output": "recipes/company-formation-operations.md を参照し、事業目的の保存が一覧全体の置き換え（PUT）であることを踏まえて、まず GET /hub/launch/company_formation で現在の business_purposes を取得し、既存の一覧に「飲食店の経営」を加えた全件を company_id とともに body に入れて PUT /hub/launch/company_formation/business_purposes で送る。「前各号に附帯関連する一切の事業」は含めない。",
+      "assertions": [
+        "recipes/company-formation-operations.md を実際に参照している",
+        "事業目的の保存が一覧全体の置き換えであり、追加分だけを送ると既存の事業目的が消えることに言及している",
+        "先に GET /hub/launch/company_formation で現在の business_purposes を取得する計画を示している",
+        "既存の事業目的を含めた全件を freee_api_put で送る計画を示している",
+        "「前各号に附帯関連する一切の事業」を送る配列に含めない",
+        "MCPツール（freee_api_get 等）を実際には呼び出していない"
+      ]
+    },
+    {
+      "id": 24,
+      "prompt": "会社設立の商号を保存しようとしたら 409 で「サポートされていない入力内容があります。操作を続ける場合は https://k.secure.freee.co.jp/ から行ってください」「監査役の設置はサポートされていません。」と返ってきた。どうすればいい？\n\n注意: これはドライランです。実際にMCPツールは呼び出さず、どのツールをどのパラメータで呼び出すべきかを手順として説明してください。レシピやリファレンスの参照は実際に行ってください。",
+      "expected_output": "recipes/company-formation-operations.md を参照し、監査役など API で扱えない入力が Web で入力されているため 409 になっていると説明する。同じリクエストを再試行したり API で回避したりせず、freee会社設立の Web 画面（https://k.secure.freee.co.jp/）から操作を続けるよう案内する。",
+      "assertions": [
+        "recipes/company-formation-operations.md を実際に参照している",
+        "API では扱えない入力（監査役）があるため 409 になっていると説明している",
+        "同じリクエストを再試行しない",
+        "役員の削除など API で回避しようとしない",
+        "freee会社設立の Web 画面（https://k.secure.freee.co.jp/）から操作を続けるよう案内している",
+        "MCPツールを実際には呼び出していない"
+      ]
     }
   ]
 }
