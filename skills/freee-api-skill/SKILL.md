@@ -156,6 +156,7 @@ serviceパラメータ (必須):
 - `recipes/survey-operations.md` - サーベイ（サーベイ企画・実施回の取得）
 - `recipes/launch-operations.md` - 開業（開業申請用データの参照・更新）
 - `recipes/company-formation-operations.md` - 会社設立（利用開始から定款のプレビュー前までの入力）
+- `recipes/company-formation-consultation.md` - 会社設立の相談（会社形態・資本金・株式・事業目的の考え方、専門項目の設定の提案）
 - `recipes/fixed-asset-management-operations.md` - 固定資産管理（安全な更新・削除判断・Web画面への引き継ぎ）
 - `recipes/receivable-management-operations.md` - 債権管理（消込・取引反映の確認・取引反映の取消と解除の判断）
 - `recipes/corporate-tax-return-operations.md` - 申告（法人税申告・帳票の参照）
