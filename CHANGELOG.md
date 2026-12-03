@@ -1,5 +1,11 @@
 # freee-mcp
 
+## 0.39.2
+
+### Patch Changes
+
+- [`363105d`](https://github.com/freee/freee-mcp/commit/363105d0ab581daa0bd01fdf3aa30777ea279ee4): `freee_file_upload` の失敗時のレスポンスに `isError: true` を設定するよう修正
+
 ## 0.39.1
 
 ### Patch Changes
