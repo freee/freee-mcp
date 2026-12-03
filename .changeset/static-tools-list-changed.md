@@ -1,8 +1,9 @@
 ---
-"freee-mcp": minor
+"freee-mcp": patch
 ---
 
-MCP TypeScript SDK v2 への移行（MCP プロトコル revision 2026-07-28 への対応）を、0.39.0 の内容で再度取り込みました。あわせて、ツール一覧が実行中に変わらないことを宣言（`tools.listChanged: false`）するようにしました。
+ツール一覧が実行中に変わらないことを宣言（`tools.listChanged: false`）し、2026-07-28 のクライアントが開く `subscriptions/listen` がすぐ完了するようにしました。
 
-- 2026-07-28 のクライアントが開く `subscriptions/listen` は、すぐに完了します。リモート版で、通知の来ない長時間接続が ingress のタイムアウトまで残らなくなります
-- そのほかの変更点（`GET` / `DELETE /mcp` の 405、inputSchema の JSON Schema 2020-12 化、zod v4 の検証エラーの文言）は 0.39.0 と同じです
+- リモート版で、通知の来ない長時間接続が ingress のタイムアウトまで残らなくなります
+- 0.39.0 の変更点の補足: 存在しないツール名の `tools/call` は、`isError: true` のツール結果ではなく JSON-RPC のエラー（-32602）で返ります（MCP 仕様どおりの扱い）
+- 0.39.0 の変更点の補足: inputSchema の `additionalProperties: false` は、入れ子のオブジェクト（bulk ツールの `requests` の各要素）からもなくなりました。`query` / `body` には `propertyNames` が付きます
