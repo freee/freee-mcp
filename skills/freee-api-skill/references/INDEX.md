@@ -172,6 +172,7 @@
 
 ## launch - freee開業
 
+- launch-company-formation.md — ⚠ freee-mcp（リモート版） 限定 / launch_company_formation
 - launch-kaigyo-application.md — ⚠ freee-mcp（リモート版） 限定 / launch_kaigyo_application
 
 ## employee_evaluation - 人事評価
@@ -184,8 +185,9 @@
 - employee-evaluation-misc.md L130-155 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの権限の参照
 - employee-evaluation-misc.md L157-180 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのロールの参照
 - employee-evaluation-misc.md L182-204 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセクションの参照
-- employee-evaluation-misc.md L206-228 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの参照
-- employee-evaluation-misc.md L230-254 — ⚠ freee-mcp（リモート版） 限定 / employee_evaluation
+- employee-evaluation-misc.md L206-228 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのステップの参照
+- employee-evaluation-misc.md L230-252 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの参照
+- employee-evaluation-misc.md L254-278 — ⚠ freee-mcp（リモート版） 限定 / employee_evaluation
 
 ## tax_return - freee申告
 
