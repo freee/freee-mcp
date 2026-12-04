@@ -46,6 +46,11 @@
       "x-displayName": "評価イベントシートのセルルール"
     },
     {
+      "name": "employee_evaluation_evaluation_cycle_sheet_steps",
+      "description": "評価イベントシートのステップの参照",
+      "x-displayName": "評価イベントシートのステップ"
+    },
+    {
       "name": "employee_evaluation_employee_evaluation_sheets",
       "description": "評価シートの参照",
       "x-displayName": "評価シート"
@@ -1150,6 +1155,1715 @@
         }
       }
     },
+    "/hub/launch/activate": {
+      "post": {
+        "operationId": "activate_launch_company_formation",
+        "summary": "会社設立のアクティベーション（リモート版freee-mcp限定）",
+        "description": "freee会社設立の利用を開始します (会社設立のサインアップ)。他の会社設立 API より先に 1 度だけ呼び出します。\n法人向けでない事業所アカウントでは 403、すでにサインアップ済みの場合は 409 を返します。409 の場合はそのまま他の会社設立 API を利用できます。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Launch.CompanyFormation.ActivateCompanyFormationRequest"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ]
+      }
+    },
+    "/hub/launch/company_formation_survey": {
+      "post": {
+        "operationId": "answer_launch_company_formation_survey",
+        "summary": "SU アンケートの回答（リモート版freee-mcp限定）",
+        "description": "freee会社設立のサインアップ直後のアンケートに回答します。アクティベーションの後、他の会社設立 API より先に回答します。\n回答は 1 事業所につき 1 回までで、回答済みの場合は 409 を返します。回答の修正は Web から行うようユーザーに案内してください。",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationSurveyForCreate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation": {
+      "get": {
+        "operationId": "get_launch_company_formation",
+        "summary": "会社設立に関する情報の取得（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報 (入力内容と手続きの状況) を取得します。\nmeta.requirements に、次の操作 (ドラフト定款のプレビュー等) に進むために入力が必要な項目が返ります。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Launch.CompanyFormation.GetCompanyFormationRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "会社設立に関する情報の取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationData"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ]
+      }
+    },
+    "/hub/launch/company_formation_procedure": {
+      "patch": {
+        "operationId": "update_launch_company_formation_procedure",
+        "summary": "手続きの操作方法の保存（リモート版freee-mcp限定）",
+        "description": "手続きの操作方法 (法務局への提出方法) を保存します。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationProcedureForUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation_checklist": {
+      "patch": {
+        "operationId": "update_launch_company_formation_checklist",
+        "summary": "備忘補助の保存（リモート版freee-mcp限定）",
+        "description": "備忘補助のチェックリストを保存します。指定した項目だけを更新します。定款確認をアドバイザーに依頼した後も保存できます。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationChecklistForPartialUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation_business_purpose_templates": {
+      "get": {
+        "operationId": "list_launch_company_formation_business_purpose_templates",
+        "summary": "事業目的の選択肢マスタ一覧の取得（リモート版freee-mcp限定）",
+        "description": "事業目的の保存で選択肢として使える事業目的の一覧を取得します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Launch.CompanyFormation.ListCompanyFormationBusinessPurposeTemplatesRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "事業目的の選択肢マスタ一覧の取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ]
+      }
+    },
+    "/hub/launch/company_formation/trade_name": {
+      "patch": {
+        "operationId": "update_launch_company_formation_trade_name",
+        "summary": "商号の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の商号を保存します。指定した項目だけを更新します。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationTradeNameForPartialUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation/head_office": {
+      "patch": {
+        "operationId": "update_launch_company_formation_head_office",
+        "summary": "本店又は主たる事務所の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の本店又は主たる事務所を保存します。指定した項目だけを更新します。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationHeadOfficeForPartialUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation/officers": {
+      "post": {
+        "operationId": "create_launch_company_formation_officer",
+        "summary": "役職持ち・幹部・執行官の作成（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の役職持ち・幹部・執行官を 1 人追加します。作成した内容と ID は会社設立に関する情報の取得で確かめます。",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationOfficerForCreate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation/officers/{id}": {
+      "patch": {
+        "operationId": "update_launch_company_formation_officer",
+        "summary": "役職持ち・幹部・執行官の更新（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の役職持ち・幹部・執行官を更新します。指定した項目だけを更新します。存在しない ID を指定した場合は 404 を返します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Launch.CompanyFormation.UpdateCompanyFormationOfficerRequest.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationOfficerForPartialUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      },
+      "delete": {
+        "operationId": "delete_launch_company_formation_officer",
+        "summary": "役職持ち・幹部・執行官の削除（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の役職持ち・幹部・執行官を削除します。存在しない ID を指定した場合は 404 を返します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Launch.CompanyFormation.DeleteCompanyFormationOfficerRequest.id"
+          },
+          {
+            "$ref": "#/components/parameters/Launch.CompanyFormation.DeleteCompanyFormationOfficerRequest.company_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ]
+      }
+    },
+    "/hub/launch/company_formation/business_purposes": {
+      "put": {
+        "operationId": "replace_launch_company_formation_business_purposes",
+        "summary": "事業目的の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の事業目的の一覧を、指定した一覧で丸ごと置き換えます。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationBusinessPurposesForUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation/public_notice_regulations": {
+      "patch": {
+        "operationId": "update_launch_company_formation_public_notice_regulations",
+        "summary": "公告の規程の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の公告の規程を保存します。株式会社のみ保存でき、合同会社では 409 を返します。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPublicNoticeRegulationsForUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation/share_regulations": {
+      "patch": {
+        "operationId": "update_launch_company_formation_share_regulations",
+        "summary": "株式の規程の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の株式の規程を保存します。指定した項目だけを更新します。株式会社のみ保存でき、合同会社では 409 を返します。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationShareRegulationsForPartialUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation/director_regulations": {
+      "patch": {
+        "operationId": "update_launch_company_formation_director_regulations",
+        "summary": "役員の規程の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の役員の規程 (取締役の任期) を保存します。役員の規程は株式会社のみの項目です。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationDirectorRegulationsForPartialUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/launch/company_formation/fiscal_year_regulations": {
+      "patch": {
+        "operationId": "update_launch_company_formation_fiscal_year_regulations",
+        "summary": "会計年度の規程の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の会計年度の規程 (決算月) を保存します。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded."
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationConflictErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "操作の前提となる手続きが完了していない。\nサインアップが完了していない場合は「会社設立のアクティベーション」を、サインアップ直後のアンケートに回答していない場合は「SU アンケートの回答」を先に実行してください。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "launch_company_formation"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationFiscalYearRegulationsForPartialUpdate"
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
     "/hub/employee_evaluation/evaluation_results": {
       "get": {
         "operationId": "list_employee_evaluation_results",
@@ -1691,6 +3405,125 @@
         },
         "tags": [
           "employee_evaluation_evaluation_cycle_sheet_cell_rules"
+        ]
+      }
+    },
+    "/hub/employee_evaluation/evaluation_cycle_sheet_steps": {
+      "get": {
+        "operationId": "list_employee_evaluation_cycle_sheet_steps",
+        "summary": "評価イベントシートのステップ一覧取得（リモート版freee-mcp限定）",
+        "description": "評価イベントシートのステップを、ステップIDの昇順で一覧取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートの評価イベントシートについて、すべてのステップを返します。人事評価の閲覧・編集権限があっても、閲覧範囲が部門で制限されているユーザーは、権限がないユーザーと同じ扱いです。\n人事評価の閲覧・編集権限がなく従業員情報に紐づいていないユーザーは403、人事評価の閲覧・編集権限がない退職済みの従業員は404になります。人事評価プランを契約していない事業所では403になります。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.evaluation_cycle_sheet_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価イベントシートのステップ一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetSteps.EvaluationCycleSheetStep"
+                      },
+                      "maxItems": 500,
+                      "description": "評価イベントシートのステップのリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_evaluation_cycle_sheet_steps"
         ]
       }
     },
@@ -2991,6 +4824,68 @@
         },
         "explode": false
       },
+      "EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "ステップIDでのフィルタ。最大50件まで指定できます。指定しない場合はステップIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.evaluation_cycle_sheet_ids": {
+        "name": "evaluation_cycle_sheet_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントシートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSteps.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
       "EmployeeEvaluation.EmployeeEvaluationSheets.ListRequest.company_id": {
         "name": "company_id",
         "in": "query",
@@ -3434,6 +5329,70 @@
         "description": "次ページ取得用トークン",
         "schema": {
           "type": "string"
+        },
+        "explode": false
+      },
+      "Launch.CompanyFormation.ActivateCompanyFormationRequest": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "Launch.CompanyFormation.GetCompanyFormationRequest": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "Launch.CompanyFormation.ListCompanyFormationBusinessPurposeTemplatesRequest": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "Launch.CompanyFormation.UpdateCompanyFormationOfficerRequest.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "役職持ち・幹部・執行官のID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "Launch.CompanyFormation.DeleteCompanyFormationOfficerRequest.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "役職持ち・幹部・執行官のID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "Launch.CompanyFormation.DeleteCompanyFormationOfficerRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
         },
         "explode": false
       }
@@ -5620,6 +7579,91 @@
         "description": "評価イベントシートのセルルール。cell_type に対応するルールだけを返します。",
         "additionalProperties": false
       },
+      "EmployeeEvaluation.EvaluationCycleSheetSteps.EvaluationCycleSheetStepType": {
+        "type": "string",
+        "enum": [
+          "EVALUATION_CYCLE_SHEET_STEP_TYPE_UNSPECIFIED",
+          "EVALUATION_CYCLE_SHEET_STEP_TYPE_EVALUATION_FIXED",
+          "EVALUATION_CYCLE_SHEET_STEP_TYPE_CUSTOM"
+        ],
+        "description": "ステップの種類。\n- EVALUATION_CYCLE_SHEET_STEP_TYPE_EVALUATION_FIXED: すべてのステップ終了後の固定のステップ\n- EVALUATION_CYCLE_SHEET_STEP_TYPE_CUSTOM: それ以外のステップ"
+      },
+      "EmployeeEvaluation.EvaluationCycleSheetSteps.EvaluationCycleSheetStep": {
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_cycle_sheet_id",
+          "evaluation_cycle_sheet_name",
+          "name",
+          "step_type",
+          "step_order",
+          "is_remandable"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ステップID",
+            "example": "20"
+          },
+          "evaluation_cycle_sheet_id": {
+            "type": "string",
+            "description": "評価イベントシートID",
+            "example": "10"
+          },
+          "evaluation_cycle_sheet_name": {
+            "type": "string",
+            "description": "評価イベントシート名",
+            "example": "freee人事制度設計_評価シート（一次評価ver.）"
+          },
+          "name": {
+            "type": "string",
+            "description": "ステップ名",
+            "example": "1次評価"
+          },
+          "step_type": {
+            "$ref": "#/components/schemas/EmployeeEvaluation.EvaluationCycleSheetSteps.EvaluationCycleSheetStepType"
+          },
+          "step_order": {
+            "type": "integer",
+            "format": "int32",
+            "description": "評価イベントシートの中でのステップの順番。1から始まり、小さいほど先に進みます。",
+            "example": 4
+          },
+          "is_remandable": {
+            "type": "boolean",
+            "description": "このステップで前のステップへ差し戻せるかどうか。人事評価の管理者は、falseでも差し戻せます。",
+            "example": true
+          },
+          "owner_role_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "ステップを担当するロールのID。担当するロールがない場合はnullです。",
+            "example": "30"
+          },
+          "owner_role_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "ステップを担当するロール名。担当するロールがない場合はnullです。",
+            "example": "1次評価者"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "ステップの開始日。設定されていない場合はnullです。",
+            "example": "2026-04-01"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "ステップの終了日。設定されていない場合はnullです。",
+            "example": "2026-04-30"
+          }
+        },
+        "description": "評価イベントシートのステップ",
+        "additionalProperties": false
+      },
       "EmployeeEvaluation.EmployeeEvaluationSheets.EmployeeEvaluationSheetStatus": {
         "type": "string",
         "enum": [
@@ -5921,6 +7965,1238 @@
           }
         },
         "description": "評価シートのステップ",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationConflictErrorBody": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "エラーコード"
+          },
+          "message": {
+            "type": "string",
+            "description": "エラーメッセージ"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorField"
+            },
+            "description": "失敗フィールド情報"
+          }
+        },
+        "description": "409 エラー用のレスポンスボディ",
+        "example": {
+          "code": "AHB-2000-0001",
+          "message": "現在の状態ではこの操作を実行できません。",
+          "fields": [
+            {
+              "name": "moj_submission_method",
+              "message": "署名済みの書類があるため変更できません。"
+            }
+          ]
+        },
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "エラーコード"
+          },
+          "message": {
+            "type": "string",
+            "description": "エラーメッセージ"
+          }
+        },
+        "description": "428 エラー用のレスポンスボディ",
+        "example": {
+          "code": "AHB-2000-0001",
+          "message": "前提条件が満たされていません。会社設立の操作に必要な事業所のサインアップが完了している必要があります。"
+        },
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.EstablishmentTiming": {
+        "type": "string",
+        "enum": [
+          "within_one_week",
+          "within_two_weeks",
+          "within_one_month",
+          "within_two_months",
+          "within_three_months",
+          "within_half_year",
+          "within_one_year",
+          "already_established",
+          "no_plan"
+        ],
+        "description": "設立時期"
+      },
+      "Launch.CompanyFormation.CompanyIndustry": {
+        "type": "string",
+        "enum": [
+          "undecided",
+          "it",
+          "consulting",
+          "design",
+          "leisure",
+          "medical",
+          "restaurant",
+          "transportation",
+          "education",
+          "financial",
+          "construction",
+          "academic",
+          "retail",
+          "life",
+          "manufacturing",
+          "agriculture",
+          "real_estate",
+          "other_service",
+          "other"
+        ],
+        "description": "設立予定の会社の業種"
+      },
+      "Launch.CompanyFormation.ApplicantRole": {
+        "type": "string",
+        "enum": [
+          "future_representative",
+          "proxy"
+        ],
+        "description": "手続きをする人の立場"
+      },
+      "Launch.CompanyFormation.PriorEstablishmentExperience": {
+        "type": "string",
+        "enum": [
+          "first_time",
+          "experienced"
+        ],
+        "description": "設立した経験"
+      },
+      "Launch.CompanyFormation.ProxyRelationshipToRepresentative": {
+        "type": "string",
+        "enum": [
+          "employee",
+          "friend_or_family",
+          "advisor",
+          "consultant",
+          "other"
+        ],
+        "description": "代表との関係"
+      },
+      "Launch.CompanyFormation.SoleProprietorshipConversion": {
+        "type": "string",
+        "enum": [
+          "yes_from_freee_accounting",
+          "yes_from_other",
+          "no"
+        ],
+        "description": "個人事業主からの法人成りか"
+      },
+      "Launch.CompanyFormation.TaxAccountantEngagementStatus": {
+        "type": "string",
+        "enum": [
+          "engaged",
+          "considering",
+          "not_planned",
+          "undecided"
+        ],
+        "description": "税理士との契約状況"
+      },
+      "Launch.CompanyFormation.PostEstablishmentBookkeepingMethod": {
+        "type": "string",
+        "enum": [
+          "tax_accountant",
+          "freee_accounting",
+          "other_software",
+          "undecided"
+        ],
+        "description": "設立後の経理手段"
+      },
+      "Launch.CompanyFormation.CompanyFormationSurveyForCreate": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "establishment_timing",
+          "company_industry",
+          "applicant_role",
+          "sole_proprietorship_conversion",
+          "tax_accountant_engagement_status",
+          "post_establishment_bookkeeping_method"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "establishment_timing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EstablishmentTiming"
+              }
+            ],
+            "description": "設立時期についての回答(within_one_week:1週間以内, within_two_weeks:2週間以内, within_one_month:1ヶ月以内, within_two_months:2ヶ月以内, within_three_months:3ヶ月以内, within_half_year:半年以内, within_one_year:1年以内, already_established:登記済み, no_plan:設立予定なし)"
+          },
+          "company_industry": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyIndustry"
+              }
+            ],
+            "description": "設立予定の会社の業種についての回答(undecided:まだ決まっていない, it:IT, consulting:コンサルティング業, design:デザイン/制作, leisure:レジャー/娯楽, medical:医療/福祉, restaurant:飲食, transportation:運輸/物流, education:教育/学習支援, financial:金融/保険, construction:建設, academic:士業/学術/専門技術サービス, retail:小売/卸売, life:生活関連サービス, manufacturing:製造/加工, agriculture:農林水産業/鉱業, real_estate:不動産/レンタル, other_service:その他サービス, other:その他)"
+          },
+          "applicant_role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.ApplicantRole"
+              }
+            ],
+            "description": "ご自身が代表・取締役になるか、代理で手続きするかについての回答(future_representative:自分で代表・取締役になる, proxy:代表の代わりに手続きする)"
+          },
+          "prior_establishment_experience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.PriorEstablishmentExperience"
+              }
+            ],
+            "description": "設立した経験についての回答(first_time:初めて設立する, experienced:過去に設立したことがある)。applicant_role が future_representative のとき必須。それ以外は無視する"
+          },
+          "proxy_relationship_to_representative": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.ProxyRelationshipToRepresentative"
+              }
+            ],
+            "description": "代表との関係についての回答(employee:設立する企業の従業員, friend_or_family:知人・友人・ご家族, advisor:freee認定アドバイザー, consultant:その他の士業 (会計事務所・行政書士など), other:その他)。applicant_role が proxy のとき必須。それ以外は無視する"
+          },
+          "sole_proprietorship_conversion": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.SoleProprietorshipConversion"
+              }
+            ],
+            "description": "代表が現在個人事業主として事業運営しているかについての回答(yes_from_freee_accounting:はい (会計ソフトは freee会計を使用), yes_from_other:はい (会計ソフトは他社のものを使用、もしくは使っていない), no:いいえ)"
+          },
+          "tax_accountant_engagement_status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.TaxAccountantEngagementStatus"
+              }
+            ],
+            "description": "税理士についての回答(engaged:顧問契約中, considering:契約を検討中, not_planned:契約の予定なし, undecided:分からない)"
+          },
+          "post_establishment_bookkeeping_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.PostEstablishmentBookkeepingMethod"
+              }
+            ],
+            "description": "設立後の経理手段についての回答(tax_accountant:税理士にお願いする, freee_accounting:freee会計を利用する, other_software:他社の会計ソフトを利用する, undecided:まだ決まっていない)"
+          }
+        },
+        "description": "SU アンケートの回答内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.EntityType": {
+        "type": "string",
+        "enum": [
+          "kabushiki",
+          "godo"
+        ],
+        "description": "法人の種類"
+      },
+      "Launch.CompanyFormation.EntityTypePosition": {
+        "type": "string",
+        "enum": [
+          "prefix",
+          "suffix"
+        ],
+        "description": "法人の種類の位置"
+      },
+      "Launch.CompanyFormation.CompanyFormationTradeName": {
+        "type": "object",
+        "required": [
+          "name",
+          "name_kana",
+          "entity_type",
+          "entity_type_position"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "名称。法人の種類を含まない固有部分"
+          },
+          "name_kana": {
+            "type": "string",
+            "nullable": true,
+            "description": "名称のフリガナ。法人の種類を含まない固有部分"
+          },
+          "entity_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityType"
+              }
+            ],
+            "nullable": true,
+            "description": "法人の種類(kabushiki:株式会社, godo:合同会社)"
+          },
+          "entity_type_position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityTypePosition"
+              }
+            ],
+            "nullable": true,
+            "description": "法人の種類の位置(prefix:前株, suffix:後株)"
+          }
+        },
+        "description": "商号",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationHeadOffice": {
+        "type": "object",
+        "required": [
+          "address_postal_code",
+          "address_prefecture",
+          "address_city",
+          "address_street_address",
+          "address_building",
+          "phone_area_code",
+          "phone_exchange_code",
+          "phone_subscriber_number",
+          "phone_type"
+        ],
+        "properties": {
+          "address_postal_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "type": "string",
+            "nullable": true,
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "nullable": true,
+            "description": "市区町村"
+          },
+          "address_street_address": {
+            "type": "string",
+            "nullable": true,
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "nullable": true,
+            "description": "建物名・部屋番号"
+          },
+          "phone_area_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "電話番号の市外局番"
+          },
+          "phone_exchange_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "電話番号の市内局番"
+          },
+          "phone_subscriber_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "電話番号の加入者番号"
+          },
+          "phone_type": {
+            "type": "string",
+            "nullable": true,
+            "description": "電話番号の種別(home:自宅, office:事務所, mobile:携帯)"
+          }
+        },
+        "description": "本店又は主たる事務所",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.OfficerPosition": {
+        "type": "string",
+        "enum": [
+          "director",
+          "representative_director"
+        ],
+        "description": "役職"
+      },
+      "Launch.CompanyFormation.Gender": {
+        "type": "string",
+        "enum": [
+          "male",
+          "female"
+        ],
+        "description": "性別"
+      },
+      "Launch.CompanyFormation.CompanyFormationOfficer": {
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "last_name",
+          "first_name",
+          "last_name_kana",
+          "first_name_kana",
+          "birth_date",
+          "gender",
+          "address_postal_code",
+          "address_prefecture",
+          "address_city",
+          "address_street_address",
+          "address_building",
+          "capital_contribution"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID"
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.OfficerPosition"
+              }
+            ],
+            "nullable": true,
+            "description": "役職(director:取締役 / 業務執行社員, representative_director:代表取締役 / 代表社員)"
+          },
+          "last_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "姓"
+          },
+          "first_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "名"
+          },
+          "last_name_kana": {
+            "type": "string",
+            "nullable": true,
+            "description": "姓(カナ)"
+          },
+          "first_name_kana": {
+            "type": "string",
+            "nullable": true,
+            "description": "名(カナ)"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "生年月日(yyyy-mm-dd)"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.Gender"
+              }
+            ],
+            "nullable": true,
+            "description": "性別(male:男性, female:女性)"
+          },
+          "address_postal_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "type": "string",
+            "nullable": true,
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "nullable": true,
+            "description": "市区町村"
+          },
+          "address_street_address": {
+            "type": "string",
+            "nullable": true,
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "nullable": true,
+            "description": "建物名・部屋番号"
+          },
+          "capital_contribution": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "出資額(円)"
+          }
+        },
+        "description": "役職持ち・幹部・執行官",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationFiscalYearRegulations": {
+        "type": "object",
+        "required": [
+          "fiscal_year_end_month"
+        ],
+        "properties": {
+          "fiscal_year_end_month": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "決算月(1-12)"
+          }
+        },
+        "description": "会計年度の規程",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.NoticeMethod": {
+        "type": "string",
+        "enum": [
+          "official_gazette",
+          "electronic_by_freee",
+          "electronic_by_self"
+        ],
+        "description": "公告の方法"
+      },
+      "Launch.CompanyFormation.CompanyFormationPublicNoticeRegulations": {
+        "type": "object",
+        "required": [
+          "notice_method",
+          "electronic_public_notice_url"
+        ],
+        "properties": {
+          "notice_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.NoticeMethod"
+              }
+            ],
+            "nullable": true,
+            "description": "公告の方法(official_gazette:官報, electronic_by_freee:freee電子公告, electronic_by_self:自社ホームページの電子公告)。未選択の場合は null"
+          },
+          "electronic_public_notice_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "電子公告を掲載するURL。electronic_by_self のときだけ返る"
+          }
+        },
+        "description": "公告の規程 (株式会社のみ)",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.TransferApprover": {
+        "type": "string",
+        "enum": [
+          "shareholders_meeting",
+          "representative_director"
+        ],
+        "description": "株式の譲渡を承認する機関"
+      },
+      "Launch.CompanyFormation.CompanyFormationShareRegulations": {
+        "type": "object",
+        "required": [
+          "price_per_share",
+          "total_authorized_shares",
+          "transfer_approver"
+        ],
+        "properties": {
+          "price_per_share": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "1株の価額 (円)"
+          },
+          "total_authorized_shares": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "発行可能株式総数"
+          },
+          "transfer_approver": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.TransferApprover"
+              }
+            ],
+            "nullable": true,
+            "description": "株式の譲渡を承認する機関(shareholders_meeting:株主総会, representative_director:代表取締役)"
+          }
+        },
+        "description": "株式の規程 (株式会社のみ)",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationDirectorRegulations": {
+        "type": "object",
+        "required": [
+          "director_term_years"
+        ],
+        "properties": {
+          "director_term_years": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "取締役の任期 (年)"
+          }
+        },
+        "description": "役員の規程 (株式会社のみ)",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationDetail": {
+        "type": "object",
+        "required": [
+          "trade_name",
+          "head_office",
+          "officers",
+          "business_purposes",
+          "fiscal_year_regulations"
+        ],
+        "properties": {
+          "trade_name": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationTradeName"
+          },
+          "head_office": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationHeadOffice"
+          },
+          "officers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationOfficer"
+            },
+            "description": "役職持ち・幹部・執行官の一覧"
+          },
+          "business_purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "事業目的の一覧。並び順は登録順"
+          },
+          "fiscal_year_regulations": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationFiscalYearRegulations"
+          },
+          "public_notice_regulations": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPublicNoticeRegulations"
+          },
+          "share_regulations": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationShareRegulations"
+          },
+          "director_regulations": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationDirectorRegulations"
+          }
+        },
+        "description": "会社設立に関する情報",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.MojSubmissionMethod": {
+        "type": "string",
+        "enum": [
+          "online_pc",
+          "online_mobile",
+          "in_person"
+        ],
+        "description": "法務局への提出方法"
+      },
+      "Launch.CompanyFormation.CompanyFormationProcedure": {
+        "type": "object",
+        "required": [
+          "moj_submission_method"
+        ],
+        "properties": {
+          "moj_submission_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.MojSubmissionMethod"
+              }
+            ],
+            "nullable": true,
+            "description": "法務局への提出方法(online_pc:オンライン (PC), online_mobile:オンライン (スマートフォン), in_person:窓口・郵送)。未選択の場合は null"
+          }
+        },
+        "description": "手続きの操作方法",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationChecklist": {
+        "type": "object",
+        "required": [
+          "has_confirmed_receipt_management",
+          "has_prepared_officer_seal_certificates"
+        ],
+        "properties": {
+          "has_confirmed_receipt_management": {
+            "type": "boolean",
+            "description": "証憑管理の方法を確認したか"
+          },
+          "has_prepared_officer_seal_certificates": {
+            "type": "boolean",
+            "description": "役員の印鑑証明書を準備したか"
+          }
+        },
+        "description": "備忘補助のチェックリスト",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationData": {
+        "type": "object",
+        "required": [
+          "company_formation",
+          "procedure",
+          "checklist"
+        ],
+        "properties": {
+          "company_formation": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationDetail"
+          },
+          "procedure": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationProcedure"
+          },
+          "checklist": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationChecklist"
+          }
+        },
+        "description": "会社設立に関する情報と手続きの状況",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationRequirement": {
+        "type": "object",
+        "required": [
+          "message",
+          "fields"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "案内の文言",
+            "example": "ドラフト定款のプレビューには会社設立に関する情報の商号の入力を完了してください"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorField"
+            },
+            "description": "入力が必要な項目"
+          }
+        },
+        "description": "次の操作のために必要な入力の案内",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationMeta": {
+        "type": "object",
+        "required": [
+          "requirements"
+        ],
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationRequirement"
+            },
+            "description": "次の操作のために必要な入力の案内。案内が無い場合は空配列"
+          }
+        },
+        "description": "会社設立に関する情報の補足",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationProcedureForUpdate": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "moj_submission_method"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "moj_submission_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.MojSubmissionMethod"
+              }
+            ],
+            "description": "法務局への提出方法(online_pc:オンライン (PC), online_mobile:オンライン (スマートフォン), in_person:窓口・郵送)"
+          }
+        },
+        "description": "手続きの操作方法の保存内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationChecklistForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "has_confirmed_receipt_management": {
+            "type": "boolean",
+            "description": "証憑管理の方法を確認したか"
+          },
+          "has_prepared_officer_seal_certificates": {
+            "type": "boolean",
+            "description": "役員の印鑑証明書を準備したか"
+          }
+        },
+        "description": "備忘補助のチェックリストの保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationTradeNameForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "名称。法人の種類 (株式会社 など) を含まない固有部分。法人の種類と合わせて 25 文字以内",
+            "example": "freee"
+          },
+          "name_kana": {
+            "type": "string",
+            "description": "名称のフリガナ (全角カタカナ)。法人の種類を含まない固有部分。半角カナに変換して 24 文字以内",
+            "example": "フリー"
+          },
+          "entity_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityType"
+              }
+            ],
+            "description": "法人の種類(kabushiki:株式会社, godo:合同会社)"
+          },
+          "entity_type_position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityTypePosition"
+              }
+            ],
+            "description": "法人の種類の位置(prefix:前株 (株式会社freee), suffix:後株 (freee株式会社))"
+          }
+        },
+        "description": "商号の保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.PhoneType": {
+        "type": "string",
+        "enum": [
+          "home",
+          "office",
+          "mobile"
+        ],
+        "description": "電話番号の種別"
+      },
+      "Launch.CompanyFormation.CompanyFormationHeadOfficeForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "address_postal_code": {
+            "type": "string",
+            "pattern": "^\\d{3}-\\d{4}$",
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.Prefecture"
+              }
+            ],
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "市区町村。10 文字以内"
+          },
+          "address_street_address": {
+            "type": "string",
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "nullable": true,
+            "description": "建物名・部屋番号。都道府県から建物名・部屋番号まで合わせて 37 文字以内。null で消す"
+          },
+          "phone_area_code": {
+            "type": "string",
+            "pattern": "^0\\d{1,4}$",
+            "description": "電話番号の市外局番"
+          },
+          "phone_exchange_code": {
+            "type": "string",
+            "pattern": "^\\d{1,4}$",
+            "description": "電話番号の市内局番"
+          },
+          "phone_subscriber_number": {
+            "type": "string",
+            "pattern": "^\\d{4}$",
+            "description": "電話番号の加入者番号"
+          },
+          "phone_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.PhoneType"
+              }
+            ],
+            "description": "電話番号の種別(home:自宅, office:事務所, mobile:携帯)"
+          }
+        },
+        "description": "本店又は主たる事務所の保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationOfficerForCreate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.OfficerPosition"
+              }
+            ],
+            "description": "役職(director:取締役 / 業務執行社員, representative_director:代表取締役 / 代表社員)"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "姓",
+            "example": "山田"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "名",
+            "example": "太郎"
+          },
+          "last_name_kana": {
+            "type": "string",
+            "description": "姓(カナ)",
+            "example": "ヤマダ"
+          },
+          "first_name_kana": {
+            "type": "string",
+            "description": "名(カナ)",
+            "example": "タロウ"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "description": "生年月日(yyyy-mm-dd)"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.Gender"
+              }
+            ],
+            "description": "性別(male:男性, female:女性)"
+          },
+          "address_postal_code": {
+            "type": "string",
+            "pattern": "^\\d{3}-\\d{4}$",
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.Prefecture"
+              }
+            ],
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "description": "市区町村"
+          },
+          "address_street_address": {
+            "type": "string",
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "description": "建物名・部屋番号"
+          },
+          "capital_contribution": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "出資額(円)"
+          }
+        },
+        "description": "役職持ち・幹部・執行官の作成内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationOfficerForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.OfficerPosition"
+              }
+            ],
+            "description": "役職(director:取締役 / 業務執行社員, representative_director:代表取締役 / 代表社員)"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "姓",
+            "example": "山田"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "名",
+            "example": "太郎"
+          },
+          "last_name_kana": {
+            "type": "string",
+            "description": "姓(カナ)",
+            "example": "ヤマダ"
+          },
+          "first_name_kana": {
+            "type": "string",
+            "description": "名(カナ)",
+            "example": "タロウ"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "description": "生年月日(yyyy-mm-dd)"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.Gender"
+              }
+            ],
+            "description": "性別(male:男性, female:女性)"
+          },
+          "address_postal_code": {
+            "type": "string",
+            "pattern": "^\\d{3}-\\d{4}$",
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.Prefecture"
+              }
+            ],
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "description": "市区町村"
+          },
+          "address_street_address": {
+            "type": "string",
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "description": "建物名・部屋番号"
+          },
+          "capital_contribution": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "出資額(円)"
+          }
+        },
+        "description": "役職持ち・幹部・執行官の更新内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationBusinessPurpose": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "事業目的。255 文字以内",
+        "example": "ソフトウェアの開発及び販売"
+      },
+      "Launch.CompanyFormation.CompanyFormationBusinessPurposesForUpdate": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "business_purposes"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "business_purposes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationBusinessPurpose"
+            },
+            "minItems": 1,
+            "description": "事業目的の一覧。並び順は配列の順。1 件以上で重複不可、各 255 文字以内。末尾に自動で追加される「前各号に附帯関連する一切の事業」は含めない",
+            "example": [
+              "ソフトウェアの開発及び販売"
+            ]
+          }
+        },
+        "description": "事業目的の保存内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationPublicNoticeRegulationsForUpdate": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "notice_method"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "notice_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.NoticeMethod"
+              }
+            ],
+            "description": "公告の方法(official_gazette:官報, electronic_by_freee:freee電子公告, electronic_by_self:自社ホームページの電子公告)"
+          },
+          "electronic_public_notice_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255,
+            "description": "電子公告を掲載するURL。electronic_by_self では必須で 255 文字以内。それ以外の方法で指定すると 400"
+          }
+        },
+        "description": "公告の規程の保存内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationShareRegulationsForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "price_per_share": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "1株の価額 (円)"
+          },
+          "total_authorized_shares": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "発行可能株式総数"
+          },
+          "transfer_approver": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.TransferApprover"
+              }
+            ],
+            "description": "株式の譲渡を承認する機関(shareholders_meeting:株主総会, representative_director:代表取締役)"
+          }
+        },
+        "description": "株式の規程の保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationDirectorRegulationsForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "director_term_years": {
+            "type": "integer",
+            "format": "int32",
+            "description": "取締役の任期 (年)"
+          }
+        },
+        "description": "役員の規程の保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationFiscalYearRegulationsForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "fiscal_year_end_month": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "決算月(1-12)"
+          }
+        },
+        "description": "会計年度の規程の保存内容。指定した項目だけを更新する",
         "additionalProperties": false
       }
     },

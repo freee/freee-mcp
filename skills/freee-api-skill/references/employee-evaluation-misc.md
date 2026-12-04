@@ -203,6 +203,30 @@
 - data*: array[object] - 評価イベントシートのセクションのリスト
 - next_page_token*: string - 次ページ取得用トークン。次ページがない場合は空文字列です。
 
+# employee_evaluation_evaluation_cycle_sheet_steps
+
+⚠ freee-mcp（リモート版） 限定: このAPIは 「freee-mcp（リモート版）」でのみ利用できます。freee_server_info の transport が stdio の場合は呼び出せません。その際はユーザーに freee-mcp（リモート版）の設定（https://support.freee.co.jp/hc/ja/articles/56390747520537）を案内してください。
+
+評価イベントシートのステップの参照
+
+## GET /hub/employee_evaluation/evaluation_cycle_sheet_steps — 評価イベントシートのステップ一覧取得（リモート版freee-mcp限定）
+
+評価イベントシートのステップを、ステップIDの昇順で一覧取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートの評価イベントシートについて、すべてのステップを返します。人事評価の閲覧・編集権限があっても、閲覧範囲が部門で制限されているユーザーは、権限がないユーザーと同じ扱いです。 人事評価の閲覧・編集権限がなく従業員情報に紐づいていないユーザーは403、人事評価の閲覧・編集権限がない退職済みの従業員は404になります。人事評価プランを契約していない事業所では403になります。
+
+### パラメータ
+
+- company_id*: integer(int64) - 事業所ID
+- ids[]: array[integer] - ステップIDでのフィルタ。最大50件まで指定できます。指定しない場合はステップIDで絞り込みません。
+- evaluation_cycle_sheet_ids[]: array[integer] - 評価イベントシートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートIDで絞り込みません。
+- page_size: integer(int32) - 1ページあたりの取得件数（デフォルト100、最大500）
+- page_token: string - 次ページ取得用トークン
+
+### レスポンス
+
+評価イベントシートのステップ一覧取得レスポンス
+- data*: array[object] - 評価イベントシートのステップのリスト
+- next_page_token*: string - 次ページ取得用トークン。次ページがない場合は空文字列です。
+
 # employee_evaluation_evaluation_cycle_sheets
 
 ⚠ freee-mcp（リモート版） 限定: このAPIは 「freee-mcp（リモート版）」でのみ利用できます。freee_server_info の transport が stdio の場合は呼び出せません。その際はユーザーに freee-mcp（リモート版）の設定（https://support.freee.co.jp/hc/ja/articles/56390747520537）を案内してください。

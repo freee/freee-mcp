@@ -300,6 +300,168 @@
         "hasJsonBody": true
       }
     },
+    "/hub/launch/activate": {
+      "post": {
+        "summary": "会社設立のアクティベーション（リモート版freee-mcp限定）",
+        "description": "freee会社設立の利用を開始します (会社設立のサインアップ)。他の会社設立 API より先に 1 度だけ呼び出します。\n法人向けでない事業所アカウントでは 403、すでにサインアップ済みの場合は 409 を返します。409 の場合はそのまま他の会社設立 API を利用できます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/hub/launch/company_formation_survey": {
+      "post": {
+        "summary": "SU アンケートの回答（リモート版freee-mcp限定）",
+        "description": "freee会社設立のサインアップ直後のアンケートに回答します。アクティベーションの後、他の会社設立 API より先に回答します。\n回答は 1 事業所につき 1 回までで、回答済みの場合は 409 を返します。回答の修正は Web から行うようユーザーに案内してください。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation": {
+      "get": {
+        "summary": "会社設立に関する情報の取得（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報 (入力内容と手続きの状況) を取得します。\nmeta.requirements に、次の操作 (ドラフト定款のプレビュー等) に進むために入力が必要な項目が返ります。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/hub/launch/company_formation_procedure": {
+      "patch": {
+        "summary": "手続きの操作方法の保存（リモート版freee-mcp限定）",
+        "description": "手続きの操作方法 (法務局への提出方法) を保存します。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation_checklist": {
+      "patch": {
+        "summary": "備忘補助の保存（リモート版freee-mcp限定）",
+        "description": "備忘補助のチェックリストを保存します。指定した項目だけを更新します。定款確認をアドバイザーに依頼した後も保存できます。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation_business_purpose_templates": {
+      "get": {
+        "summary": "事業目的の選択肢マスタ一覧の取得（リモート版freee-mcp限定）",
+        "description": "事業目的の保存で選択肢として使える事業目的の一覧を取得します。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/hub/launch/company_formation/trade_name": {
+      "patch": {
+        "summary": "商号の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の商号を保存します。指定した項目だけを更新します。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation/head_office": {
+      "patch": {
+        "summary": "本店又は主たる事務所の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の本店又は主たる事務所を保存します。指定した項目だけを更新します。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation/officers": {
+      "post": {
+        "summary": "役職持ち・幹部・執行官の作成（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の役職持ち・幹部・執行官を 1 人追加します。作成した内容と ID は会社設立に関する情報の取得で確かめます。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation/officers/{id}": {
+      "delete": {
+        "summary": "役職持ち・幹部・執行官の削除（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の役職持ち・幹部・執行官を削除します。存在しない ID を指定した場合は 404 を返します。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "役職持ち・幹部・執行官のID"
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          }
+        ]
+      },
+      "patch": {
+        "summary": "役職持ち・幹部・執行官の更新（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の役職持ち・幹部・執行官を更新します。指定した項目だけを更新します。存在しない ID を指定した場合は 404 を返します。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "役職持ち・幹部・執行官のID"
+          }
+        ],
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation/business_purposes": {
+      "put": {
+        "summary": "事業目的の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の事業目的の一覧を、指定した一覧で丸ごと置き換えます。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation/public_notice_regulations": {
+      "patch": {
+        "summary": "公告の規程の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の公告の規程を保存します。株式会社のみ保存でき、合同会社では 409 を返します。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation/share_regulations": {
+      "patch": {
+        "summary": "株式の規程の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の株式の規程を保存します。指定した項目だけを更新します。株式会社のみ保存でき、合同会社では 409 を返します。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation/director_regulations": {
+      "patch": {
+        "summary": "役員の規程の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の役員の規程 (取締役の任期) を保存します。役員の規程は株式会社のみの項目です。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/launch/company_formation/fiscal_year_regulations": {
+      "patch": {
+        "summary": "会計年度の規程の保存（リモート版freee-mcp限定）",
+        "description": "会社設立に関する情報の会計年度の規程 (決算月) を保存します。",
+        "hasJsonBody": true
+      }
+    },
     "/hub/employee_evaluation/evaluation_results": {
       "get": {
         "summary": "人事評価結果一覧取得（リモート版freee-mcp限定）",
@@ -534,6 +696,52 @@
             "type": "array",
             "required": false,
             "description": "セルIDでのフィルタ。最大50件まで指定できます。指定しない場合はセルIDで絞り込みません。"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "1ページあたりの取得件数（デフォルト100、最大500）",
+            "explode": false
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "次ページ取得用トークン",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/hub/employee_evaluation/evaluation_cycle_sheet_steps": {
+      "get": {
+        "summary": "評価イベントシートのステップ一覧取得（リモート版freee-mcp限定）",
+        "description": "評価イベントシートのステップを、ステップIDの昇順で一覧取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済みの評価シートの評価イベントシートについて、すべてのステップを返します。人事評価の閲覧・編集権限があっても、閲覧範囲が部門で制限されているユーザーは、権限がないユーザーと同じ扱いです。\n人事評価の閲覧・編集権限がなく従業員情報に紐づいていないユーザーは403、人事評価の閲覧・編集権限がない退職済みの従業員は404になります。人事評価プランを契約していない事業所では403になります。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "ステップIDでのフィルタ。最大50件まで指定できます。指定しない場合はステップIDで絞り込みません。"
+          },
+          {
+            "name": "evaluation_cycle_sheet_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "評価イベントシートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートIDで絞り込みません。"
           },
           {
             "name": "page_size",

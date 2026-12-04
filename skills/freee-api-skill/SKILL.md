@@ -1,6 +1,6 @@
 ---
 name: freee-api-skill
-description: "freee-mcp / freee-sign-mcp と連携するスキル。会計・人事労務・請求書・工数管理・販売・IT管理・固定資産・債権管理・業務委託管理・サーベイ・開業・人事評価・申告・サイン（電子契約）の詳細APIリファレンスと使い方ガイドを提供。freee の経費精算・取引登録・勤怠打刻・給与明細・見積書・試算表・仕訳・従業員管理・工数登録・売上管理・SaaSアカウント管理・備品管理・固定資産管理・債権/入金/消込の管理・業務委託先の企業ユーザー/部門管理・サーベイ企画/実施回の取得・開業申請用データの参照/更新・人事評価結果の取得・法人税申告データや帳票の参照・電子契約の文書管理などの操作やAPI仕様を調べたいときに使う。ユーザーが freee のデータ操作、会計処理、人事労務管理、請求・見積、プロジェクト工数管理、販売管理、IT管理、固定資産管理、債権管理、業務委託管理、サーベイ、開業、人事評価、申告、電子契約について質問や操作を依頼してきた場合は、明示的に freee と言及していなくても、このスキルの利用を検討すること。サインは freee-sign-mcp のツール（sign_*）が使える場合に対応。"
+description: "freee-mcp / freee-sign-mcp と連携するスキル。会計・人事労務・請求書・工数管理・販売・IT管理・固定資産・債権管理・業務委託管理・サーベイ・開業・人事評価・申告・サイン（電子契約）の詳細APIリファレンスと使い方ガイドを提供。freee の経費精算・取引登録・勤怠打刻・給与明細・見積書・試算表・仕訳・従業員管理・工数登録・売上管理・SaaSアカウント管理・備品管理・固定資産管理・債権/入金/消込の管理・業務委託先の企業ユーザー/部門管理・サーベイ企画/実施回の取得・開業申請用データの参照/更新・会社設立の入力・人事評価結果の取得・法人税申告データや帳票の参照・電子契約の文書管理などの操作やAPI仕様を調べたいときに使う。ユーザーが freee のデータ操作、会計処理、人事労務管理、請求・見積、プロジェクト工数管理、販売管理、IT管理、固定資産管理、債権管理、業務委託管理、サーベイ、開業、会社設立、人事評価、申告、電子契約について質問や操作を依頼してきた場合は、明示的に freee と言及していなくても、このスキルの利用を検討すること。サインは freee-sign-mcp のツール（sign_*）が使える場合に対応。"
 license: Apache-2.0
 metadata:
   author: freee_jp
@@ -108,7 +108,7 @@ serviceパラメータ (必須):
 - `receivable_management` - freee債権管理（債権、入金、消込、利用状況） 例: `/hub/receivable_management/receivables`
 - `partner_management` - freee業務委託管理（業務委託先の企業ユーザー・部門） 例: `/hub/partner_management/orderer/company_users`
 - `survey` - freeeサーベイ（サーベイ企画、実施回）※ freee-mcp（リモート版） 限定 例: `/hub/survey/base_surveys`
-- `launch` - freee開業（開業申請用データの参照・更新）※ freee-mcp（リモート版） 限定 例: `/hub/launch/kaigyo_application`
+- `launch` - freee開業・freee会社設立（開業申請用データの参照・更新、会社設立に関する情報の入力）※ freee-mcp（リモート版） 限定 例: `/hub/launch/kaigyo_application`, `/hub/launch/company_formation`
 - `employee_evaluation` - 人事評価（人事評価結果の取得）※ freee-mcp（リモート版） 限定 例: `/hub/employee_evaluation/evaluation_results`
 - `tax_return` - freee申告（法人税申告・帳票参照） 例: `/hub/tax_return/corporate`
 
@@ -155,6 +155,8 @@ serviceパラメータ (必須):
 - `recipes/it-management-operations.md` - IT管理（メンバー・SaaSアカウント・アプリ・備品・部署・会社など）
 - `recipes/survey-operations.md` - サーベイ（サーベイ企画・実施回の取得）
 - `recipes/launch-operations.md` - 開業（開業申請用データの参照・更新）
+- `recipes/company-formation-operations.md` - 会社設立（利用開始から定款のプレビュー前までの入力）
+- `recipes/company-formation-consultation.md` - 会社設立の相談（会社形態・資本金・株式・事業目的の考え方、専門項目の設定の提案）
 - `recipes/fixed-asset-management-operations.md` - 固定資産管理（安全な更新・削除判断・Web画面への引き継ぎ）
 - `recipes/receivable-management-operations.md` - 債権管理（消込・取引反映の確認・取引反映の取消と解除の判断）
 - `recipes/corporate-tax-return-operations.md` - 申告（法人税申告・帳票の参照）
