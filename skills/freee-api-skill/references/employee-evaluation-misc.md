@@ -1,5 +1,32 @@
 <!-- 人事評価 の小さいタグをまとめたファイル。タグごとの行範囲は INDEX.md を参照し、必要な範囲だけ読むこと。 -->
 
+# employee_evaluation_employee_evaluation_sheet_cells
+
+⚠ freee-mcp（リモート版） 限定: このAPIは 「freee-mcp（リモート版）」でのみ利用できます。freee_server_info の transport が stdio の場合は呼び出せません。その際はユーザーに freee-mcp（リモート版）の設定（https://support.freee.co.jp/hc/ja/articles/56390747520537）を案内してください。
+
+評価シートのセルの参照
+
+## GET /hub/employee_evaluation/employee_evaluation_sheet_cells — 評価シートのセル一覧取得（リモート版freee-mcp限定）
+
+評価シートに入力された値を評価シートセルIDの昇順で一覧取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済み（停止中を除く）の評価シートのうち、現在のステップで閲覧できるセルだけを返します。 編集中の評価イベントシートに属するセルは、人事評価の閲覧・編集権限があるユーザーにも返しません。 計算式セルの値は取得時に再計算します。人事評価の閲覧・編集権限がないユーザーには、結果の値を非表示にしている選択肢の計算式セルの値を空文字列で返します。 人事評価プランを契約していない事業所、および人事評価の閲覧・編集権限がなく、従業員情報に紐づいていないか退職済みまたは入社前のユーザーは403になります。
+
+### パラメータ
+
+- company_id*: integer(int64) - 事業所ID
+- ids[]: array[integer] - 評価シートセルIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価シートセルIDで絞り込みません。
+- employee_evaluation_sheet_ids[]: array[integer] - 評価シートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価シートIDで絞り込みません。
+- evaluation_cycle_sheet_cell_ids[]: array[integer] - 評価イベントシートのセルIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートのセルIDで絞り込みません。
+- evaluation_cycle_ids[]: array[integer] - 評価イベントIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントIDで絞り込みません。
+- evaluation_category_ids[]: array[integer] - 評価種別IDでのフィルタ。最大50件まで指定できます。指定しない場合は評価種別IDで絞り込みません。
+- page_size: integer(int32) - 1ページあたりの取得件数（デフォルト100、最大500）
+- page_token: string - 次ページ取得用トークン
+
+### レスポンス
+
+評価シートのセル一覧取得レスポンス
+- data*: array[object] - 評価シートのセルのリスト
+- next_page_token*: string - 次ページ取得用トークン。次ページがない場合は空文字列です。
+
 # employee_evaluation_employee_evaluation_sheet_roleplayers
 
 ⚠ freee-mcp（リモート版） 限定: このAPIは 「freee-mcp（リモート版）」でのみ利用できます。freee_server_info の transport が stdio の場合は呼び出せません。その際はユーザーに freee-mcp（リモート版）の設定（https://support.freee.co.jp/hc/ja/articles/56390747520537）を案内してください。
