@@ -218,6 +218,11 @@ export class RequestRecorder {
     return true;
   }
 
+  /** True once the canonical log line has been flushed; later errors can no longer be attached to it. */
+  isFlushed(): boolean {
+    return this.flushed;
+  }
+
   /** Builds the canonical log payload; caller passes it to pino. */
   buildPayload(http: {
     status: number;

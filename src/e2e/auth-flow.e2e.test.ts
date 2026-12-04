@@ -3,7 +3,7 @@
  * Tests the complete authentication flow from tool invocation to token management
  */
 
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TokenData } from '../auth/tokens.js';
 import { addAuthenticationTools } from '../mcp/tools.js';

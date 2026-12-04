@@ -91,7 +91,7 @@ describe('registerTracedTool', () => {
     const wrappedHandler = mockServer.registerTool.mock.calls[0][2];
 
     const args = { service: 'accounting', path: '/api/1/deals' };
-    const extra = { authInfo: { extra: { userId: 'user1' } } };
+    const extra = { http: { authInfo: { extra: { userId: 'user1' } } } };
     await wrappedHandler(args, extra);
 
     expect(handler).toHaveBeenCalledWith(args, extra);

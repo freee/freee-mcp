@@ -165,20 +165,20 @@ const SIGN_VALID_LOG_LEVELS = [
 
 const SignRemoteServerEnvSchema = z.object({
   SIGN_ISSUER_URL: z
-    .string({ required_error: 'SIGN_ISSUER_URL is required for serve mode.' })
+    .string({ error: 'SIGN_ISSUER_URL is required for serve mode.' })
     .min(1, 'SIGN_ISSUER_URL is required for serve mode.')
     .url('SIGN_ISSUER_URL must be a valid URL.'),
   SIGN_JWT_SECRET: z
-    .string({ required_error: 'SIGN_JWT_SECRET is required for serve mode.' })
+    .string({ error: 'SIGN_JWT_SECRET is required for serve mode.' })
     .min(
       32,
       'SIGN_JWT_SECRET must be at least 32 characters. Use a cryptographically random value: openssl rand -hex 32',
     ),
   FREEE_SIGN_CLIENT_ID: z
-    .string({ required_error: 'FREEE_SIGN_CLIENT_ID is required for serve mode.' })
+    .string({ error: 'FREEE_SIGN_CLIENT_ID is required for serve mode.' })
     .min(1, 'FREEE_SIGN_CLIENT_ID is required for serve mode.'),
   FREEE_SIGN_CLIENT_SECRET: z
-    .string({ required_error: 'FREEE_SIGN_CLIENT_SECRET is required for serve mode.' })
+    .string({ error: 'FREEE_SIGN_CLIENT_SECRET is required for serve mode.' })
     .min(1, 'FREEE_SIGN_CLIENT_SECRET is required for serve mode.'),
   SIGN_PORT: z.string().optional(),
   SIGN_AUTHORIZATION_ENDPOINT: z

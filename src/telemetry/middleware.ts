@@ -138,9 +138,13 @@ export function createTracingMiddleware(): (
     const startTime = performance.now();
     // GET /mcp under MCP Streamable-HTTP is a long-lived SSE stream; everything
     // else (POST /mcp, OAuth, /token) is a one-shot exchange. The transport
-    // label is path-aware so OAuth GET endpoints don't pollute the SSE bucket.
-    const transport: CanonicalRequestTransport =
-      req.method === 'GET' && req.path === '/mcp' ? 'sse' : 'jsonrpc';
+    // label is path-aware so OAuth GET endpoints don't pollute the SSE bucket,
+    // and decided at flush from the status so a rejected GET /mcp (405 from
+    // the stateless server, 401 before auth) does not land in the SSE
+    // connection-duration metric as a ~0 ms "stream".
+    const isMcpStreamRequest = req.method === 'GET' && req.path === '/mcp';
+    const transportFor = (status: number): CanonicalRequestTransport =>
+      isMcpStreamRequest && status < 300 ? 'sse' : 'jsonrpc';
     // Default to 'completed'; only overwritten when `close` fires before
     // `finish` (client aborted the stream). flushOnce() guards the payload
     // so a late post-flush mutation is harmless.
@@ -161,7 +165,6 @@ export function createTracingMiddleware(): (
           attributes: {
             'http.request.method': req.method,
             'url.path': req.path,
-            'http.transport': transport,
           },
         },
         parentCtx,
@@ -173,6 +176,7 @@ export function createTracingMiddleware(): (
 
       const durationMs = Math.round(performance.now() - startTime);
       const status = res.statusCode;
+      const transport = transportFor(status);
 
       // Safety net for the canonical-log "1 line = full debug context"
       // promise. See RequestRecorder.synthesizeFallbackErrorIfMissing.
@@ -208,6 +212,7 @@ export function createTracingMiddleware(): (
           status: String(status),
           transport,
         };
+        otelSpan.setAttribute('http.transport', transport);
         otelSpan.setAttribute('http.response.status_code', status);
         otelSpan.setAttribute('http.response.close_reason', closeReason);
         getHttpRequestDuration().record(durationMs / 1000, httpAttrs);
