@@ -150,7 +150,8 @@
     "employee_evaluation_evaluation_cycle_sheet_sections": "evaluation-cycle-sheet-sections",
     "employee_evaluation_evaluation_cycle_sheets": "evaluation-cycle-sheets",
     "employee_evaluation_evaluation_cycle_sheet_steps": "evaluation-cycle-sheet-steps",
-    "launch_company_formation": "company-formation"
+    "launch_company_formation": "company-formation",
+    "employee_evaluation_employee_evaluation_sheet_cells": "employee-evaluation-sheet-cells"
   },
   "sign-api": {
     "文書": "documents",

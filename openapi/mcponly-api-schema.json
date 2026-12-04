@@ -21,6 +21,11 @@
       "x-displayName": "開業"
     },
     {
+      "name": "launch_company_formation",
+      "description": "launch_company_formation",
+      "x-displayName": "会社設立手続き"
+    },
+    {
       "name": "employee_evaluation",
       "description": "employee_evaluation",
       "x-displayName": "人事評価"
@@ -74,6 +79,11 @@
       "name": "employee_evaluation_employee_evaluation_sheet_steps",
       "description": "評価シートのステップの参照",
       "x-displayName": "評価シートのステップ"
+    },
+    {
+      "name": "employee_evaluation_employee_evaluation_sheet_cells",
+      "description": "評価シートのセルの参照",
+      "x-displayName": "評価シートのセル"
     }
   ],
   "paths": {
@@ -4151,6 +4161,134 @@
           "employee_evaluation_employee_evaluation_sheet_steps"
         ]
       }
+    },
+    "/hub/employee_evaluation/employee_evaluation_sheet_cells": {
+      "get": {
+        "operationId": "list_employee_evaluation_sheet_cells",
+        "summary": "評価シートのセル一覧取得（リモート版freee-mcp限定）",
+        "description": "評価シートに入力された値を評価シートセルIDの昇順で一覧取得します。人事評価の閲覧・編集権限がないユーザーには、自分がロールに割り当てられている開始済み（停止中を除く）の評価シートのうち、現在のステップで閲覧できるセルだけを返します。\n編集中の評価イベントシートに属するセルは、人事評価の閲覧・編集権限があるユーザーにも返しません。\n計算式セルの値は取得時に再計算します。人事評価の閲覧・編集権限がないユーザーには、結果の値を非表示にしている選択肢の計算式セルの値を空文字列で返します。\n人事評価プランを契約していない事業所、および人事評価の閲覧・編集権限がなく、従業員情報に紐づいていないか退職済みまたは入社前のユーザーは403になります。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.employee_evaluation_sheet_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.evaluation_cycle_sheet_cell_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.evaluation_cycle_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.evaluation_category_ids"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.page_token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "評価シートのセル一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeEvaluation.EmployeeEvaluationSheetCells.EmployeeEvaluationSheetCell"
+                      },
+                      "maxItems": 500,
+                      "description": "評価シートのセルのリスト"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "次ページ取得用トークン。次ページがない場合は空文字列です。",
+                      "example": "following-token"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_evaluation_employee_evaluation_sheet_cells"
+        ]
+      }
     }
   },
   "security": [
@@ -4471,6 +4609,70 @@
         "explode": false
       },
       "Launch.GetKaigyoApplicationRequest": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "Launch.CompanyFormation.ActivateCompanyFormationRequest": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "Launch.CompanyFormation.GetCompanyFormationRequest": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "Launch.CompanyFormation.ListCompanyFormationBusinessPurposeTemplatesRequest": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "Launch.CompanyFormation.UpdateCompanyFormationOfficerRequest.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "役職持ち・幹部・執行官のID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "Launch.CompanyFormation.DeleteCompanyFormationOfficerRequest.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "役職持ち・幹部・執行官のID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "Launch.CompanyFormation.DeleteCompanyFormationOfficerRequest.company_id": {
         "name": "company_id",
         "in": "query",
         "required": true,
@@ -5332,7 +5534,7 @@
         },
         "explode": false
       },
-      "Launch.CompanyFormation.ActivateCompanyFormationRequest": {
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.company_id": {
         "name": "company_id",
         "in": "query",
         "required": true,
@@ -5343,56 +5545,96 @@
         },
         "explode": false
       },
-      "Launch.CompanyFormation.GetCompanyFormationRequest": {
-        "name": "company_id",
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.ids": {
+        "name": "ids[]",
         "in": "query",
-        "required": true,
-        "description": "事業所ID",
+        "required": false,
+        "description": "評価シートセルIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価シートセルIDで絞り込みません。",
         "schema": {
-          "type": "integer",
-          "format": "int64"
-        },
-        "explode": false
-      },
-      "Launch.CompanyFormation.ListCompanyFormationBusinessPurposeTemplatesRequest": {
-        "name": "company_id",
-        "in": "query",
-        "required": true,
-        "description": "事業所ID",
-        "schema": {
-          "type": "integer",
-          "format": "int64"
-        },
-        "explode": false
-      },
-      "Launch.CompanyFormation.UpdateCompanyFormationOfficerRequest.id": {
-        "name": "id",
-        "in": "path",
-        "required": true,
-        "description": "役職持ち・幹部・執行官のID",
-        "schema": {
-          "type": "integer",
-          "format": "int64"
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
         }
       },
-      "Launch.CompanyFormation.DeleteCompanyFormationOfficerRequest.id": {
-        "name": "id",
-        "in": "path",
-        "required": true,
-        "description": "役職持ち・幹部・執行官のID",
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.employee_evaluation_sheet_ids": {
+        "name": "employee_evaluation_sheet_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価シートIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価シートIDで絞り込みません。",
         "schema": {
-          "type": "integer",
-          "format": "int64"
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
         }
       },
-      "Launch.CompanyFormation.DeleteCompanyFormationOfficerRequest.company_id": {
-        "name": "company_id",
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.evaluation_cycle_sheet_cell_ids": {
+        "name": "evaluation_cycle_sheet_cell_ids[]",
         "in": "query",
-        "required": true,
-        "description": "事業所ID",
+        "required": false,
+        "description": "評価イベントシートのセルIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントシートのセルIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.evaluation_cycle_ids": {
+        "name": "evaluation_cycle_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価イベントIDでのフィルタ。最大50件まで指定できます。指定しない場合は評価イベントIDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.evaluation_category_ids": {
+        "name": "evaluation_category_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "評価種別IDでのフィルタ。最大50件まで指定できます。指定しない場合は評価種別IDで絞り込みません。",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト100、最大500）",
         "schema": {
           "type": "integer",
-          "format": "int64"
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "explode": false
+      },
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン",
+        "schema": {
+          "type": "string"
         },
         "explode": false
       }
@@ -6726,6 +6968,1238 @@
         "description": "開業申請用データの更新パラメータ",
         "additionalProperties": false
       },
+      "Launch.CompanyFormation.CompanyFormationConflictErrorBody": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "エラーコード"
+          },
+          "message": {
+            "type": "string",
+            "description": "エラーメッセージ"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorField"
+            },
+            "description": "失敗フィールド情報"
+          }
+        },
+        "description": "409 エラー用のレスポンスボディ",
+        "example": {
+          "code": "AHB-2000-0001",
+          "message": "現在の状態ではこの操作を実行できません。",
+          "fields": [
+            {
+              "name": "moj_submission_method",
+              "message": "署名済みの書類があるため変更できません。"
+            }
+          ]
+        },
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "エラーコード"
+          },
+          "message": {
+            "type": "string",
+            "description": "エラーメッセージ"
+          }
+        },
+        "description": "428 エラー用のレスポンスボディ",
+        "example": {
+          "code": "AHB-2000-0001",
+          "message": "前提条件が満たされていません。会社設立の操作に必要な事業所のサインアップが完了している必要があります。"
+        },
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.EstablishmentTiming": {
+        "type": "string",
+        "enum": [
+          "within_one_week",
+          "within_two_weeks",
+          "within_one_month",
+          "within_two_months",
+          "within_three_months",
+          "within_half_year",
+          "within_one_year",
+          "already_established",
+          "no_plan"
+        ],
+        "description": "設立時期"
+      },
+      "Launch.CompanyFormation.CompanyIndustry": {
+        "type": "string",
+        "enum": [
+          "undecided",
+          "it",
+          "consulting",
+          "design",
+          "leisure",
+          "medical",
+          "restaurant",
+          "transportation",
+          "education",
+          "financial",
+          "construction",
+          "academic",
+          "retail",
+          "life",
+          "manufacturing",
+          "agriculture",
+          "real_estate",
+          "other_service",
+          "other"
+        ],
+        "description": "設立予定の会社の業種"
+      },
+      "Launch.CompanyFormation.ApplicantRole": {
+        "type": "string",
+        "enum": [
+          "future_representative",
+          "proxy"
+        ],
+        "description": "手続きをする人の立場"
+      },
+      "Launch.CompanyFormation.PriorEstablishmentExperience": {
+        "type": "string",
+        "enum": [
+          "first_time",
+          "experienced"
+        ],
+        "description": "設立した経験"
+      },
+      "Launch.CompanyFormation.ProxyRelationshipToRepresentative": {
+        "type": "string",
+        "enum": [
+          "employee",
+          "friend_or_family",
+          "advisor",
+          "consultant",
+          "other"
+        ],
+        "description": "代表との関係"
+      },
+      "Launch.CompanyFormation.SoleProprietorshipConversion": {
+        "type": "string",
+        "enum": [
+          "yes_from_freee_accounting",
+          "yes_from_other",
+          "no"
+        ],
+        "description": "個人事業主からの法人成りか"
+      },
+      "Launch.CompanyFormation.TaxAccountantEngagementStatus": {
+        "type": "string",
+        "enum": [
+          "engaged",
+          "considering",
+          "not_planned",
+          "undecided"
+        ],
+        "description": "税理士との契約状況"
+      },
+      "Launch.CompanyFormation.PostEstablishmentBookkeepingMethod": {
+        "type": "string",
+        "enum": [
+          "tax_accountant",
+          "freee_accounting",
+          "other_software",
+          "undecided"
+        ],
+        "description": "設立後の経理手段"
+      },
+      "Launch.CompanyFormation.CompanyFormationSurveyForCreate": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "establishment_timing",
+          "company_industry",
+          "applicant_role",
+          "sole_proprietorship_conversion",
+          "tax_accountant_engagement_status",
+          "post_establishment_bookkeeping_method"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "establishment_timing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EstablishmentTiming"
+              }
+            ],
+            "description": "設立時期についての回答(within_one_week:1週間以内, within_two_weeks:2週間以内, within_one_month:1ヶ月以内, within_two_months:2ヶ月以内, within_three_months:3ヶ月以内, within_half_year:半年以内, within_one_year:1年以内, already_established:登記済み, no_plan:設立予定なし)"
+          },
+          "company_industry": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyIndustry"
+              }
+            ],
+            "description": "設立予定の会社の業種についての回答(undecided:まだ決まっていない, it:IT, consulting:コンサルティング業, design:デザイン/制作, leisure:レジャー/娯楽, medical:医療/福祉, restaurant:飲食, transportation:運輸/物流, education:教育/学習支援, financial:金融/保険, construction:建設, academic:士業/学術/専門技術サービス, retail:小売/卸売, life:生活関連サービス, manufacturing:製造/加工, agriculture:農林水産業/鉱業, real_estate:不動産/レンタル, other_service:その他サービス, other:その他)"
+          },
+          "applicant_role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.ApplicantRole"
+              }
+            ],
+            "description": "ご自身が代表・取締役になるか、代理で手続きするかについての回答(future_representative:自分で代表・取締役になる, proxy:代表の代わりに手続きする)"
+          },
+          "prior_establishment_experience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.PriorEstablishmentExperience"
+              }
+            ],
+            "description": "設立した経験についての回答(first_time:初めて設立する, experienced:過去に設立したことがある)。applicant_role が future_representative のとき必須。それ以外は無視する"
+          },
+          "proxy_relationship_to_representative": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.ProxyRelationshipToRepresentative"
+              }
+            ],
+            "description": "代表との関係についての回答(employee:設立する企業の従業員, friend_or_family:知人・友人・ご家族, advisor:freee認定アドバイザー, consultant:その他の士業 (会計事務所・行政書士など), other:その他)。applicant_role が proxy のとき必須。それ以外は無視する"
+          },
+          "sole_proprietorship_conversion": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.SoleProprietorshipConversion"
+              }
+            ],
+            "description": "代表が現在個人事業主として事業運営しているかについての回答(yes_from_freee_accounting:はい (会計ソフトは freee会計を使用), yes_from_other:はい (会計ソフトは他社のものを使用、もしくは使っていない), no:いいえ)"
+          },
+          "tax_accountant_engagement_status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.TaxAccountantEngagementStatus"
+              }
+            ],
+            "description": "税理士についての回答(engaged:顧問契約中, considering:契約を検討中, not_planned:契約の予定なし, undecided:分からない)"
+          },
+          "post_establishment_bookkeeping_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.PostEstablishmentBookkeepingMethod"
+              }
+            ],
+            "description": "設立後の経理手段についての回答(tax_accountant:税理士にお願いする, freee_accounting:freee会計を利用する, other_software:他社の会計ソフトを利用する, undecided:まだ決まっていない)"
+          }
+        },
+        "description": "SU アンケートの回答内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.EntityType": {
+        "type": "string",
+        "enum": [
+          "kabushiki",
+          "godo"
+        ],
+        "description": "法人の種類"
+      },
+      "Launch.CompanyFormation.EntityTypePosition": {
+        "type": "string",
+        "enum": [
+          "prefix",
+          "suffix"
+        ],
+        "description": "法人の種類の位置"
+      },
+      "Launch.CompanyFormation.CompanyFormationTradeName": {
+        "type": "object",
+        "required": [
+          "name",
+          "name_kana",
+          "entity_type",
+          "entity_type_position"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "名称。法人の種類を含まない固有部分"
+          },
+          "name_kana": {
+            "type": "string",
+            "nullable": true,
+            "description": "名称のフリガナ。法人の種類を含まない固有部分"
+          },
+          "entity_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityType"
+              }
+            ],
+            "nullable": true,
+            "description": "法人の種類(kabushiki:株式会社, godo:合同会社)"
+          },
+          "entity_type_position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityTypePosition"
+              }
+            ],
+            "nullable": true,
+            "description": "法人の種類の位置(prefix:前株, suffix:後株)"
+          }
+        },
+        "description": "商号",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationHeadOffice": {
+        "type": "object",
+        "required": [
+          "address_postal_code",
+          "address_prefecture",
+          "address_city",
+          "address_street_address",
+          "address_building",
+          "phone_area_code",
+          "phone_exchange_code",
+          "phone_subscriber_number",
+          "phone_type"
+        ],
+        "properties": {
+          "address_postal_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "type": "string",
+            "nullable": true,
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "nullable": true,
+            "description": "市区町村"
+          },
+          "address_street_address": {
+            "type": "string",
+            "nullable": true,
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "nullable": true,
+            "description": "建物名・部屋番号"
+          },
+          "phone_area_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "電話番号の市外局番"
+          },
+          "phone_exchange_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "電話番号の市内局番"
+          },
+          "phone_subscriber_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "電話番号の加入者番号"
+          },
+          "phone_type": {
+            "type": "string",
+            "nullable": true,
+            "description": "電話番号の種別(home:自宅, office:事務所, mobile:携帯)"
+          }
+        },
+        "description": "本店又は主たる事務所",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.OfficerPosition": {
+        "type": "string",
+        "enum": [
+          "director",
+          "representative_director"
+        ],
+        "description": "役職"
+      },
+      "Launch.CompanyFormation.Gender": {
+        "type": "string",
+        "enum": [
+          "male",
+          "female"
+        ],
+        "description": "性別"
+      },
+      "Launch.CompanyFormation.CompanyFormationOfficer": {
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "last_name",
+          "first_name",
+          "last_name_kana",
+          "first_name_kana",
+          "birth_date",
+          "gender",
+          "address_postal_code",
+          "address_prefecture",
+          "address_city",
+          "address_street_address",
+          "address_building",
+          "capital_contribution"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID"
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.OfficerPosition"
+              }
+            ],
+            "nullable": true,
+            "description": "役職(director:取締役 / 業務執行社員, representative_director:代表取締役 / 代表社員)"
+          },
+          "last_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "姓"
+          },
+          "first_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "名"
+          },
+          "last_name_kana": {
+            "type": "string",
+            "nullable": true,
+            "description": "姓(カナ)"
+          },
+          "first_name_kana": {
+            "type": "string",
+            "nullable": true,
+            "description": "名(カナ)"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "生年月日(yyyy-mm-dd)"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.Gender"
+              }
+            ],
+            "nullable": true,
+            "description": "性別(male:男性, female:女性)"
+          },
+          "address_postal_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "type": "string",
+            "nullable": true,
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "nullable": true,
+            "description": "市区町村"
+          },
+          "address_street_address": {
+            "type": "string",
+            "nullable": true,
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "nullable": true,
+            "description": "建物名・部屋番号"
+          },
+          "capital_contribution": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "出資額(円)"
+          }
+        },
+        "description": "役職持ち・幹部・執行官",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationFiscalYearRegulations": {
+        "type": "object",
+        "required": [
+          "fiscal_year_end_month"
+        ],
+        "properties": {
+          "fiscal_year_end_month": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "決算月(1-12)"
+          }
+        },
+        "description": "会計年度の規程",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.NoticeMethod": {
+        "type": "string",
+        "enum": [
+          "official_gazette",
+          "electronic_by_freee",
+          "electronic_by_self"
+        ],
+        "description": "公告の方法"
+      },
+      "Launch.CompanyFormation.CompanyFormationPublicNoticeRegulations": {
+        "type": "object",
+        "required": [
+          "notice_method",
+          "electronic_public_notice_url"
+        ],
+        "properties": {
+          "notice_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.NoticeMethod"
+              }
+            ],
+            "nullable": true,
+            "description": "公告の方法(official_gazette:官報, electronic_by_freee:freee電子公告, electronic_by_self:自社ホームページの電子公告)。未選択の場合は null"
+          },
+          "electronic_public_notice_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "電子公告を掲載するURL。electronic_by_self のときだけ返る"
+          }
+        },
+        "description": "公告の規程 (株式会社のみ)",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.TransferApprover": {
+        "type": "string",
+        "enum": [
+          "shareholders_meeting",
+          "representative_director"
+        ],
+        "description": "株式の譲渡を承認する機関"
+      },
+      "Launch.CompanyFormation.CompanyFormationShareRegulations": {
+        "type": "object",
+        "required": [
+          "price_per_share",
+          "total_authorized_shares",
+          "transfer_approver"
+        ],
+        "properties": {
+          "price_per_share": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "1株の価額 (円)"
+          },
+          "total_authorized_shares": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "発行可能株式総数"
+          },
+          "transfer_approver": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.TransferApprover"
+              }
+            ],
+            "nullable": true,
+            "description": "株式の譲渡を承認する機関(shareholders_meeting:株主総会, representative_director:代表取締役)"
+          }
+        },
+        "description": "株式の規程 (株式会社のみ)",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationDirectorRegulations": {
+        "type": "object",
+        "required": [
+          "director_term_years"
+        ],
+        "properties": {
+          "director_term_years": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "取締役の任期 (年)"
+          }
+        },
+        "description": "役員の規程 (株式会社のみ)",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationDetail": {
+        "type": "object",
+        "required": [
+          "trade_name",
+          "head_office",
+          "officers",
+          "business_purposes",
+          "fiscal_year_regulations"
+        ],
+        "properties": {
+          "trade_name": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationTradeName"
+          },
+          "head_office": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationHeadOffice"
+          },
+          "officers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationOfficer"
+            },
+            "description": "役職持ち・幹部・執行官の一覧"
+          },
+          "business_purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "事業目的の一覧。並び順は登録順"
+          },
+          "fiscal_year_regulations": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationFiscalYearRegulations"
+          },
+          "public_notice_regulations": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPublicNoticeRegulations"
+          },
+          "share_regulations": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationShareRegulations"
+          },
+          "director_regulations": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationDirectorRegulations"
+          }
+        },
+        "description": "会社設立に関する情報",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.MojSubmissionMethod": {
+        "type": "string",
+        "enum": [
+          "online_pc",
+          "online_mobile",
+          "in_person"
+        ],
+        "description": "法務局への提出方法"
+      },
+      "Launch.CompanyFormation.CompanyFormationProcedure": {
+        "type": "object",
+        "required": [
+          "moj_submission_method"
+        ],
+        "properties": {
+          "moj_submission_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.MojSubmissionMethod"
+              }
+            ],
+            "nullable": true,
+            "description": "法務局への提出方法(online_pc:オンライン (PC), online_mobile:オンライン (スマートフォン), in_person:窓口・郵送)。未選択の場合は null"
+          }
+        },
+        "description": "手続きの操作方法",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationChecklist": {
+        "type": "object",
+        "required": [
+          "has_confirmed_receipt_management",
+          "has_prepared_officer_seal_certificates"
+        ],
+        "properties": {
+          "has_confirmed_receipt_management": {
+            "type": "boolean",
+            "description": "証憑管理の方法を確認したか"
+          },
+          "has_prepared_officer_seal_certificates": {
+            "type": "boolean",
+            "description": "役員の印鑑証明書を準備したか"
+          }
+        },
+        "description": "備忘補助のチェックリスト",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationData": {
+        "type": "object",
+        "required": [
+          "company_formation",
+          "procedure",
+          "checklist"
+        ],
+        "properties": {
+          "company_formation": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationDetail"
+          },
+          "procedure": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationProcedure"
+          },
+          "checklist": {
+            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationChecklist"
+          }
+        },
+        "description": "会社設立に関する情報と手続きの状況",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationRequirement": {
+        "type": "object",
+        "required": [
+          "message",
+          "fields"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "案内の文言",
+            "example": "ドラフト定款のプレビューには会社設立に関する情報の商号の入力を完了してください"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorField"
+            },
+            "description": "入力が必要な項目"
+          }
+        },
+        "description": "次の操作のために必要な入力の案内",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationMeta": {
+        "type": "object",
+        "required": [
+          "requirements"
+        ],
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationRequirement"
+            },
+            "description": "次の操作のために必要な入力の案内。案内が無い場合は空配列"
+          }
+        },
+        "description": "会社設立に関する情報の補足",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationProcedureForUpdate": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "moj_submission_method"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "moj_submission_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.MojSubmissionMethod"
+              }
+            ],
+            "description": "法務局への提出方法(online_pc:オンライン (PC), online_mobile:オンライン (スマートフォン), in_person:窓口・郵送)"
+          }
+        },
+        "description": "手続きの操作方法の保存内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationChecklistForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "has_confirmed_receipt_management": {
+            "type": "boolean",
+            "description": "証憑管理の方法を確認したか"
+          },
+          "has_prepared_officer_seal_certificates": {
+            "type": "boolean",
+            "description": "役員の印鑑証明書を準備したか"
+          }
+        },
+        "description": "備忘補助のチェックリストの保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationTradeNameForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "名称。法人の種類 (株式会社 など) を含まない固有部分。法人の種類と合わせて 25 文字以内",
+            "example": "freee"
+          },
+          "name_kana": {
+            "type": "string",
+            "description": "名称のフリガナ (全角カタカナ)。法人の種類を含まない固有部分。半角カナに変換して 24 文字以内",
+            "example": "フリー"
+          },
+          "entity_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityType"
+              }
+            ],
+            "description": "法人の種類(kabushiki:株式会社, godo:合同会社)"
+          },
+          "entity_type_position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityTypePosition"
+              }
+            ],
+            "description": "法人の種類の位置(prefix:前株 (株式会社freee), suffix:後株 (freee株式会社))"
+          }
+        },
+        "description": "商号の保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.PhoneType": {
+        "type": "string",
+        "enum": [
+          "home",
+          "office",
+          "mobile"
+        ],
+        "description": "電話番号の種別"
+      },
+      "Launch.CompanyFormation.CompanyFormationHeadOfficeForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "address_postal_code": {
+            "type": "string",
+            "pattern": "^\\d{3}-\\d{4}$",
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.Prefecture"
+              }
+            ],
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "市区町村。10 文字以内"
+          },
+          "address_street_address": {
+            "type": "string",
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "nullable": true,
+            "description": "建物名・部屋番号。都道府県から建物名・部屋番号まで合わせて 37 文字以内。null で消す"
+          },
+          "phone_area_code": {
+            "type": "string",
+            "pattern": "^0\\d{1,4}$",
+            "description": "電話番号の市外局番"
+          },
+          "phone_exchange_code": {
+            "type": "string",
+            "pattern": "^\\d{1,4}$",
+            "description": "電話番号の市内局番"
+          },
+          "phone_subscriber_number": {
+            "type": "string",
+            "pattern": "^\\d{4}$",
+            "description": "電話番号の加入者番号"
+          },
+          "phone_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.PhoneType"
+              }
+            ],
+            "description": "電話番号の種別(home:自宅, office:事務所, mobile:携帯)"
+          }
+        },
+        "description": "本店又は主たる事務所の保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationOfficerForCreate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.OfficerPosition"
+              }
+            ],
+            "description": "役職(director:取締役 / 業務執行社員, representative_director:代表取締役 / 代表社員)"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "姓",
+            "example": "山田"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "名",
+            "example": "太郎"
+          },
+          "last_name_kana": {
+            "type": "string",
+            "description": "姓(カナ)",
+            "example": "ヤマダ"
+          },
+          "first_name_kana": {
+            "type": "string",
+            "description": "名(カナ)",
+            "example": "タロウ"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "description": "生年月日(yyyy-mm-dd)"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.Gender"
+              }
+            ],
+            "description": "性別(male:男性, female:女性)"
+          },
+          "address_postal_code": {
+            "type": "string",
+            "pattern": "^\\d{3}-\\d{4}$",
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.Prefecture"
+              }
+            ],
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "description": "市区町村"
+          },
+          "address_street_address": {
+            "type": "string",
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "description": "建物名・部屋番号"
+          },
+          "capital_contribution": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "出資額(円)"
+          }
+        },
+        "description": "役職持ち・幹部・執行官の作成内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationOfficerForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.OfficerPosition"
+              }
+            ],
+            "description": "役職(director:取締役 / 業務執行社員, representative_director:代表取締役 / 代表社員)"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "姓",
+            "example": "山田"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "名",
+            "example": "太郎"
+          },
+          "last_name_kana": {
+            "type": "string",
+            "description": "姓(カナ)",
+            "example": "ヤマダ"
+          },
+          "first_name_kana": {
+            "type": "string",
+            "description": "名(カナ)",
+            "example": "タロウ"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "description": "生年月日(yyyy-mm-dd)"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.Gender"
+              }
+            ],
+            "description": "性別(male:男性, female:女性)"
+          },
+          "address_postal_code": {
+            "type": "string",
+            "pattern": "^\\d{3}-\\d{4}$",
+            "description": "郵便番号(123-4567形式)"
+          },
+          "address_prefecture": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.Prefecture"
+              }
+            ],
+            "description": "都道府県"
+          },
+          "address_city": {
+            "type": "string",
+            "description": "市区町村"
+          },
+          "address_street_address": {
+            "type": "string",
+            "description": "番地以下"
+          },
+          "address_building": {
+            "type": "string",
+            "description": "建物名・部屋番号"
+          },
+          "capital_contribution": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "出資額(円)"
+          }
+        },
+        "description": "役職持ち・幹部・執行官の更新内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationBusinessPurpose": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "事業目的。255 文字以内",
+        "example": "ソフトウェアの開発及び販売"
+      },
+      "Launch.CompanyFormation.CompanyFormationBusinessPurposesForUpdate": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "business_purposes"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "business_purposes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationBusinessPurpose"
+            },
+            "minItems": 1,
+            "description": "事業目的の一覧。並び順は配列の順。1 件以上で重複不可、各 255 文字以内。末尾に自動で追加される「前各号に附帯関連する一切の事業」は含めない",
+            "example": [
+              "ソフトウェアの開発及び販売"
+            ]
+          }
+        },
+        "description": "事業目的の保存内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationPublicNoticeRegulationsForUpdate": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "notice_method"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "notice_method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.NoticeMethod"
+              }
+            ],
+            "description": "公告の方法(official_gazette:官報, electronic_by_freee:freee電子公告, electronic_by_self:自社ホームページの電子公告)"
+          },
+          "electronic_public_notice_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255,
+            "description": "電子公告を掲載するURL。electronic_by_self では必須で 255 文字以内。それ以外の方法で指定すると 400"
+          }
+        },
+        "description": "公告の規程の保存内容",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationShareRegulationsForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "price_per_share": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "1株の価額 (円)"
+          },
+          "total_authorized_shares": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "発行可能株式総数"
+          },
+          "transfer_approver": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Launch.CompanyFormation.TransferApprover"
+              }
+            ],
+            "description": "株式の譲渡を承認する機関(shareholders_meeting:株主総会, representative_director:代表取締役)"
+          }
+        },
+        "description": "株式の規程の保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationDirectorRegulationsForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "director_term_years": {
+            "type": "integer",
+            "format": "int32",
+            "description": "取締役の任期 (年)"
+          }
+        },
+        "description": "役員の規程の保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
+      "Launch.CompanyFormation.CompanyFormationFiscalYearRegulationsForPartialUpdate": {
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "fiscal_year_end_month": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "決算月(1-12)"
+          }
+        },
+        "description": "会計年度の規程の保存内容。指定した項目だけを更新する",
+        "additionalProperties": false
+      },
       "EmployeeEvaluation.EvaluationResults.EvaluationResult": {
         "type": "object",
         "required": [
@@ -7967,1236 +9441,100 @@
         "description": "評価シートのステップ",
         "additionalProperties": false
       },
-      "Launch.CompanyFormation.CompanyFormationConflictErrorBody": {
-        "type": "object",
-        "required": [
-          "code",
-          "message"
-        ],
-        "properties": {
-          "code": {
-            "type": "string",
-            "description": "エラーコード"
-          },
-          "message": {
-            "type": "string",
-            "description": "エラーメッセージ"
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ErrorField"
-            },
-            "description": "失敗フィールド情報"
-          }
-        },
-        "description": "409 エラー用のレスポンスボディ",
-        "example": {
-          "code": "AHB-2000-0001",
-          "message": "現在の状態ではこの操作を実行できません。",
-          "fields": [
-            {
-              "name": "moj_submission_method",
-              "message": "署名済みの書類があるため変更できません。"
-            }
-          ]
-        },
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationPreconditionRequiredErrorBody": {
-        "type": "object",
-        "required": [
-          "code",
-          "message"
-        ],
-        "properties": {
-          "code": {
-            "type": "string",
-            "description": "エラーコード"
-          },
-          "message": {
-            "type": "string",
-            "description": "エラーメッセージ"
-          }
-        },
-        "description": "428 エラー用のレスポンスボディ",
-        "example": {
-          "code": "AHB-2000-0001",
-          "message": "前提条件が満たされていません。会社設立の操作に必要な事業所のサインアップが完了している必要があります。"
-        },
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.EstablishmentTiming": {
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.FormulaError": {
         "type": "string",
         "enum": [
-          "within_one_week",
-          "within_two_weeks",
-          "within_one_month",
-          "within_two_months",
-          "within_three_months",
-          "within_half_year",
-          "within_one_year",
-          "already_established",
-          "no_plan"
+          "FORMULA_ERROR_UNSPECIFIED",
+          "FORMULA_ERROR_DIVISION_BY_ZERO",
+          "FORMULA_ERROR_REFERENCE_ERROR",
+          "FORMULA_ERROR_OUT_OF_RANGE",
+          "FORMULA_ERROR_NUMBER_OVERFLOW"
         ],
-        "description": "設立時期"
+        "description": "計算式のエラー\n- FORMULA_ERROR_DIVISION_BY_ZERO: ゼロ除算\n- FORMULA_ERROR_REFERENCE_ERROR: 参照元の計算式にエラーがあり計算できない\n- FORMULA_ERROR_OUT_OF_RANGE: 計算結果が範囲外\n- FORMULA_ERROR_NUMBER_OVERFLOW: システムで表示できる範囲を超えている数値のため計算できない"
       },
-      "Launch.CompanyFormation.CompanyIndustry": {
-        "type": "string",
-        "enum": [
-          "undecided",
-          "it",
-          "consulting",
-          "design",
-          "leisure",
-          "medical",
-          "restaurant",
-          "transportation",
-          "education",
-          "financial",
-          "construction",
-          "academic",
-          "retail",
-          "life",
-          "manufacturing",
-          "agriculture",
-          "real_estate",
-          "other_service",
-          "other"
-        ],
-        "description": "設立予定の会社の業種"
-      },
-      "Launch.CompanyFormation.ApplicantRole": {
-        "type": "string",
-        "enum": [
-          "future_representative",
-          "proxy"
-        ],
-        "description": "手続きをする人の立場"
-      },
-      "Launch.CompanyFormation.PriorEstablishmentExperience": {
-        "type": "string",
-        "enum": [
-          "first_time",
-          "experienced"
-        ],
-        "description": "設立した経験"
-      },
-      "Launch.CompanyFormation.ProxyRelationshipToRepresentative": {
-        "type": "string",
-        "enum": [
-          "employee",
-          "friend_or_family",
-          "advisor",
-          "consultant",
-          "other"
-        ],
-        "description": "代表との関係"
-      },
-      "Launch.CompanyFormation.SoleProprietorshipConversion": {
-        "type": "string",
-        "enum": [
-          "yes_from_freee_accounting",
-          "yes_from_other",
-          "no"
-        ],
-        "description": "個人事業主からの法人成りか"
-      },
-      "Launch.CompanyFormation.TaxAccountantEngagementStatus": {
-        "type": "string",
-        "enum": [
-          "engaged",
-          "considering",
-          "not_planned",
-          "undecided"
-        ],
-        "description": "税理士との契約状況"
-      },
-      "Launch.CompanyFormation.PostEstablishmentBookkeepingMethod": {
-        "type": "string",
-        "enum": [
-          "tax_accountant",
-          "freee_accounting",
-          "other_software",
-          "undecided"
-        ],
-        "description": "設立後の経理手段"
-      },
-      "Launch.CompanyFormation.CompanyFormationSurveyForCreate": {
-        "type": "object",
-        "required": [
-          "company_id",
-          "establishment_timing",
-          "company_industry",
-          "applicant_role",
-          "sole_proprietorship_conversion",
-          "tax_accountant_engagement_status",
-          "post_establishment_bookkeeping_method"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "establishment_timing": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.EstablishmentTiming"
-              }
-            ],
-            "description": "設立時期についての回答(within_one_week:1週間以内, within_two_weeks:2週間以内, within_one_month:1ヶ月以内, within_two_months:2ヶ月以内, within_three_months:3ヶ月以内, within_half_year:半年以内, within_one_year:1年以内, already_established:登記済み, no_plan:設立予定なし)"
-          },
-          "company_industry": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyIndustry"
-              }
-            ],
-            "description": "設立予定の会社の業種についての回答(undecided:まだ決まっていない, it:IT, consulting:コンサルティング業, design:デザイン/制作, leisure:レジャー/娯楽, medical:医療/福祉, restaurant:飲食, transportation:運輸/物流, education:教育/学習支援, financial:金融/保険, construction:建設, academic:士業/学術/専門技術サービス, retail:小売/卸売, life:生活関連サービス, manufacturing:製造/加工, agriculture:農林水産業/鉱業, real_estate:不動産/レンタル, other_service:その他サービス, other:その他)"
-          },
-          "applicant_role": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.ApplicantRole"
-              }
-            ],
-            "description": "ご自身が代表・取締役になるか、代理で手続きするかについての回答(future_representative:自分で代表・取締役になる, proxy:代表の代わりに手続きする)"
-          },
-          "prior_establishment_experience": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.PriorEstablishmentExperience"
-              }
-            ],
-            "description": "設立した経験についての回答(first_time:初めて設立する, experienced:過去に設立したことがある)。applicant_role が future_representative のとき必須。それ以外は無視する"
-          },
-          "proxy_relationship_to_representative": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.ProxyRelationshipToRepresentative"
-              }
-            ],
-            "description": "代表との関係についての回答(employee:設立する企業の従業員, friend_or_family:知人・友人・ご家族, advisor:freee認定アドバイザー, consultant:その他の士業 (会計事務所・行政書士など), other:その他)。applicant_role が proxy のとき必須。それ以外は無視する"
-          },
-          "sole_proprietorship_conversion": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.SoleProprietorshipConversion"
-              }
-            ],
-            "description": "代表が現在個人事業主として事業運営しているかについての回答(yes_from_freee_accounting:はい (会計ソフトは freee会計を使用), yes_from_other:はい (会計ソフトは他社のものを使用、もしくは使っていない), no:いいえ)"
-          },
-          "tax_accountant_engagement_status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.TaxAccountantEngagementStatus"
-              }
-            ],
-            "description": "税理士についての回答(engaged:顧問契約中, considering:契約を検討中, not_planned:契約の予定なし, undecided:分からない)"
-          },
-          "post_establishment_bookkeeping_method": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.PostEstablishmentBookkeepingMethod"
-              }
-            ],
-            "description": "設立後の経理手段についての回答(tax_accountant:税理士にお願いする, freee_accounting:freee会計を利用する, other_software:他社の会計ソフトを利用する, undecided:まだ決まっていない)"
-          }
-        },
-        "description": "SU アンケートの回答内容",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.EntityType": {
-        "type": "string",
-        "enum": [
-          "kabushiki",
-          "godo"
-        ],
-        "description": "法人の種類"
-      },
-      "Launch.CompanyFormation.EntityTypePosition": {
-        "type": "string",
-        "enum": [
-          "prefix",
-          "suffix"
-        ],
-        "description": "法人の種類の位置"
-      },
-      "Launch.CompanyFormation.CompanyFormationTradeName": {
-        "type": "object",
-        "required": [
-          "name",
-          "name_kana",
-          "entity_type",
-          "entity_type_position"
-        ],
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true,
-            "description": "名称。法人の種類を含まない固有部分"
-          },
-          "name_kana": {
-            "type": "string",
-            "nullable": true,
-            "description": "名称のフリガナ。法人の種類を含まない固有部分"
-          },
-          "entity_type": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityType"
-              }
-            ],
-            "nullable": true,
-            "description": "法人の種類(kabushiki:株式会社, godo:合同会社)"
-          },
-          "entity_type_position": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityTypePosition"
-              }
-            ],
-            "nullable": true,
-            "description": "法人の種類の位置(prefix:前株, suffix:後株)"
-          }
-        },
-        "description": "商号",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationHeadOffice": {
-        "type": "object",
-        "required": [
-          "address_postal_code",
-          "address_prefecture",
-          "address_city",
-          "address_street_address",
-          "address_building",
-          "phone_area_code",
-          "phone_exchange_code",
-          "phone_subscriber_number",
-          "phone_type"
-        ],
-        "properties": {
-          "address_postal_code": {
-            "type": "string",
-            "nullable": true,
-            "description": "郵便番号(123-4567形式)"
-          },
-          "address_prefecture": {
-            "type": "string",
-            "nullable": true,
-            "description": "都道府県"
-          },
-          "address_city": {
-            "type": "string",
-            "nullable": true,
-            "description": "市区町村"
-          },
-          "address_street_address": {
-            "type": "string",
-            "nullable": true,
-            "description": "番地以下"
-          },
-          "address_building": {
-            "type": "string",
-            "nullable": true,
-            "description": "建物名・部屋番号"
-          },
-          "phone_area_code": {
-            "type": "string",
-            "nullable": true,
-            "description": "電話番号の市外局番"
-          },
-          "phone_exchange_code": {
-            "type": "string",
-            "nullable": true,
-            "description": "電話番号の市内局番"
-          },
-          "phone_subscriber_number": {
-            "type": "string",
-            "nullable": true,
-            "description": "電話番号の加入者番号"
-          },
-          "phone_type": {
-            "type": "string",
-            "nullable": true,
-            "description": "電話番号の種別(home:自宅, office:事務所, mobile:携帯)"
-          }
-        },
-        "description": "本店又は主たる事務所",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.OfficerPosition": {
-        "type": "string",
-        "enum": [
-          "director",
-          "representative_director"
-        ],
-        "description": "役職"
-      },
-      "Launch.CompanyFormation.Gender": {
-        "type": "string",
-        "enum": [
-          "male",
-          "female"
-        ],
-        "description": "性別"
-      },
-      "Launch.CompanyFormation.CompanyFormationOfficer": {
+      "EmployeeEvaluation.EmployeeEvaluationSheetCells.EmployeeEvaluationSheetCell": {
         "type": "object",
         "required": [
           "id",
-          "position",
-          "last_name",
-          "first_name",
-          "last_name_kana",
-          "first_name_kana",
-          "birth_date",
-          "gender",
-          "address_postal_code",
-          "address_prefecture",
-          "address_city",
-          "address_street_address",
-          "address_building",
-          "capital_contribution"
+          "employee_evaluation_sheet_id",
+          "evaluation_cycle_sheet_cell_id",
+          "evaluation_cycle_sheet_cell_name",
+          "value"
         ],
         "properties": {
           "id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "ID"
+            "type": "string",
+            "description": "評価シートセルID",
+            "example": "1"
           },
-          "position": {
+          "employee_evaluation_sheet_id": {
+            "type": "string",
+            "description": "評価シートID",
+            "example": "10"
+          },
+          "evaluation_cycle_sheet_cell_id": {
+            "type": "string",
+            "description": "評価イベントシートのセルID",
+            "example": "1000"
+          },
+          "evaluation_cycle_sheet_cell_name": {
+            "type": "string",
+            "description": "評価イベントシートのセル名。設定されていない場合は空文字列です。",
+            "example": "自己評価コメント"
+          },
+          "value": {
+            "type": "string",
+            "description": "セルの値。テキスト入力・数値入力セルは入力された値、計算式セルは計算結果です。選択肢を選ぶセルでは空文字列になることがあります。未入力の場合は空文字列です。",
+            "example": "期初に設定した目標を達成した。"
+          },
+          "formula_error": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.OfficerPosition"
+                "$ref": "#/components/schemas/EmployeeEvaluation.EmployeeEvaluationSheetCells.FormulaError"
               }
             ],
             "nullable": true,
-            "description": "役職(director:取締役 / 業務執行社員, representative_director:代表取締役 / 代表社員)"
+            "description": "計算式のエラー。計算式セルで計算に失敗した場合だけ設定され、それ以外はnullです。",
+            "example": "FORMULA_ERROR_DIVISION_BY_ZERO"
           },
-          "last_name": {
+          "evaluation_cycle_sheet_cell_selectbox_option_rule_id": {
             "type": "string",
             "nullable": true,
-            "description": "姓"
+            "description": "選択した評価イベントシートセルの選択肢ルールID。選択肢セルで選択されている場合だけ設定され、それ以外はnullです。",
+            "example": "500"
           },
-          "first_name": {
+          "evaluation_cycle_sheet_cell_selectbox_option_rule_name": {
             "type": "string",
             "nullable": true,
-            "description": "名"
+            "description": "選択した評価イベントシートセルの選択肢ルール名。評価イベントシートセルの選択肢ルールIDがnullの場合はnullです。",
+            "example": "期待を上回る"
           },
-          "last_name_kana": {
+          "evaluation_category_selectbox_option_id": {
             "type": "string",
             "nullable": true,
-            "description": "姓(カナ)"
+            "description": "選択した評価種別の選択肢のID。評価種別の選択肢セルで選択されている場合だけ設定され、それ以外はnullです。",
+            "example": "600"
           },
-          "first_name_kana": {
+          "evaluation_category_selectbox_option_name": {
             "type": "string",
             "nullable": true,
-            "description": "名(カナ)"
+            "description": "選択した評価種別の選択肢の名前。評価種別の選択肢IDがnullの場合はnullです。",
+            "example": "A"
           },
-          "birth_date": {
-            "type": "string",
-            "format": "date",
-            "nullable": true,
-            "description": "生年月日(yyyy-mm-dd)"
-          },
-          "gender": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.Gender"
-              }
-            ],
-            "nullable": true,
-            "description": "性別(male:男性, female:女性)"
-          },
-          "address_postal_code": {
+          "evaluation_cycle_sheet_cell_formula_selectbox_option_rule_id": {
             "type": "string",
             "nullable": true,
-            "description": "郵便番号(123-4567形式)"
+            "description": "評価イベントシートセル計算式選択肢ルールID。計算式セルに表示方法が選択肢で評価種別に紐づけ、計算結果がある場合だけ設定され、それ以外はnullです。",
+            "example": "700"
           },
-          "address_prefecture": {
+          "evaluation_cycle_sheet_cell_formula_selectbox_option_rule_name": {
             "type": "string",
             "nullable": true,
-            "description": "都道府県"
-          },
-          "address_city": {
-            "type": "string",
-            "nullable": true,
-            "description": "市区町村"
-          },
-          "address_street_address": {
-            "type": "string",
-            "nullable": true,
-            "description": "番地以下"
-          },
-          "address_building": {
-            "type": "string",
-            "nullable": true,
-            "description": "建物名・部屋番号"
-          },
-          "capital_contribution": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true,
-            "description": "出資額(円)"
+            "description": "評価イベントシートセル計算式選択肢ルール名。評価イベントシートセル計算式選択肢ルールIDがnullの場合はnullです。",
+            "example": "S"
           }
         },
-        "description": "役職持ち・幹部・執行官",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationFiscalYearRegulations": {
-        "type": "object",
-        "required": [
-          "fiscal_year_end_month"
-        ],
-        "properties": {
-          "fiscal_year_end_month": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true,
-            "description": "決算月(1-12)"
-          }
-        },
-        "description": "会計年度の規程",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.NoticeMethod": {
-        "type": "string",
-        "enum": [
-          "official_gazette",
-          "electronic_by_freee",
-          "electronic_by_self"
-        ],
-        "description": "公告の方法"
-      },
-      "Launch.CompanyFormation.CompanyFormationPublicNoticeRegulations": {
-        "type": "object",
-        "required": [
-          "notice_method",
-          "electronic_public_notice_url"
-        ],
-        "properties": {
-          "notice_method": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.NoticeMethod"
-              }
-            ],
-            "nullable": true,
-            "description": "公告の方法(official_gazette:官報, electronic_by_freee:freee電子公告, electronic_by_self:自社ホームページの電子公告)。未選択の場合は null"
-          },
-          "electronic_public_notice_url": {
-            "type": "string",
-            "nullable": true,
-            "description": "電子公告を掲載するURL。electronic_by_self のときだけ返る"
-          }
-        },
-        "description": "公告の規程 (株式会社のみ)",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.TransferApprover": {
-        "type": "string",
-        "enum": [
-          "shareholders_meeting",
-          "representative_director"
-        ],
-        "description": "株式の譲渡を承認する機関"
-      },
-      "Launch.CompanyFormation.CompanyFormationShareRegulations": {
-        "type": "object",
-        "required": [
-          "price_per_share",
-          "total_authorized_shares",
-          "transfer_approver"
-        ],
-        "properties": {
-          "price_per_share": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true,
-            "description": "1株の価額 (円)"
-          },
-          "total_authorized_shares": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true,
-            "description": "発行可能株式総数"
-          },
-          "transfer_approver": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.TransferApprover"
-              }
-            ],
-            "nullable": true,
-            "description": "株式の譲渡を承認する機関(shareholders_meeting:株主総会, representative_director:代表取締役)"
-          }
-        },
-        "description": "株式の規程 (株式会社のみ)",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationDirectorRegulations": {
-        "type": "object",
-        "required": [
-          "director_term_years"
-        ],
-        "properties": {
-          "director_term_years": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true,
-            "description": "取締役の任期 (年)"
-          }
-        },
-        "description": "役員の規程 (株式会社のみ)",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationDetail": {
-        "type": "object",
-        "required": [
-          "trade_name",
-          "head_office",
-          "officers",
-          "business_purposes",
-          "fiscal_year_regulations"
-        ],
-        "properties": {
-          "trade_name": {
-            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationTradeName"
-          },
-          "head_office": {
-            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationHeadOffice"
-          },
-          "officers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationOfficer"
-            },
-            "description": "役職持ち・幹部・執行官の一覧"
-          },
-          "business_purposes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "事業目的の一覧。並び順は登録順"
-          },
-          "fiscal_year_regulations": {
-            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationFiscalYearRegulations"
-          },
-          "public_notice_regulations": {
-            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationPublicNoticeRegulations"
-          },
-          "share_regulations": {
-            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationShareRegulations"
-          },
-          "director_regulations": {
-            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationDirectorRegulations"
-          }
-        },
-        "description": "会社設立に関する情報",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.MojSubmissionMethod": {
-        "type": "string",
-        "enum": [
-          "online_pc",
-          "online_mobile",
-          "in_person"
-        ],
-        "description": "法務局への提出方法"
-      },
-      "Launch.CompanyFormation.CompanyFormationProcedure": {
-        "type": "object",
-        "required": [
-          "moj_submission_method"
-        ],
-        "properties": {
-          "moj_submission_method": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.MojSubmissionMethod"
-              }
-            ],
-            "nullable": true,
-            "description": "法務局への提出方法(online_pc:オンライン (PC), online_mobile:オンライン (スマートフォン), in_person:窓口・郵送)。未選択の場合は null"
-          }
-        },
-        "description": "手続きの操作方法",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationChecklist": {
-        "type": "object",
-        "required": [
-          "has_confirmed_receipt_management",
-          "has_prepared_officer_seal_certificates"
-        ],
-        "properties": {
-          "has_confirmed_receipt_management": {
-            "type": "boolean",
-            "description": "証憑管理の方法を確認したか"
-          },
-          "has_prepared_officer_seal_certificates": {
-            "type": "boolean",
-            "description": "役員の印鑑証明書を準備したか"
-          }
-        },
-        "description": "備忘補助のチェックリスト",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationData": {
-        "type": "object",
-        "required": [
-          "company_formation",
-          "procedure",
-          "checklist"
-        ],
-        "properties": {
-          "company_formation": {
-            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationDetail"
-          },
-          "procedure": {
-            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationProcedure"
-          },
-          "checklist": {
-            "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationChecklist"
-          }
-        },
-        "description": "会社設立に関する情報と手続きの状況",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationRequirement": {
-        "type": "object",
-        "required": [
-          "message",
-          "fields"
-        ],
-        "properties": {
-          "message": {
-            "type": "string",
-            "description": "案内の文言",
-            "example": "ドラフト定款のプレビューには会社設立に関する情報の商号の入力を完了してください"
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ErrorField"
-            },
-            "description": "入力が必要な項目"
-          }
-        },
-        "description": "次の操作のために必要な入力の案内",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationMeta": {
-        "type": "object",
-        "required": [
-          "requirements"
-        ],
-        "properties": {
-          "requirements": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationRequirement"
-            },
-            "description": "次の操作のために必要な入力の案内。案内が無い場合は空配列"
-          }
-        },
-        "description": "会社設立に関する情報の補足",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationProcedureForUpdate": {
-        "type": "object",
-        "required": [
-          "company_id",
-          "moj_submission_method"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "moj_submission_method": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.MojSubmissionMethod"
-              }
-            ],
-            "description": "法務局への提出方法(online_pc:オンライン (PC), online_mobile:オンライン (スマートフォン), in_person:窓口・郵送)"
-          }
-        },
-        "description": "手続きの操作方法の保存内容",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationChecklistForPartialUpdate": {
-        "type": "object",
-        "required": [
-          "company_id"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "has_confirmed_receipt_management": {
-            "type": "boolean",
-            "description": "証憑管理の方法を確認したか"
-          },
-          "has_prepared_officer_seal_certificates": {
-            "type": "boolean",
-            "description": "役員の印鑑証明書を準備したか"
-          }
-        },
-        "description": "備忘補助のチェックリストの保存内容。指定した項目だけを更新する",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationTradeNameForPartialUpdate": {
-        "type": "object",
-        "required": [
-          "company_id"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "name": {
-            "type": "string",
-            "description": "名称。法人の種類 (株式会社 など) を含まない固有部分。法人の種類と合わせて 25 文字以内",
-            "example": "freee"
-          },
-          "name_kana": {
-            "type": "string",
-            "description": "名称のフリガナ (全角カタカナ)。法人の種類を含まない固有部分。半角カナに変換して 24 文字以内",
-            "example": "フリー"
-          },
-          "entity_type": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityType"
-              }
-            ],
-            "description": "法人の種類(kabushiki:株式会社, godo:合同会社)"
-          },
-          "entity_type_position": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.EntityTypePosition"
-              }
-            ],
-            "description": "法人の種類の位置(prefix:前株 (株式会社freee), suffix:後株 (freee株式会社))"
-          }
-        },
-        "description": "商号の保存内容。指定した項目だけを更新する",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.PhoneType": {
-        "type": "string",
-        "enum": [
-          "home",
-          "office",
-          "mobile"
-        ],
-        "description": "電話番号の種別"
-      },
-      "Launch.CompanyFormation.CompanyFormationHeadOfficeForPartialUpdate": {
-        "type": "object",
-        "required": [
-          "company_id"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "address_postal_code": {
-            "type": "string",
-            "pattern": "^\\d{3}-\\d{4}$",
-            "description": "郵便番号(123-4567形式)"
-          },
-          "address_prefecture": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.Prefecture"
-              }
-            ],
-            "description": "都道府県"
-          },
-          "address_city": {
-            "type": "string",
-            "maxLength": 10,
-            "description": "市区町村。10 文字以内"
-          },
-          "address_street_address": {
-            "type": "string",
-            "description": "番地以下"
-          },
-          "address_building": {
-            "type": "string",
-            "nullable": true,
-            "description": "建物名・部屋番号。都道府県から建物名・部屋番号まで合わせて 37 文字以内。null で消す"
-          },
-          "phone_area_code": {
-            "type": "string",
-            "pattern": "^0\\d{1,4}$",
-            "description": "電話番号の市外局番"
-          },
-          "phone_exchange_code": {
-            "type": "string",
-            "pattern": "^\\d{1,4}$",
-            "description": "電話番号の市内局番"
-          },
-          "phone_subscriber_number": {
-            "type": "string",
-            "pattern": "^\\d{4}$",
-            "description": "電話番号の加入者番号"
-          },
-          "phone_type": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.PhoneType"
-              }
-            ],
-            "description": "電話番号の種別(home:自宅, office:事務所, mobile:携帯)"
-          }
-        },
-        "description": "本店又は主たる事務所の保存内容。指定した項目だけを更新する",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationOfficerForCreate": {
-        "type": "object",
-        "required": [
-          "company_id"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "position": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.OfficerPosition"
-              }
-            ],
-            "description": "役職(director:取締役 / 業務執行社員, representative_director:代表取締役 / 代表社員)"
-          },
-          "last_name": {
-            "type": "string",
-            "description": "姓",
-            "example": "山田"
-          },
-          "first_name": {
-            "type": "string",
-            "description": "名",
-            "example": "太郎"
-          },
-          "last_name_kana": {
-            "type": "string",
-            "description": "姓(カナ)",
-            "example": "ヤマダ"
-          },
-          "first_name_kana": {
-            "type": "string",
-            "description": "名(カナ)",
-            "example": "タロウ"
-          },
-          "birth_date": {
-            "type": "string",
-            "format": "date",
-            "description": "生年月日(yyyy-mm-dd)"
-          },
-          "gender": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.Gender"
-              }
-            ],
-            "description": "性別(male:男性, female:女性)"
-          },
-          "address_postal_code": {
-            "type": "string",
-            "pattern": "^\\d{3}-\\d{4}$",
-            "description": "郵便番号(123-4567形式)"
-          },
-          "address_prefecture": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.Prefecture"
-              }
-            ],
-            "description": "都道府県"
-          },
-          "address_city": {
-            "type": "string",
-            "description": "市区町村"
-          },
-          "address_street_address": {
-            "type": "string",
-            "description": "番地以下"
-          },
-          "address_building": {
-            "type": "string",
-            "description": "建物名・部屋番号"
-          },
-          "capital_contribution": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "出資額(円)"
-          }
-        },
-        "description": "役職持ち・幹部・執行官の作成内容",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationOfficerForPartialUpdate": {
-        "type": "object",
-        "required": [
-          "company_id"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "position": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.OfficerPosition"
-              }
-            ],
-            "description": "役職(director:取締役 / 業務執行社員, representative_director:代表取締役 / 代表社員)"
-          },
-          "last_name": {
-            "type": "string",
-            "description": "姓",
-            "example": "山田"
-          },
-          "first_name": {
-            "type": "string",
-            "description": "名",
-            "example": "太郎"
-          },
-          "last_name_kana": {
-            "type": "string",
-            "description": "姓(カナ)",
-            "example": "ヤマダ"
-          },
-          "first_name_kana": {
-            "type": "string",
-            "description": "名(カナ)",
-            "example": "タロウ"
-          },
-          "birth_date": {
-            "type": "string",
-            "format": "date",
-            "description": "生年月日(yyyy-mm-dd)"
-          },
-          "gender": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.Gender"
-              }
-            ],
-            "description": "性別(male:男性, female:女性)"
-          },
-          "address_postal_code": {
-            "type": "string",
-            "pattern": "^\\d{3}-\\d{4}$",
-            "description": "郵便番号(123-4567形式)"
-          },
-          "address_prefecture": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.Prefecture"
-              }
-            ],
-            "description": "都道府県"
-          },
-          "address_city": {
-            "type": "string",
-            "description": "市区町村"
-          },
-          "address_street_address": {
-            "type": "string",
-            "description": "番地以下"
-          },
-          "address_building": {
-            "type": "string",
-            "description": "建物名・部屋番号"
-          },
-          "capital_contribution": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "出資額(円)"
-          }
-        },
-        "description": "役職持ち・幹部・執行官の更新内容。指定した項目だけを更新する",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationBusinessPurpose": {
-        "type": "string",
-        "maxLength": 255,
-        "description": "事業目的。255 文字以内",
-        "example": "ソフトウェアの開発及び販売"
-      },
-      "Launch.CompanyFormation.CompanyFormationBusinessPurposesForUpdate": {
-        "type": "object",
-        "required": [
-          "company_id",
-          "business_purposes"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "business_purposes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationBusinessPurpose"
-            },
-            "minItems": 1,
-            "description": "事業目的の一覧。並び順は配列の順。1 件以上で重複不可、各 255 文字以内。末尾に自動で追加される「前各号に附帯関連する一切の事業」は含めない",
-            "example": [
-              "ソフトウェアの開発及び販売"
-            ]
-          }
-        },
-        "description": "事業目的の保存内容",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationPublicNoticeRegulationsForUpdate": {
-        "type": "object",
-        "required": [
-          "company_id",
-          "notice_method"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "notice_method": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.NoticeMethod"
-              }
-            ],
-            "description": "公告の方法(official_gazette:官報, electronic_by_freee:freee電子公告, electronic_by_self:自社ホームページの電子公告)"
-          },
-          "electronic_public_notice_url": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 255,
-            "description": "電子公告を掲載するURL。electronic_by_self では必須で 255 文字以内。それ以外の方法で指定すると 400"
-          }
-        },
-        "description": "公告の規程の保存内容",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationShareRegulationsForPartialUpdate": {
-        "type": "object",
-        "required": [
-          "company_id"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "price_per_share": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 1,
-            "maximum": 9007199254740991,
-            "description": "1株の価額 (円)"
-          },
-          "total_authorized_shares": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 1,
-            "maximum": 9007199254740991,
-            "description": "発行可能株式総数"
-          },
-          "transfer_approver": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Launch.CompanyFormation.TransferApprover"
-              }
-            ],
-            "description": "株式の譲渡を承認する機関(shareholders_meeting:株主総会, representative_director:代表取締役)"
-          }
-        },
-        "description": "株式の規程の保存内容。指定した項目だけを更新する",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationDirectorRegulationsForPartialUpdate": {
-        "type": "object",
-        "required": [
-          "company_id"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "director_term_years": {
-            "type": "integer",
-            "format": "int32",
-            "description": "取締役の任期 (年)"
-          }
-        },
-        "description": "役員の規程の保存内容。指定した項目だけを更新する",
-        "additionalProperties": false
-      },
-      "Launch.CompanyFormation.CompanyFormationFiscalYearRegulationsForPartialUpdate": {
-        "type": "object",
-        "required": [
-          "company_id"
-        ],
-        "properties": {
-          "company_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "事業所ID",
-            "example": 1
-          },
-          "fiscal_year_end_month": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 1,
-            "maximum": 12,
-            "description": "決算月(1-12)"
-          }
-        },
-        "description": "会計年度の規程の保存内容。指定した項目だけを更新する",
+        "description": "評価シートのセル",
         "additionalProperties": false
       }
     },
