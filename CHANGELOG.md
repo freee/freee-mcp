@@ -1,5 +1,95 @@
 # freee-mcp
 
+## 0.39.4
+
+### Patch Changes
+
+- [`7607040`](https://github.com/freee/freee-mcp/commit/7607040b68e83db782dd5f6511afcbb78816d4e0): OpenAPIスキーマを最新版に同期 ( 6 files changed, 2274 insertions(+), 1851 deletions(-))
+
+## 0.39.3
+
+### Patch Changes
+
+- [`d6611e6`](https://github.com/freee/freee-mcp/commit/d6611e6643c3d87cbce7c57594b2e3ccabed5f3c): 会社設立（freee会社設立）のレシピ `recipes/company-formation-operations.md`・`recipes/company-formation-consultation.md` とリファレンスを追加しました（freee-mcp リモート版限定）。
+  
+  - 利用開始の前にユーザーへ確認すること、手元のメモを読み解いてまとまりごとに確認・保存しながら入力を進める流れを案内します
+  - 会社形態・資本金・株式・事業目的などの相談には、断定せず一般的な考え方を示します
+  - ドラフト定款のプレビュー以降は Web 画面へ案内します
+
+## 0.39.2
+
+### Patch Changes
+
+- [`363105d`](https://github.com/freee/freee-mcp/commit/363105d0ab581daa0bd01fdf3aa30777ea279ee4): `freee_file_upload` の失敗時のレスポンスに `isError: true` を設定するよう修正
+
+## 0.39.1
+
+### Patch Changes
+
+- [`6d66c0c`](https://github.com/freee/freee-mcp/commit/6d66c0c7f81c51f82abbf8a39844424c397ec15c): 経費精算レシピの作成例を OpenAPI スキーマに合わせて修正（明細を `purchase_lines[].expense_application_lines[]` にネストし、証憑を `receipt_id` で添付する流れを追記）
+
+## 0.39.0
+
+### Minor Changes
+
+- [`c246362`](https://github.com/freee/freee-mcp/commit/c246362ab8cdd57c928d1fda48154f5f2a54af83): MCP TypeScript SDK v2 に移行し、MCP プロトコル revision 2026-07-28 に対応
+  
+  - stdio / remote (HTTP) の両方で、2026-07-28 の接続（`server/discover`）と従来の 2025 年版の接続の両方を受け付けるようにした
+  - remote の `GET` / `DELETE /mcp` は 405（`Allow: POST`）を返すようになった。ステートレスなサーバーのため、単独の SSE ストリームとセッションは提供しない
+  - 公開する inputSchema の JSON Schema が draft-07 から 2020-12 になり、トップレベルの `additionalProperties: false` がなくなった。未知の引数は従来どおり取り除いてから実行するため、ツールの動作は変わらない
+  - 引数の検証エラーのメッセージが zod v4 の文言になった（例: `Expected number, received string` → `Invalid input: expected number, received string`）
+  - OAuth 認可フローは変更なし
+
+### Patch Changes
+
+- [`b51c689`](https://github.com/freee/freee-mcp/commit/b51c6894b21a97e14977e5800ec0fcd4b055a307): Claude プラグインに、プラグインが宣言していないローカル MCP サーバーの追加手順を含めないように変更
+  
+  - サイン（電子契約）のセットアップ手順を SIGN-GUIDE.md から SETUP.md に移動
+  - Claude プラグインでは SETUP.md をプラグイン用（Remote MCP のみ）に差し替え、README からローカル MCP の案内を削除
+- [`0a329b3`](https://github.com/freee/freee-mcp/commit/0a329b325ae284c1ca5f8c510c232b39c7a653cd): 取引のレシピの +更新で、エラー時の扱いと、振替伝票で振り替えてきた取引の確かめ方を追加
+  
+  - タイムアウト・通信エラーはすぐに呼び直さず、時間を置いて登録済みの分を確かめる。認証・権限・利用制限のエラーや取引が見つからないときは呼び直さず、登録済みの分を示して止める
+  - 振替可能な残高を求めたら、これまで振替伝票で振り替えてきていないかを振替伝票の一覧で確かめ、振り替えてきた場合はどちらで続けるかをユーザーに確かめる
+- [`d143681`](https://github.com/freee/freee-mcp/commit/d143681a35248ba7dbe1082276ece03653d9f7c4): 取引のレシピに +更新（renews）による振替の手順を追加
+  
+  - 登録済みの取引の金額を別の勘定科目へ振り替えるときは +更新を使うことと、その組み立て方（一部だけの振替、月割り、振替可能な残高の求め方）を追加
+  - 振替伝票のレシピに、取引に紐づく振替は +更新を使うという使い分けを追加し、例の摘要を取引に紐づかない振替に変更
+  - SKILL.md のレシピ一覧で、取引の振替（+更新）と振替伝票の使い分けを示すように変更
+  - 振替伝票を使う場合（振替元が振替伝票や開始残高、ユーザーの指定）と、債権・債務の振替はこのレシピの手順の対象外であることを明記
+- [`75bcd1c`](https://github.com/freee/freee-mcp/commit/75bcd1cb322af68f241fb9956f7c08f7c3bbda42): 依存パッケージを更新（OpenTelemetry SDK 3.x、TypeScript 7、Vitest 5 など）
+- [`e66f656`](https://github.com/freee/freee-mcp/commit/e66f656d355cacfbeb12251f338020680e91d7b4): OpenAPIスキーマを最新版に同期 ( 6 files changed, 4902 insertions(+), 1372 deletions(-))
+
+## 0.38.7
+
+### Patch Changes
+
+- [`c61792d`](https://github.com/freee/freee-mcp/commit/c61792d700ef6c4bd6e637d12def6c8759c2775d): API ツールの path パラメータのうち、integer と宣言されたものを数字のみ許可するように検証した。あわせて、path に含まれる事業所 ID（`/api/1/companies/{id}` など）が現在の事業所と異なる場合は、query / body の `company_id` と同様にリクエストを送る前に拒否する
+- [`b3f49aa`](https://github.com/freee/freee-mcp/commit/b3f49aa9fbd146b48b6f9c7b7cd447351362cc9e): freee API へのリクエストの path の検証を強化しました。
+
+  - `.` / `..` の segment (`%2e` などのエンコードされたものや、`..%2f`・`foo%2f..` のようにエンコードされた `/` / `\` で区切られたものを含む) と `\` を含む path を、URL を組み立てる前に拒否するようにしました。`/api/1/partners/code/A%2FB` のように、dot-segment にならないエンコードされた `/` / `\` は通します
+  - URL を組み立てた後の path が、API の base URL の origin と path の下に留まっていることを確かめるようにしました
+  - タブ・改行などの制御文字とスペースを含む path を拒否するようにしました (URL パーサーがこれらを取り除くため、`.\t.` や `.. ` が組み立てた後に `..` になっていました)
+  - URL を組み立てた後の path が、base URL の path と指定した path を (percent-encode の差を除いて) そのままつないだものと一致することを確かめるようにしました
+  - リクエストログの `path_pattern` を、URL を組み立てた後の実際に送る path から作るようにしました
+
+## 0.38.6
+
+### Patch Changes
+
+- [`b059926`](https://github.com/freee/freee-mcp/commit/b0599264b27b42a9b671674346f12e926a8b9f96): サーベイ API レシピの配信回一覧の絞り込み説明を year から start_date / end_date に更新し、権限と部門制御、従業員詳細一覧（ListEmployeeDetails）の説明を追加
+
+## 0.38.5
+
+### Patch Changes
+
+- [`3e2c412`](https://github.com/freee/freee-mcp/commit/3e2c41292a1ced4f013806c81b5f7342817a0a54): OpenAPI スキーマを最新版に同期 ( 4 files changed, 177 insertions(+), 8 deletions(-))
+
+## 0.38.4
+
+### Patch Changes
+
+- [`3c23f17`](https://github.com/freee/freee-mcp/commit/3c23f170e67f5cbc07f87b4513a8155b5c7385d9): OpenAPI スキーマを最新版に同期 ( 5 files changed, 367 insertions(+), 94 deletions(-))
+
 ## 0.38.3
 
 ### Patch Changes

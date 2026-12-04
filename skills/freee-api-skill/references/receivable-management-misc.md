@@ -169,7 +169,7 @@ receivable_management_receivables
 
 receivable_management_usages
 
-## GET /hub/receivable_management/company/usages — 当月の利用状況取得
+## GET /hub/receivable_management/usages — 当月の利用状況取得
 
 事業所の当月の充当件数を、上限件数・上限件数を超えているかどうかと合わせて取得します。上限件数を超えた場合、従量課金の対象になる件数は usage_count から included_usage_count を引いた件数です。 ##
 

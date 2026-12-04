@@ -44,7 +44,7 @@ amount : 取引金額（単位: 円） due_amount : 取引登録待ち金額（�
 定義
 amount : 取引金額（単位: 円） due_amount : 取引登録待ち金額（明細に対してまだ取引が登録されていない金額） balance : 残高（銀行口座等） entry_side income : 入金 expense : 出金 walletable_type bank_account : 銀行口座 credit_card : クレジットカード wallet : 現金・その他の決済口座
 
-### リクエストボディ
+### リクエストボディ*
 
 - entry_side*: string - 入金・出金の区分
   * `income` - 入金

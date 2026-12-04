@@ -546,7 +546,7 @@
         ]
       }
     },
-    "/hub/receivable_management/company/usages": {
+    "/hub/receivable_management/usages": {
       "get": {
         "summary": "当月の利用状況取得",
         "description": "事業所の当月の充当件数を、上限件数・上限件数を超えているかどうかと合わせて取得します。上限件数を超えた場合、従量課金の対象になる件数は usage_count から included_usage_count を引いた件数です。\n\n## 注意点\n\n- 当月は日本時間の暦月です。過去の月は取得できません。\n- 件数は事業所全体の合計です。\n- 契約情報を一時的に取得できなかった場合は 500 を返します。時間をおいて再試行してください。",

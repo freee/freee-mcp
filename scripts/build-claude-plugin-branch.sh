@@ -28,6 +28,9 @@ add_blob() {
 
 git read-tree --empty
 git read-tree --prefix=skills/ "$source_sha:skills"
+# The plugin declares only the Remote MCP server, so the skill's SETUP.md, which
+# also covers starting local servers with npx, is swapped for a plugin version.
+add_blob skills/freee-api-skill/SETUP.md .claude-plugin/skill/SETUP.md
 add_blob .claude-plugin/plugin.json .claude-plugin/plugin.json
 add_blob README.md .claude-plugin/README.md
 add_blob LICENSE LICENSE
@@ -68,6 +71,14 @@ credential_refs=$(git grep -I -n -E 'sign-tokens\.json|Authorization: Bearer' "$
 if [ -n "$credential_refs" ]; then
   echo "::error::claude-plugin tree reads or forwards credentials:" >&2
   echo "$credential_refs" >&2
+  failed=1
+fi
+# The plugin directory rejects text that has Claude or the user add an MCP server
+# the plugin does not declare, such as a local freee-mcp or freee-sign-mcp.
+local_server_refs=$(git grep -I -n -E 'npx (--package=)?freee-mcp|freee-sign-mcp configure|claude mcp add|mcpServers' "$tree" -- ':!.claude-plugin/plugin.json' || true)
+if [ -n "$local_server_refs" ]; then
+  echo "::error::claude-plugin tree tells Claude or the user to add an MCP server that plugin.json does not declare:" >&2
+  echo "$local_server_refs" >&2
   failed=1
 fi
 if [ "$failed" -ne 0 ]; then

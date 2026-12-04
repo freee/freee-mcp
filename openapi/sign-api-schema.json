@@ -4260,6 +4260,16 @@
               }
             }
           },
+          "403": {
+            "description": "freee と連携していない\n- チームが freee の事業所と連携していない\n- 招待者が freee アカウントと連携していない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "description": "登録済みのメールアドレスを招待した",
             "content": {
@@ -4312,15 +4322,15 @@
                   },
                   "lastname": {
                     "type": "string",
-                    "description": "被招待者の姓"
+                    "description": "被招待者の姓。廃止予定です。指定しても保存されない場合があります。"
                   },
                   "firstname": {
                     "type": "string",
-                    "description": "被招待者の名"
+                    "description": "被招待者の名。廃止予定です。指定しても保存されない場合があります。"
                   },
                   "affiliation": {
                     "type": "string",
-                    "description": "被招待者の部署・役職"
+                    "description": "被招待者の部署・役職。廃止予定です。指定しても保存されない場合があります。"
                   }
                 },
                 "required": [
@@ -4430,8 +4440,28 @@
               }
             }
           },
+          "403": {
+            "description": "freee と連携していない\n- チームが freee の事業所と連携していない\n- 再招待を実行するユーザーが freee アカウントと連携していない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "指定した招待が存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
-            "description": "ユーザー参加済みの招待に対して再招待しようとした",
+            "description": "再招待できない状態の招待を指定した",
             "content": {
               "application/json": {
                 "schema": {
@@ -5672,7 +5702,7 @@
           "expires_at": {
             "type": "string",
             "format": "date-time",
-            "description": "招待された側が招待を承認する期限"
+            "description": "招待された側が招待を承認する期限。含まれない場合があります。"
           },
           "invitation_user_profile": {
             "$ref": "#/components/schemas/InvitationUserProfile"
@@ -5711,17 +5741,17 @@
           },
           "firstname": {
             "type": "string",
-            "description": "名",
+            "description": "名。廃止予定です。含まれない場合があります。",
             "example": "太郎"
           },
           "lastname": {
             "type": "string",
-            "description": "姓",
+            "description": "姓。廃止予定です。含まれない場合があります。",
             "example": "フリー"
           },
           "affiliation": {
             "type": "string",
-            "description": "部署・役職",
+            "description": "部署・役職。廃止予定です。含まれない場合があります。",
             "example": "法務部"
           }
         },

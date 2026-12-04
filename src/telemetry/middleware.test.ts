@@ -3,12 +3,14 @@ import { context, propagation, trace } from '@opentelemetry/api';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import {
-  BasicTracerProvider,
   InMemorySpanExporter,
   SimpleSpanProcessor,
-} from '@opentelemetry/sdk-trace-base';
+  TracerProvider,
+} from '@opentelemetry/sdk-trace';
 import express from 'express';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { TRUST_PROXY } from '../server/trust-proxy.js';
+import { listenOnLoopback } from '../test-utils/loopback.js';
 import { createDefaultPropagator } from './init.js';
 
 function makeRequest(
@@ -32,11 +34,11 @@ function makeRequest(
   });
 }
 
-function setupInMemoryOtel(): { exporter: InMemorySpanExporter; provider: BasicTracerProvider } {
+function setupInMemoryOtel(): { exporter: InMemorySpanExporter; provider: TracerProvider } {
   const exporter = new InMemorySpanExporter();
-  const provider = new BasicTracerProvider({
+  const provider = new TracerProvider({
     resource: resourceFromAttributes({ 'service.name': 'test' }),
-    spanProcessors: [new SimpleSpanProcessor(exporter)],
+    spanProcessors: [new SimpleSpanProcessor({ exporter })],
   });
 
   const contextManager = new AsyncLocalStorageContextManager();
@@ -75,9 +77,7 @@ describe('createTracingMiddleware', () => {
       res.json({ ok: true });
     });
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     const result = await makeRequest(port, '/test');
     expect(result.statusCode).toBe(200);
@@ -100,9 +100,7 @@ describe('createTracingMiddleware', () => {
       res.json({ ok: true });
     });
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     const result = await makeRequest(port, '/test');
     expect(result.statusCode).toBe(200);
@@ -139,9 +137,7 @@ describe('createTracingMiddleware', () => {
       res.json({ status: 'ok' });
     });
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     const result = await makeRequest(port, probePath);
     expect(result.statusCode).toBe(200);
@@ -179,9 +175,7 @@ describe('createTracingMiddleware', () => {
       },
     );
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     const result = await makeRequest(port, '/error');
     expect(result.statusCode).toBe(500);
@@ -208,9 +202,7 @@ describe('createTracingMiddleware', () => {
       res.status(201).json({ created: true });
     });
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     const result = await makeRequest(port, '/created');
     expect(result.statusCode).toBe(201);
@@ -237,9 +229,7 @@ describe('createTracingMiddleware', () => {
       res.status(200).json({ ok: true });
     });
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     // traceparent: version-traceid-parentspanid-flags
     const upstreamTraceId = '0af7651916cd43dd8448eb211c80319c';
@@ -278,9 +268,7 @@ describe('createTracingMiddleware', () => {
       res.status(200).json({ ok: true });
     });
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     await makeRequest(port, '/mcp', 'POST');
 
@@ -310,9 +298,7 @@ describe('createTracingMiddleware', () => {
       res.status(200).json({ ok: true });
     });
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     await makeRequest(port, '/mcp', 'GET');
     await makeRequest(port, '/mcp', 'POST');
@@ -324,6 +310,33 @@ describe('createTracingMiddleware', () => {
     );
     expect(byMethod.GET.attributes['http.transport']).toBe('sse');
     expect(byMethod.POST.attributes['http.transport']).toBe('jsonrpc');
+
+    await provider.shutdown();
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+    });
+  });
+
+  it('does not classify a rejected GET /mcp as an SSE stream', async () => {
+    // ステートレスなサーバーは GET /mcp を 405 で返す。SSE の接続時間メトリクスに入れない
+    process.env.OTEL_ENABLED = 'true';
+    const { exporter, provider } = setupInMemoryOtel();
+
+    vi.doMock('./init.js', () => ({ isOtelEnabled: () => true }));
+    const { createTracingMiddleware } = await import('./middleware.js');
+    const app = express();
+    app.use(createTracingMiddleware());
+    app.get('/mcp', (_req, res) => {
+      res.status(405).set('Allow', 'POST').json({ error: 'Method not allowed.' });
+    });
+
+    ({ server, port } = await listenOnLoopback(app));
+
+    await makeRequest(port, '/mcp', 'GET');
+
+    const spans = exporter.getFinishedSpans();
+    expect(spans.length).toBe(1);
+    expect(spans[0].attributes['http.transport']).toBe('jsonrpc');
 
     await provider.shutdown();
     await new Promise<void>((resolve) => {
@@ -346,9 +359,7 @@ describe('createTracingMiddleware', () => {
       res.status(200).json({ ok: true });
     });
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     await makeRequest(port, '/oauth/authorize', 'GET');
 
@@ -374,9 +385,7 @@ describe('createTracingMiddleware', () => {
       res.status(200).json({ ok: true });
     });
 
-    server = app.listen(0);
-    const addr = server.address();
-    port = typeof addr === 'object' && addr ? addr.port : 0;
+    ({ server, port } = await listenOnLoopback(app));
 
     await makeRequest(port, '/mcp', 'POST');
 
@@ -438,13 +447,9 @@ describe('createTracingMiddleware - canonical log line', () => {
     return { logInfo, logWarn, logError, app };
   }
 
-  function listen(app: express.Express): Promise<{ srv: http.Server; port: number }> {
-    return new Promise((resolve) => {
-      const srv = app.listen(0, () => {
-        const addr = srv.address();
-        resolve({ srv, port: typeof addr === 'object' && addr ? addr.port : 0 });
-      });
-    });
+  async function listen(app: express.Express): Promise<{ srv: http.Server; port: number }> {
+    const { server: srv, port } = await listenOnLoopback(app);
+    return { srv, port };
   }
 
   it('emits exactly one canonical log line per request with the full payload shape', async () => {
@@ -483,6 +488,24 @@ describe('createTracingMiddleware - canonical log line', () => {
       api: { calls: [], call_count: 0 },
       errors: [],
     });
+  });
+
+  it('records source_ip from req.ip (trust proxy), not the client-supplied leftmost X-Forwarded-For entry', async () => {
+    const { logInfo, app } = await setupAppWithLoggerSpy((_req, res) => {
+      res.status(200).json({ ok: true });
+    });
+    // Same setting as the remote servers; rate-limit keys are built from req.ip under it.
+    app.set('trust proxy', TRUST_PROXY);
+    ({ srv: server, port } = await listen(app));
+
+    // client-supplied entry, real client (appended by the outermost proxy), then private proxy hops
+    await makeRequest(port, '/mcp', 'GET', {
+      'X-Forwarded-For': '198.51.100.1, 203.0.113.10, 10.0.1.5, 10.0.2.7',
+    });
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(logInfo).toHaveBeenCalledTimes(1);
+    expect(logInfo.mock.calls[0][0]).toMatchObject({ source_ip: '203.0.113.10' });
   });
 
   it('emits canonical log at error level for 5xx with server_error message', async () => {

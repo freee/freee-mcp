@@ -16,7 +16,7 @@ const __dirname = dirname(__filename);
 const PROJECT_ROOT = join(__dirname, '..');
 const SKILL_DIR = join(PROJECT_ROOT, 'skills', 'freee-api-skill');
 
-export const PINNED_FILES = [join(SKILL_DIR, 'SETUP.md'), join(SKILL_DIR, 'SIGN-GUIDE.md')];
+export const PINNED_FILES = [join(SKILL_DIR, 'SETUP.md')];
 
 // `npx freee-mcp ...` and `npx --package=freee-mcp -- ...`, with or without a version.
 const NPX_PACKAGE = /(npx (?:--package=)?freee-mcp)(?:@[\w.-]+)?(?=[\s`])/g;

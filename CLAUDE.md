@@ -155,7 +155,7 @@ Common issues:
 - skill ディレクトリはファイル数の上限が 200（配布時に `VERSION.md` が 1 つ加わる）。このため references は `BUNDLE_THRESHOLD_BYTES` 未満のタグを `<service>-misc.md` に束ね、INDEX.md に行範囲を載せている。スキーマ同期でタグの束ね先が変わると、レシピのリンクが切れることがある。その場合は `generate-references.test.ts` が検出するので、リンクを直す
 - `README.md` の「対応操作数」は `<!-- API-STATS-TOTAL-START -->` ～ `<!-- API-STATS-TOTAL-END -->` の間を同スクリプトが `API_CONFIGS` の全スキーマから再計算して埋める（手編集しないこと）。スキーマを更新したら `bun run fetch:schemas` → `bun run generate:references` で自動的に追従する
 - `README.md` の「Agent Skills の内容」表のファイル数は `<!-- SKILL-FILE-COUNTS-START -->` ～ `<!-- SKILL-FILE-COUNTS-END -->` の間を同スクリプトが生成後のファイルから数えて埋める（手編集しないこと）。行は 1 列目の名前（`SERVICE_LABELS` のラベルから `freee` を外したもの、およびサイン）で特定する。新しいドメインを追加したら表に行を足す（足し忘れは `generate-references.test.ts` が検出する）
-- `SETUP.md` と `SIGN-GUIDE.md` の `npx` コマンドは `package.json` のバージョンに固定する（例: `npx freee-mcp@0.38.2 configure`）。`bun run version` の後に `scripts/pin-skill-npx-versions.ts` が書き換える（手編集しないこと）。固定漏れは `pin-skill-npx-versions.test.ts` が検出する
+- `SETUP.md` の `npx` コマンドは `package.json` のバージョンに固定する（例: `npx freee-mcp@0.38.2 configure`）。`bun run version` の後に `scripts/pin-skill-npx-versions.ts` が書き換える（手編集しないこと）。固定漏れは `pin-skill-npx-versions.test.ts` が検出する
 - `SKILL.md` は実行時に毎回読まれるので、セットアップ手順（`SETUP.md`）や配色定義（`COLORS.md`）のように条件が揃ったときだけ必要な情報は別ファイルに置き、`SKILL.md` からは参照条件だけ書く
 
 ## Skill レシピの書き方
@@ -176,8 +176,9 @@ Common issues:
 新しく mcp-only 区分のエンドポイントがリリースされたとき:
 
 - それは必ず `mcponly.yml` に入るため、`bun run fetch:schemas` → `bun run generate:references` を流すだけでバナーと stdio ゲートは自動で反映される
-- 新しいドメインを `service` として増やす場合のみ、通常のドメイン追加と同様に `schema-loader.ts`（ApiType / SERVICE_METADATA）・`client-mode.ts`（enum / hint）・`tag-mappings.json` を配線する。バナーとゲートは provenance で自動
-- `mcponly.json` は複数ドメインが同居するため、`SERVICE_METADATA` の各エントリに `pathPrefix`（`/hub/<domain>/`）を必ず指定する。指定漏れは `schema-loader.test.ts` の「mcponly schema source coverage」が検出する
+- 新しいドメインを `service` として増やす場合のみ、通常のドメイン追加と同様に `schema-loader.ts`（ApiType / SERVICE_METADATA）・`client-mode.ts`（enum / hint）・`generate-references.ts`（SERVICE_LABELS）を配線し、`src/openapi/mcponly-services.ts` の `MCPONLY_SERVICE_PATH_PREFIXES` にパス範囲（`/hub/<domain>/`）を足す。バナーとゲートは provenance で自動
+- `mcponly.json` は複数ドメインが同居するため、サービスはパスで判定する。`MCPONLY_SERVICE_PATH_PREFIXES` は `SERVICE_METADATA` の `pathPrefix` とリファレンス生成の両方が参照する。指定漏れは `schema-loader.test.ts` の「mcponly schema source coverage」と、リファレンス生成時のエラーが検出する
+- 既存ドメイン内でのタグの追加・分割・改名には freee-mcp 側の変更は不要。リファレンス生成はタグのパスからサービスを決め、`tag-mappings.json` はスキーマに合わせて自動で追加・削除される（新しいタグの英語名はタグ名の先頭のサービス名を外して作る）
 
 ## Writing Style
 
