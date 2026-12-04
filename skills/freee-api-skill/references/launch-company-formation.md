@@ -2,6 +2,8 @@
 
 ⚠ freee-mcp（リモート版） 限定: このAPIは 「freee-mcp（リモート版）」でのみ利用できます。freee_server_info の transport が stdio の場合は呼び出せません。その際はユーザーに freee-mcp（リモート版）の設定（https://support.freee.co.jp/hc/ja/articles/56390747520537）を案内してください。
 
+launch_company_formation
+
 ## POST /hub/launch/activate — 会社設立のアクティベーション（リモート版freee-mcp限定）
 
 freee会社設立の利用を開始します (会社設立のサインアップ)。他の会社設立 API より先に 1 度だけ呼び出します。 法人向けでない事業所アカウントでは 403、すでにサインアップ済みの場合は 409 を返します。409 の場合はそのまま他の会社設立 API を利用できます。

@@ -177,17 +177,18 @@
 
 ## employee_evaluation - 人事評価
 
-- employee-evaluation-misc.md L3-27 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのロール割当の参照
-- employee-evaluation-misc.md L29-52 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのステップの参照
-- employee-evaluation-misc.md L54-79 — ⚠ freee-mcp（リモート版） 限定 / 評価シートの参照
-- employee-evaluation-misc.md L81-102 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセルルールの参照
-- employee-evaluation-misc.md L104-128 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセルの参照
-- employee-evaluation-misc.md L130-155 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの権限の参照
-- employee-evaluation-misc.md L157-180 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのロールの参照
-- employee-evaluation-misc.md L182-204 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセクションの参照
-- employee-evaluation-misc.md L206-228 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのステップの参照
-- employee-evaluation-misc.md L230-252 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの参照
-- employee-evaluation-misc.md L254-278 — ⚠ freee-mcp（リモート版） 限定 / employee_evaluation
+- employee-evaluation-misc.md L3-28 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのセルの参照
+- employee-evaluation-misc.md L30-54 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのロール割当の参照
+- employee-evaluation-misc.md L56-79 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのステップの参照
+- employee-evaluation-misc.md L81-106 — ⚠ freee-mcp（リモート版） 限定 / 評価シートの参照
+- employee-evaluation-misc.md L108-129 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセルルールの参照
+- employee-evaluation-misc.md L131-155 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセルの参照
+- employee-evaluation-misc.md L157-182 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの権限の参照
+- employee-evaluation-misc.md L184-207 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのロールの参照
+- employee-evaluation-misc.md L209-231 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセクションの参照
+- employee-evaluation-misc.md L233-255 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのステップの参照
+- employee-evaluation-misc.md L257-279 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの参照
+- employee-evaluation-misc.md L281-305 — ⚠ freee-mcp（リモート版） 限定 / employee_evaluation
 
 ## tax_return - freee申告
 

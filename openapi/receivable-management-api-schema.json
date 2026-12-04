@@ -627,7 +627,7 @@
         ]
       }
     },
-    "/hub/receivable_management/company/usages": {
+    "/hub/receivable_management/usages": {
       "get": {
         "operationId": "get_receivable_management_usages",
         "summary": "当月の利用状況取得",
@@ -1559,8 +1559,7 @@
         "required": [
           "id",
           "account_item_id",
-          "amount",
-          "description"
+          "amount"
         ],
         "properties": {
           "id": {
@@ -1579,12 +1578,6 @@
             "format": "int64",
             "description": "差額調整の金額。入金が請求より少ない場合 (振込手数料など) は正、多い場合は負の値",
             "example": "440"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true,
-            "description": "差額調整の理由",
-            "example": "振込手数料"
           }
         },
         "description": "差額調整",
@@ -1781,12 +1774,6 @@
             "format": "int64",
             "description": "差額調整の金額。入金が請求より少ない場合 (振込手数料など) は正、多い場合は負の値を指定します。0 は指定できず、絶対値は 1,000,000,000,000 以下にしてください",
             "example": "440"
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 1000,
-            "description": "差額調整の理由",
-            "example": "振込手数料"
           }
         },
         "description": "差額調整",
