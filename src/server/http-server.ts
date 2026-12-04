@@ -24,6 +24,7 @@ import { FreeeOAuthProvider } from './oauth-provider.js';
 import { OAuthStateStore } from './oauth-store.js';
 import { createOpenAIAppsChallengeHandler } from './openai-apps-challenge.js';
 import { getCurrentRecorder } from './request-context.js';
+import { TRUST_PROXY } from './trust-proxy.js';
 import { initUserAgentTransportMode } from './user-agent.js';
 
 const BODY_SIZE_LIMIT = 1_048_576; // 1 MB
@@ -134,8 +135,8 @@ export async function startHttpServer(options?: {
   // Dynamic import of express (only loaded in serve mode)
   const express = (await import('express')).default;
   const app = express();
-  // Trust first proxy (required for express-rate-limit behind reverse proxy / tunnel)
-  app.set('trust proxy', 1);
+  // Resolve req.ip to the client address behind the proxies (used by rate limiting and logs)
+  app.set('trust proxy', TRUST_PROXY);
   // No global express.json() -- mcpAuthRouter installs per-route body parsers
   // (urlencoded for /token, /authorize, /revoke; json for /register),
   // and StreamableHTTPServerTransport reads the raw request stream directly.

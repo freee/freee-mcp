@@ -7,6 +7,7 @@ import { createLivenessHandler, createReadinessHandler } from '../../server/heal
 import { initLogger } from '../../server/logger.js';
 import { OAuthStateStore } from '../../server/oauth-store.js';
 import { getCurrentRecorder } from '../../server/request-context.js';
+import { TRUST_PROXY } from '../../server/trust-proxy.js';
 import { initUserAgentTransportMode } from '../../server/user-agent.js';
 import type { Redis } from '../../storage/redis-client.js';
 import { closeRedisClient, getRedisClient } from '../../storage/redis-client.js';
@@ -104,8 +105,8 @@ export async function startSignHttpServer(options?: {
   // Dynamic import of express (only loaded in serve mode)
   const express = (await import('express')).default;
   const app = express();
-  // Trust first proxy (required for express-rate-limit behind reverse proxy / tunnel)
-  app.set('trust proxy', 1);
+  // Resolve req.ip to the client address behind the proxies (used by rate limiting and logs)
+  app.set('trust proxy', TRUST_PROXY);
 
   // --- Tracing middleware (must be first to wrap entire request lifecycle) ---
   app.use(createTracingMiddleware());
