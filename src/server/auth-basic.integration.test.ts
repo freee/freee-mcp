@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { requestOnLoopback } from '../test-utils/loopback.js';
 import { decodeBasicAuth } from './client-auth-basic.js';
 import { createOverrideMetadataHandler } from './oauth-metadata-override.js';
+import { TRUST_PROXY } from './trust-proxy.js';
 
 // Integration test that wires the real SDK mcpAuthRouter together with our
 // adapter middleware. The test exercises the public HTTP surface (metadata
@@ -74,7 +75,7 @@ function makeProvider(clientStore: OAuthRegisteredClientsStore): OAuthServerProv
 
 async function buildApp(clients: Record<string, OAuthClientInformationFull>): Promise<Express> {
   const app = express();
-  app.set('trust proxy', 1);
+  app.set('trust proxy', TRUST_PROXY);
   const clientStore = makeClientStore(clients);
   const provider = makeProvider(clientStore);
   const issuerUrl = new URL('https://mcp.example/');

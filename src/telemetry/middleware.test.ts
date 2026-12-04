@@ -9,6 +9,7 @@ import {
 } from '@opentelemetry/sdk-trace';
 import express from 'express';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { TRUST_PROXY } from '../server/trust-proxy.js';
 import { listenOnLoopback } from '../test-utils/loopback.js';
 import { createDefaultPropagator } from './init.js';
 
@@ -494,10 +495,13 @@ describe('createTracingMiddleware - canonical log line', () => {
       res.status(200).json({ ok: true });
     });
     // Same setting as the remote servers; rate-limit keys are built from req.ip under it.
-    app.set('trust proxy', 1);
+    app.set('trust proxy', TRUST_PROXY);
     ({ srv: server, port } = await listen(app));
 
-    await makeRequest(port, '/mcp', 'GET', { 'X-Forwarded-For': '198.51.100.1, 203.0.113.10' });
+    // client-supplied entry, real client (appended by the outermost proxy), then private proxy hops
+    await makeRequest(port, '/mcp', 'GET', {
+      'X-Forwarded-For': '198.51.100.1, 203.0.113.10, 10.0.1.5, 10.0.2.7',
+    });
     await new Promise((r) => setTimeout(r, 10));
 
     expect(logInfo).toHaveBeenCalledTimes(1);

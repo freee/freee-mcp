@@ -12,6 +12,7 @@ import express, { type Express } from 'express';
 import { describe, expect, it } from 'vitest';
 import { decodeBasicAuth } from '../../server/client-auth-basic.js';
 import { createOverrideMetadataHandler } from '../../server/oauth-metadata-override.js';
+import { TRUST_PROXY } from '../../server/trust-proxy.js';
 import { requestOnLoopback } from '../../test-utils/loopback.js';
 
 // Sign-side smoke test: confirms the same adapter middleware integrates with
@@ -75,7 +76,7 @@ function makeProvider(clientStore: OAuthRegisteredClientsStore): OAuthServerProv
 
 async function buildSignApp(): Promise<Express> {
   const app = express();
-  app.set('trust proxy', 1);
+  app.set('trust proxy', TRUST_PROXY);
   const clientStore = makeClientStore();
   const provider = makeProvider(clientStore);
   const issuerUrl = new URL('https://sign.example/');
