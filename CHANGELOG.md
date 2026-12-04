@@ -1,5 +1,11 @@
 # freee-mcp
 
+## 0.39.4
+
+### Patch Changes
+
+- [`7607040`](https://github.com/freee/freee-mcp/commit/7607040b68e83db782dd5f6511afcbb78816d4e0): OpenAPIスキーマを最新版に同期 ( 6 files changed, 2274 insertions(+), 1851 deletions(-))
+
 ## 0.39.3
 
 ### Patch Changes
