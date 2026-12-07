@@ -1,5 +1,74 @@
 <!-- freee債権管理 の小さいタグをまとめたファイル。タグごとの行範囲は INDEX.md を参照し、必要な範囲だけ読むこと。 -->
 
+# receivable_management_clearing_bank_accounts
+
+receivable_management_clearing_bank_accounts
+
+## GET /hub/receivable_management/clearing_bank_accounts — 消込口座一覧取得
+
+事業所の消込口座の一覧を、消込口座IDの昇順で取得します。消込口座は、freee会計 の銀行口座のうち、口座明細を取り込んで消込に使う口座です。 ##
+
+注意点
+- 口座名は返しません。口座名は freee会計 の口座API (`GET /api/1/walletables`) から、`bank_account_id` を口座ID として取得してください。 - freee会計 で削除された口座と、freee会計 で閲覧する権限が無い口座は一覧に含みません。これらの消込口座も、登録のレスポンスや以前の一覧で得た消込口座IDを指定すれば登録を解除できます。 - 口座明細の取得の状態は last_sync_status で確認できます。
+
+### パラメータ
+
+- company_id*: integer(int64) - 事業所ID
+- page_size: integer(int32) - 1 ページあたりの取得件数 (既定値 100、上限 500)。0 以下を指定した場合は既定値になります
+- page_token: string - 次のページを取得するためのトークン。前回のレスポンスの next_page_token を指定します
+
+### レスポンス
+
+消込口座一覧取得レスポンス
+- data*: array[object] - 消込口座の一覧。消込口座が無い場合は空配列
+- next_page_token*: string - 次のページを取得するためのトークン。次のページが無い場合は null
+
+## POST /hub/receivable_management/clearing_bank_accounts — 消込口座登録
+
+freee会計 の銀行口座を消込口座として登録します。1 回に 100 件まで登録できます。 ##
+
+注意点
+- 登録する口座ID と口座名は freee会計 の口座API (`GET /api/1/walletables`、type が bank_account) から取得し、消込口座一覧の `bank_account_id` と突き合わせて未登録の口座を選んでください。 - 口座名は返しません。口座名は freee会計 の口座API から取得してください。 - すでに消込口座に登録されている口座が 1 件でも含まれる場合は 409 を返し、1 件も登録しません。登録済みかは消込口座一覧で確かめてください。 - 登録を解除して同じ口座を登録し直した場合、取り込み済みの入金と口座明細の取得の状態は引き継がれます。
+
+### リクエストボディ*
+
+- company_id*: integer(int64) - 事業所ID 例: `1`
+- bank_account_ids*: array[string] - 登録する freee会計 の口座IDの一覧。1〜100 件で、重複は指定できません。freee会計 の口座API で type が bank_account の口座のIDを指定します 例: `["123456","234567"]`
+
+### レスポンス
+
+消込口座登録レスポンス
+- data*: array[object] - 登録した消込口座の一覧
+
+## DELETE /hub/receivable_management/clearing_bank_accounts/{id} — 消込口座の登録解除
+
+消込口座の登録を解除します。 ##
+
+注意点
+- 口座明細の取得中は登録を解除できません (409)。取得が終わってから実行してください。 - 解除した口座は登録し直せます。登録し直すと消込口座IDが変わります。 - 登録を解除しても、取り込み済みの入金は削除しません。解除後は、この口座の口座明細を新しく取り込まず、freee会計 での変更も反映しません。 - 解除していたあいだに freee会計 で追加・更新された口座明細は、登録し直しても自動では取り込まれません。画面の消込口座の一覧の「明細取得」で取り直してください。
+
+### パラメータ
+
+- company_id*: integer(int64) - 事業所ID
+- id* (path): string - 消込口座ID (ULID 形式の 26 文字)。消込口座一覧取得で取得できます。形式が不正な場合は 400 を返します
+
+### レスポンス
+
+消込口座の登録解除レスポンス
+
+## POST /hub/receivable_management/clearing_bank_accounts/{id}/sync — 口座明細の取得
+
+指定した消込口座について、freee会計 の口座明細を取得開始月から今月まで取得し、freee債権管理 の入金を freee会計 の口座明細に合わせるよう受け付けます。取得は非同期で行い、202 は受け付けたことだけを表します。 消込口座を登録した後に freee会計 で追加・更新された口座明細は、自動で入金に取り込まれます。この API は、次のときに使います。 - 消込口座を登録した後に、登録より前からある口座明細を取り込むとき - freee会計 の口座明細と freee債権管理 の入金に差分を見つけたとき 実際には、取得開始月の初日の 7 日前から今月の末日の 7 日後までの口座明細を取得します。この範囲のうち freee会計 で変更・削除された口座明細は、入金にも反映します。ただし、消込に使われている入金には変更・削除を反映せず、消込を解除した後に反映します。変更・削除が反映されていない入金を使う消込は、取引に反映できません。
+
+### パラメータ
+
+- id* (path): string - 口座明細を取得する消込口座の消込口座ID (ULID 形式の 26 文字)。消込口座一覧取得で取得できます。形式が不正な場合は 400 を返します
+
+### リクエストボディ*
+
+- company_id*: integer(int64) - 事業所ID 例: `1`
+- from_year_month*: string - 取得開始月。YYYY-MM 形式 (例: 2026-01)。今月を含む 12 か月のいずれかの月を指定できます (日本時間で判定します) 例: `2026-01` (パターン: ^[0-9]{4}-[0-9]{2}$)
+
 # receivable_management_incoming_payments
 
 receivable_management_incoming_payments
