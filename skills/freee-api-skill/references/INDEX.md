@@ -147,9 +147,10 @@
 ## receivable_management - freee債権管理
 
 - receivable-management-allocations.md — receivable_management_allocations
-- receivable-management-misc.md L3-65 — receivable_management_incoming_payments
-- receivable-management-misc.md L67-166 — receivable_management_receivables
-- receivable-management-misc.md L168-191 — receivable_management_usages
+- receivable-management-misc.md L3-70 — receivable_management_clearing_bank_accounts
+- receivable-management-misc.md L72-134 — receivable_management_incoming_payments
+- receivable-management-misc.md L136-235 — receivable_management_receivables
+- receivable-management-misc.md L237-260 — receivable_management_usages
 
 ## partner_management - freee業務委託管理
 

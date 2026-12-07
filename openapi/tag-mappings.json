@@ -131,7 +131,8 @@
     "receivable_management_allocations": "allocations",
     "receivable_management_incoming_payments": "incoming-payments",
     "receivable_management_receivables": "receivables",
-    "receivable_management_usages": "usages"
+    "receivable_management_usages": "usages",
+    "receivable_management_clearing_bank_accounts": "clearing-bank-accounts"
   },
   "tax-return-api": {
     "tax_return_corporate": "corporate"
