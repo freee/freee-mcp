@@ -141,7 +141,7 @@ serviceパラメータ (必須):
 よくある操作のユースケースサンプルとTipsは以下を参照:
 
 - `recipes/expense-application-operations.md` - 経費精算（経費の申請・取得・承認）
-- `recipes/deal-operations.md` - 取引（収入・支出）。登録済みの取引の振替（+更新）を含む
+- `recipes/deal-operations.md` - 取引（収入・支出）。登録済みの取引の振替（+更新）と、振替が済んでいない明細行の探し方を含む
 - `recipes/manual-journal-operations.md` - 振替伝票（取引に紐づかない振替）
 - `recipes/payment-request-operations.md` - 支払依頼
 - `recipes/hr-employee-operations.md` - 人事労務（従業員・給与）
