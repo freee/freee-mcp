@@ -2,7 +2,7 @@
 
 freee会計、人事労務、請求書、工数管理、販売、IT管理、固定資産、債権管理、アカウント、業務委託管理、サーベイ、開業、人事評価、申告を Claude から操作するための freee 公式プラグインです。
 
-The official freee plugin for Claude. It connects Claude to the freee Remote MCP server (`https://mcp.freee.co.jp/mcp`) and adds an Agent Skill with API references and task recipes for freee Accounting, HR, Invoice, Project Management, Sales, IT Management, Fixed Assets, Receivables, Partner Management, Survey, Launch, Employee Evaluation and Tax Return. Claude asks you to confirm before it creates, updates or deletes data, and adds the memo tag `freee-mcp` to the records it creates.
+The official freee plugin for Claude. It connects Claude to the freee Remote MCP server (`https://mcp.freee.co.jp/mcp`) and adds an Agent Skill with API references and task recipes for freee Accounting, HR, Invoice, Project Management, Sales, IT Management, Fixed Assets, Receivables, Account, Partner Management, Survey, Launch, Employee Evaluation and Tax Return. Claude asks you to confirm before it creates, updates or deletes data, and adds the memo tag `freee-mcp` to the records it creates.
 
 このプラグインには次の 2 つが含まれます。
 
