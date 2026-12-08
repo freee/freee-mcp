@@ -631,7 +631,7 @@ describe('tools', () => {
         const handler = mockTool.mock.calls.find(
           (call) => call[0] === 'freee_set_current_company',
         )?.[2];
-        const extra = { authInfo: { extra: { tokenStore, userId: 'u1' } } };
+        const extra = { http: { authInfo: { extra: { tokenStore, userId: 'u1' } } } };
 
         const result = await handler({ company_id: '12345' }, extra);
 
