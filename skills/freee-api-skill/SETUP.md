@@ -15,7 +15,7 @@ Claude 及び Claude Desktop では「カスタマイズ」より「カスタム
 - 名前: `freee`
 - URL: `https://mcp.freee.co.jp/mcp`
 
-初回接続時にブラウザで freee への認証が自動的に行われます。`npx freee-mcp@0.39.4 configure` の実行は不要です。
+初回接続時にブラウザで freee への認証が自動的に行われます。`npx freee-mcp@0.39.5 configure` の実行は不要です。
 
 その他の AI ツールでは、それぞれの案内に従って Remote MCP サーバーを追加してください。
 
@@ -24,7 +24,7 @@ Claude 及び Claude Desktop では「カスタマイズ」より「カスタム
 freee アプリケーションを自分で登録し、ローカルで MCP サーバーを起動する方法です。
 
 ```bash
-npx freee-mcp@0.39.4 configure
+npx freee-mcp@0.39.5 configure
 ```
 
 ブラウザで freee にログインし、事業所を選択します。設定は `~/.config/freee-mcp/config.json` に保存されます。
@@ -38,7 +38,7 @@ Claude を再起動後、`freee_auth_status` ツールで認証状態を確認�
 freee サインは別の MCP サーバー（`freee-sign-mcp`）です。Remote MCP では提供していないため、ローカルで起動します。
 
 ```bash
-npx --package=freee-mcp@0.39.4 -- freee-sign-mcp configure
+npx --package=freee-mcp@0.39.5 -- freee-sign-mcp configure
 ```
 
 ブラウザで freee サインにログインし、OAuth 認証を完了します。設定は `~/.config/freee-mcp/sign-config.json` に保存されます。
@@ -46,7 +46,7 @@ npx --package=freee-mcp@0.39.4 -- freee-sign-mcp configure
 設定をやり直す場合は `--force` を付けて実行します。
 
 ```bash
-npx --package=freee-mcp@0.39.4 -- freee-sign-mcp configure --force
+npx --package=freee-mcp@0.39.5 -- freee-sign-mcp configure --force
 ```
 
 セットアップ後のツールの使い方は `SIGN-GUIDE.md` を参照してください。

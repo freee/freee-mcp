@@ -1,5 +1,17 @@
 # freee-mcp
 
+## 0.39.5
+
+### Patch Changes
+
+- [`fda33c5`](https://github.com/freee/freee-mcp/commit/fda33c5ce709ad77f54b8892136ae1bbd06b09d8): ツール一覧が実行中に変わらないことを宣言（`tools.listChanged: false`）し、2026-07-28 のクライアントが開く `subscriptions/listen` がすぐ完了するようにしました。
+  
+  - リモート版で、通知の来ない長時間接続が ingress のタイムアウトまで残らなくなります
+  - 0.39.0 の変更点の補足: 存在しないツール名の `tools/call` は、`isError: true` のツール結果ではなく JSON-RPC のエラー（-32602）で返ります（MCP 仕様どおりの扱い）
+  - 0.39.0 の変更点の補足: inputSchema の `additionalProperties: false` は、入れ子のオブジェクト（bulk ツールの `requests` の各要素）からもなくなりました。`query` / `body` には `propertyNames` が付きます
+- [`c3534cb`](https://github.com/freee/freee-mcp/commit/c3534cba08720237882ff2d197499101968c93e5): OpenAPIスキーマを最新版に同期 ( 5 files changed, 409 insertions(+), 6 deletions(-))
+- [`bbfe93b`](https://github.com/freee/freee-mcp/commit/bbfe93bdff5d0ac475c4c58f21ed69f2d9cd8601): リモート版で、レートリミットとログに使うクライアント IP がリバースプロキシのアドレスになることがある問題を修正
+
 ## 0.39.4
 
 ### Patch Changes
