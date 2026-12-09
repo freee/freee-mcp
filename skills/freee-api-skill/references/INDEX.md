@@ -154,8 +154,8 @@
 
 ## account - freeeアカウント
 
-- account-misc.md L3-20 — account_companies
-- account-misc.md L22-39 — account_users
+- account-misc.md L3-21 — account_companies
+- account-misc.md L23-40 — account_users
 
 ## partner_management - freee業務委託管理
 
