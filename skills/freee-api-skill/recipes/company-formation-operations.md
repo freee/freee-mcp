@@ -190,7 +190,7 @@ PATCH は指定した項目だけを更新する。ユーザーの依頼を反�
 
 入力が揃ったら、ドラフト定款のプレビューは Web 画面で行うよう案内する。MCP ではプレビュー・定款作成の依頼以降の操作はしない。
 
-- 定款作成ステップ: https://k.secure.freee.co.jp/corporate/steps/contract
+- `meta.requirements` に残った Web への案内の `message` と `attachments.url` を伝える。リンク先を「プレビュー画面」と言い換えない
 - 案内するときは、入力した内容（商号・本店・役員・事業目的・規程）を簡潔にまとめ、Web で内容を確認してから先へ進むよう伝える
 
 手続きの操作方法（`PATCH /company_formation_procedure`、法務局への提出方法）と備忘補助（`PATCH /company_formation_checklist`）も API で保存できる。`meta.requirements` で入力を求められたときと、ユーザーから依頼があったときに使う。
