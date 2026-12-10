@@ -33,7 +33,7 @@ freee会社設立を使って、株式会社・合同会社の設立に必要な
 3. 利用開始（サインアップ）: ユーザーに確認してから `POST /hub/launch/activate` を呼ぶ
 4. サインアップ直後のアンケート: ユーザーに回答をヒアリングして `POST /hub/launch/company_formation_survey` を呼ぶ
 5. 手元の材料（メモなど）を読み解き、まとまりごとに確認しながら会社の情報を入力する（下記「会話の進め方」「入力の順番」）
-6. `GET /hub/launch/company_formation` の `meta.requirements` が空になり、役員と事業目的も揃ったら、ドラフト定款のプレビューを Web 画面へ案内する
+6. `GET /hub/launch/company_formation` の `meta.requirements` が Web への案内の 1 件だけになったら、ドラフト定款のプレビューを Web 画面へ案内する
 
 ## 利用開始（サインアップ）の前に必ずユーザーに確認する
 
@@ -146,9 +146,9 @@ PATCH は指定した項目だけを更新する。ユーザーの依頼を反�
 
 ## 入力が足りているかの判定
 
-`meta.requirements` に、ドラフト定款のプレビューに進むために入力が必要な項目が、グループ（商号・本店・株式の規程・役員の規程）ごとに返る。`message` に案内文、`fields[]` に項目名（`name`）とエラー内容（`message`）が入る。ユーザーに次に何を聞けばよいかの材料にする。
+`meta.requirements` に、ドラフト定款のプレビューに進むために入力が必要な項目が、グループ（商号・本店・株式の規程・役員の規程など）ごとに返る。`message` に案内文、`fields[]` に項目名（`name`）とエラー内容（`message`）が入る。ユーザーに次に何を聞けばよいかの材料にする。
 
-`meta.requirements` は役員と事業目的の不足を返さない。空配列になっても、`data.company_formation.officers` に代表取締役（合同会社では代表社員）が 1 人以上いること、`business_purposes` が 1 件以上あることを自分で確かめてからプレビューを案内する。
+`meta.requirements` は空にならない。ほかの不足がすべて解消すると、Web への案内（`attachments.url` を持つ要素）の 1 件だけが残る。この状態になったら、下記「ドラフト定款のプレビュー（Web へ案内）」に進む。
 
 ## 役員（役職持ち・幹部・執行官）
 
@@ -193,7 +193,7 @@ PATCH は指定した項目だけを更新する。ユーザーの依頼を反�
 - 定款作成ステップ: https://k.secure.freee.co.jp/corporate/steps/contract
 - 案内するときは、入力した内容（商号・本店・役員・事業目的・規程）を簡潔にまとめ、Web で内容を確認してから先へ進むよう伝える
 
-手続きの操作方法（`PATCH /company_formation_procedure`、法務局への提出方法）と備忘補助（`PATCH /company_formation_checklist`）も API で保存できる。ユーザーから依頼があった場合だけ使う。
+手続きの操作方法（`PATCH /company_formation_procedure`、法務局への提出方法）と備忘補助（`PATCH /company_formation_checklist`）も API で保存できる。`meta.requirements` で入力を求められたときと、ユーザーから依頼があったときに使う。
 
 ## 個人情報の取り扱い
 
