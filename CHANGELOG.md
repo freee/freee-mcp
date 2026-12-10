@@ -1,5 +1,14 @@
 # freee-mcp
 
+## 0.39.6
+
+### Patch Changes
+
+- [`80b7ac1`](https://github.com/freee/freee-mcp/commit/80b7ac108e5520198e60eb47eafe9403f7568ecd): 取引のレシピ `recipes/deal-operations.md` に、振替（+更新）が済んでいない明細行を探す手順を追加しました。
+  
+  - 勘定科目と発生日で取引を絞って全ページを読み、振替可能な残高が残っている明細行を一覧にします
+  - 勘定科目や期間の指定が無いときの既定の範囲と、件数が多いときに読む前にユーザーへ確認することを示します
+
 ## 0.39.5
 
 ### Patch Changes
