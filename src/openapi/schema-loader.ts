@@ -195,7 +195,7 @@ const SERVICE_METADATA: Record<ApiType, ServiceMetadata> = {
     source: 'mcponly',
     pathPrefix: MCPONLY_SERVICE_PATH_PREFIXES.launch,
     baseUrl: 'https://api.freee.co.jp',
-    name: 'freee開業 API',
+    name: 'freee開業・freee会社設立 API',
   },
   employee_evaluation: {
     source: 'mcponly',
