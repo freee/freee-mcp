@@ -2273,7 +2273,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "200": {
@@ -2554,7 +2554,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -2765,7 +2765,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "200": {
@@ -3948,7 +3948,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -4154,7 +4154,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "200": {
@@ -5262,7 +5262,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -5459,7 +5459,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "200": {
@@ -5934,7 +5934,7 @@
         ],
         "responses": {
           "200": {
-            "description": "<p>レスポンスの各キーは以下の項目と対応しています。</p>\n<p>詳細は <a href=\"https://support.freee.co.jp/hc/ja/articles/210265673\">https://support.freee.co.jp/hc/ja/articles/210265673</a> を参照してください。</p>\n<table>\n  <thead>\n    <tr>\n      <th style=\"padding: 5px\">キー</th>\n      <th style=\"padding: 5px\">対応する項目</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td style=\"padding: 5px\">wallet_txns</td>\n      <td style=\"padding: 5px\">自動で経理 / 取得した明細</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">deals</td>\n      <td style=\"padding: 5px\">取引</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">deal_linkage</td>\n      <td style=\"padding: 5px\">取引連携（freee請求書など、freee会計以外から連携させる取引）</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">transfers</td>\n      <td style=\"padding: 5px\">口座振替</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">docs</td>\n      <td style=\"padding: 5px\">見積書・納品書・請求書・領収書・発注書</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">doc_postings</td>\n      <td style=\"padding: 5px\">(請求書の)郵送</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">receipts</td>\n      <td style=\"padding: 5px\">ファイルボックス</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">receipt_stream_editor</td>\n      <td style=\"padding: 5px\">連続取引登録</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">spreadsheets</td>\n      <td style=\"padding: 5px\">エクセルインポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">expense_applications</td>\n      <td style=\"padding: 5px\">経費精算</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">expense_application_sync_payroll</td>\n      <td style=\"padding: 5px\">経費精算の給与連携</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">manage_bulk_expense_application_approvals</td>\n      <td style=\"padding: 5px\">経費精算の一括承認</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">payment_requests</td>\n      <td style=\"padding: 5px\">支払依頼</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">payment_request_templates</td>\n      <td style=\"padding: 5px\">支払テンプレート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">approval_requests</td>\n      <td style=\"padding: 5px\">各種申請</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">purchase_requests</td>\n      <td style=\"padding: 5px\">購買申請</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">suspense_payments</td>\n      <td style=\"padding: 5px\">仮払金</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports</td>\n      <td style=\"padding: 5px\">収益 / 費用レポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_income_expense</td>\n      <td style=\"padding: 5px\">損益レポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_receivables</td>\n      <td style=\"padding: 5px\">入金管理レポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_payables</td>\n      <td style=\"padding: 5px\">支払管理レポート(一括振込ファイルを含む)</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_purchase_budgets</td>\n      <td style=\"padding: 5px\">購買進捗モニター</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_cash_balance</td>\n      <td style=\"padding: 5px\">現預金レポート/資金繰りレポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_managements_planning</td>\n      <td style=\"padding: 5px\">経営プランニング</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_managements_navigation</td>\n      <td style=\"padding: 5px\">経営ナビゲーション</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_managements_introduction</td>\n      <td style=\"padding: 5px\">経営プランニング・経営ナビゲーションの紹介ページ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_custom_reports_aggregate</td>\n      <td style=\"padding: 5px\">カスタムレポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_pl</td>\n      <td style=\"padding: 5px\">損益計算書(月次推移/試算表)</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_bs</td>\n      <td style=\"padding: 5px\">貸借対照表(月次推移/試算表)</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_general_ledgers</td>\n      <td style=\"padding: 5px\">総勘定元帳</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_journals</td>\n      <td style=\"padding: 5px\">仕訳帳</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">manual_journals</td>\n      <td style=\"padding: 5px\">振替伝票</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">fixed_assets</td>\n      <td style=\"padding: 5px\">固定資産台帳</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">inventory_refreshes</td>\n      <td style=\"padding: 5px\">在庫棚卸</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">biz_allocations</td>\n      <td style=\"padding: 5px\">家事按分</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">payment_records</td>\n      <td style=\"padding: 5px\">支払調書</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">annual_reports</td>\n      <td style=\"padding: 5px\">決算書、確定申告書類</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">consolidation</td>\n      <td style=\"padding: 5px\">連結会計</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">tax_reports</td>\n      <td style=\"padding: 5px\">消費税区分別表・消費税集計表</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">consumption_entries</td>\n      <td style=\"padding: 5px\">消費税申告書</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">tax_return</td>\n      <td style=\"padding: 5px\">連携用データ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">account_item_statements</td>\n      <td style=\"padding: 5px\">勘定科目内訳明細書</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">month_end</td>\n      <td style=\"padding: 5px\">月締め</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">year_end</td>\n      <td style=\"padding: 5px\">年度締め</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">walletables</td>\n      <td style=\"padding: 5px\">口座 / 口座の同期</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">companies</td>\n      <td style=\"padding: 5px\">事業所の設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">invitations</td>\n      <td style=\"padding: 5px\">メンバー招待</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">access_controls</td>\n      <td style=\"padding: 5px\">権限管理</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">sign_in_logs</td>\n      <td style=\"padding: 5px\">ログイン履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">user_attribute_logs</td>\n      <td style=\"padding: 5px\">ユーザー更新履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">app_role_logs</td>\n      <td style=\"padding: 5px\">権限変更履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">txn_relationship_logs</td>\n      <td style=\"padding: 5px\">仕訳関連履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">backups</td>\n      <td style=\"padding: 5px\">バックアップ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">opening_balances</td>\n      <td style=\"padding: 5px\">開始残高の設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">system_conversion</td>\n      <td style=\"padding: 5px\">乗り換え設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">resets</td>\n      <td style=\"padding: 5px\">リセット</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">partners</td>\n      <td style=\"padding: 5px\">取引先</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">items</td>\n      <td style=\"padding: 5px\">品目</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">sections</td>\n      <td style=\"padding: 5px\">部門</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">tags</td>\n      <td style=\"padding: 5px\">メモタグ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">account_items</td>\n      <td style=\"padding: 5px\">勘定科目</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">taxes</td>\n      <td style=\"padding: 5px\">税区分</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">payroll_item_sets</td>\n      <td style=\"padding: 5px\">給与連携の設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">user_matchers</td>\n      <td style=\"padding: 5px\">自動登録ルール</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">deal_templates</td>\n      <td style=\"padding: 5px\">取引テンプレート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">manual_journal_templates</td>\n      <td style=\"padding: 5px\">振替伝票テンプレート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">cost_allocations</td>\n      <td style=\"padding: 5px\">部門配賦</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">approval_flow_routes</td>\n      <td style=\"padding: 5px\">承認経路</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">expense_application_templates</td>\n      <td style=\"padding: 5px\">経費科目</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">request_forms</td>\n      <td style=\"padding: 5px\">申請フォーム</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">system_messages_for_admin</td>\n      <td style=\"padding: 5px\">管理者向けお知らせ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">company_internal_announcements</td>\n      <td style=\"padding: 5px\"><a href=\"https://support.freee.co.jp/hc/ja/articles/900002322383#:~:text=%E7%A4%BE%E5%86%85%E5%90%91%E3%81%91%E3%81%AE%E3%82%A2%E3%83%8A%E3%82%A6%E3%83%B3%E3%82%B9%E3%82%92%E6%8E%B2%E7%A4%BA%E3%81%A7%E3%81%8D%E3%82%8B%E6%A9%9F%E8%83%BD%E3%81%A7%E3%81%99%E3%80%82\" target=\"_blank\">アナウンス</a></td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">doc_change_logs</td>\n      <td style=\"padding: 5px\">受発注書類変更履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">entries_reviews</td>\n      <td style=\"padding: 5px\">記帳レビュー</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">freee_cards_stream</td>\n      <td style=\"padding: 5px\">freeeカードで経理</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">proxy_application_settings</td>\n      <td style=\"padding: 5px\">代理申請の設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">workflows</td>\n      <td style=\"padding: 5px\">仕訳承認</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">oauth_applications</td>\n      <td style=\"padding: 5px\">アプリ利用</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">oauth_authorizations</td>\n      <td style=\"padding: 5px\">アプリ認可</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">division_tag_1</td>\n      <td style=\"padding: 5px\">セグメント1</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">division_tag_2</td>\n      <td style=\"padding: 5px\">セグメント2</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">division_tag_3</td>\n      <td style=\"padding: 5px\">セグメント3</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">currencies</td>\n      <td style=\"padding: 5px\">外貨（通貨の設定）</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">bank_accountant_staff_users</td>\n      <td style=\"padding: 5px\">アドバイザー事業所内でのメンバー管理</td>\n    </tr>\n  </tbody>\n</table>\n",
+            "description": "<p>レスポンスの各キーは以下の項目と対応しています。</p>\n<p>詳細は <a href=\"https://support.freee.co.jp/hc/ja/articles/210265673\">https://support.freee.co.jp/hc/ja/articles/210265673</a> を参照してください。</p>\n<table>\n  <thead>\n    <tr>\n      <th style=\"padding: 5px\">キー</th>\n      <th style=\"padding: 5px\">対応する項目</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td style=\"padding: 5px\">wallet_txns</td>\n      <td style=\"padding: 5px\">自動で経理 / 取得した明細</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">deals</td>\n      <td style=\"padding: 5px\">取引</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">deal_linkage</td>\n      <td style=\"padding: 5px\">取引連携（freee請求書など、freee会計以外から連携させる取引）</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">transfers</td>\n      <td style=\"padding: 5px\">口座振替</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">docs</td>\n      <td style=\"padding: 5px\">見積書・納品書・請求書・領収書・発注書</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">receipts</td>\n      <td style=\"padding: 5px\">ファイルボックス</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">receipt_stream_editor</td>\n      <td style=\"padding: 5px\">連続取引登録</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">spreadsheets</td>\n      <td style=\"padding: 5px\">エクセルインポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">expense_applications</td>\n      <td style=\"padding: 5px\">経費精算</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">expense_application_sync_payroll</td>\n      <td style=\"padding: 5px\">経費精算の給与連携</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">manage_bulk_expense_application_approvals</td>\n      <td style=\"padding: 5px\">経費精算の一括承認</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">payment_requests</td>\n      <td style=\"padding: 5px\">支払依頼</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">payment_request_templates</td>\n      <td style=\"padding: 5px\">支払テンプレート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">approval_requests</td>\n      <td style=\"padding: 5px\">各種申請</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">purchase_requests</td>\n      <td style=\"padding: 5px\">購買申請</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">suspense_payments</td>\n      <td style=\"padding: 5px\">仮払金</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports</td>\n      <td style=\"padding: 5px\">収益 / 費用レポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_income_expense</td>\n      <td style=\"padding: 5px\">損益レポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_receivables</td>\n      <td style=\"padding: 5px\">入金管理レポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_payables</td>\n      <td style=\"padding: 5px\">支払管理レポート(一括振込ファイルを含む)</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_purchase_budgets</td>\n      <td style=\"padding: 5px\">購買進捗モニター</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_cash_balance</td>\n      <td style=\"padding: 5px\">現預金レポート/資金繰りレポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_managements_planning</td>\n      <td style=\"padding: 5px\">経営プランニング</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_managements_navigation</td>\n      <td style=\"padding: 5px\">経営ナビゲーション</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_managements_introduction</td>\n      <td style=\"padding: 5px\">経営プランニング・経営ナビゲーションの紹介ページ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_custom_reports_aggregate</td>\n      <td style=\"padding: 5px\">カスタムレポート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_pl</td>\n      <td style=\"padding: 5px\">損益計算書(月次推移/試算表)</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_bs</td>\n      <td style=\"padding: 5px\">貸借対照表(月次推移/試算表)</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_general_ledgers</td>\n      <td style=\"padding: 5px\">総勘定元帳</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">reports_journals</td>\n      <td style=\"padding: 5px\">仕訳帳</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">manual_journals</td>\n      <td style=\"padding: 5px\">振替伝票</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">fixed_assets</td>\n      <td style=\"padding: 5px\">固定資産台帳</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">inventory_refreshes</td>\n      <td style=\"padding: 5px\">在庫棚卸</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">biz_allocations</td>\n      <td style=\"padding: 5px\">家事按分</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">payment_records</td>\n      <td style=\"padding: 5px\">支払調書</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">annual_reports</td>\n      <td style=\"padding: 5px\">決算書、確定申告書類</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">consolidation</td>\n      <td style=\"padding: 5px\">連結会計</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">tax_reports</td>\n      <td style=\"padding: 5px\">消費税区分別表・消費税集計表</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">consumption_entries</td>\n      <td style=\"padding: 5px\">消費税申告書</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">tax_return</td>\n      <td style=\"padding: 5px\">連携用データ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">account_item_statements</td>\n      <td style=\"padding: 5px\">勘定科目内訳明細書</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">month_end</td>\n      <td style=\"padding: 5px\">月締め</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">year_end</td>\n      <td style=\"padding: 5px\">年度締め</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">walletables</td>\n      <td style=\"padding: 5px\">口座 / 口座の同期</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">companies</td>\n      <td style=\"padding: 5px\">事業所の設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">invitations</td>\n      <td style=\"padding: 5px\">メンバー招待</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">access_controls</td>\n      <td style=\"padding: 5px\">権限管理</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">sign_in_logs</td>\n      <td style=\"padding: 5px\">ログイン履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">user_attribute_logs</td>\n      <td style=\"padding: 5px\">ユーザー更新履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">app_role_logs</td>\n      <td style=\"padding: 5px\">権限変更履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">txn_relationship_logs</td>\n      <td style=\"padding: 5px\">仕訳関連履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">backups</td>\n      <td style=\"padding: 5px\">バックアップ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">opening_balances</td>\n      <td style=\"padding: 5px\">開始残高の設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">system_conversion</td>\n      <td style=\"padding: 5px\">乗り換え設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">resets</td>\n      <td style=\"padding: 5px\">リセット</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">partners</td>\n      <td style=\"padding: 5px\">取引先</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">items</td>\n      <td style=\"padding: 5px\">品目</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">sections</td>\n      <td style=\"padding: 5px\">部門</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">tags</td>\n      <td style=\"padding: 5px\">メモタグ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">account_items</td>\n      <td style=\"padding: 5px\">勘定科目</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">taxes</td>\n      <td style=\"padding: 5px\">税区分</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">payroll_item_sets</td>\n      <td style=\"padding: 5px\">給与連携の設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">user_matchers</td>\n      <td style=\"padding: 5px\">自動登録ルール</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">deal_templates</td>\n      <td style=\"padding: 5px\">取引テンプレート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">manual_journal_templates</td>\n      <td style=\"padding: 5px\">振替伝票テンプレート</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">cost_allocations</td>\n      <td style=\"padding: 5px\">部門配賦</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">approval_flow_routes</td>\n      <td style=\"padding: 5px\">承認経路</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">expense_application_templates</td>\n      <td style=\"padding: 5px\">経費科目</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">request_forms</td>\n      <td style=\"padding: 5px\">申請フォーム</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">system_messages_for_admin</td>\n      <td style=\"padding: 5px\">管理者向けお知らせ</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">company_internal_announcements</td>\n      <td style=\"padding: 5px\"><a href=\"https://support.freee.co.jp/hc/ja/articles/900002322383#:~:text=%E7%A4%BE%E5%86%85%E5%90%91%E3%81%91%E3%81%AE%E3%82%A2%E3%83%8A%E3%82%A6%E3%83%B3%E3%82%B9%E3%82%92%E6%8E%B2%E7%A4%BA%E3%81%A7%E3%81%8D%E3%82%8B%E6%A9%9F%E8%83%BD%E3%81%A7%E3%81%99%E3%80%82\" target=\"_blank\">アナウンス</a></td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">doc_change_logs</td>\n      <td style=\"padding: 5px\">受発注書類変更履歴</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">entries_reviews</td>\n      <td style=\"padding: 5px\">記帳レビュー</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">freee_cards_stream</td>\n      <td style=\"padding: 5px\">freeeカードで経理</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">proxy_application_settings</td>\n      <td style=\"padding: 5px\">代理申請の設定</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">workflows</td>\n      <td style=\"padding: 5px\">仕訳承認</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">oauth_applications</td>\n      <td style=\"padding: 5px\">アプリ利用</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">oauth_authorizations</td>\n      <td style=\"padding: 5px\">アプリ認可</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">division_tag_1</td>\n      <td style=\"padding: 5px\">セグメント1</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">division_tag_2</td>\n      <td style=\"padding: 5px\">セグメント2</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">division_tag_3</td>\n      <td style=\"padding: 5px\">セグメント3</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">currencies</td>\n      <td style=\"padding: 5px\">外貨（通貨の設定）</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 5px\">bank_accountant_staff_users</td>\n      <td style=\"padding: 5px\">アドバイザー事業所内でのメンバー管理</td>\n    </tr>\n  </tbody>\n</table>\n",
             "content": {
               "application/json": {
                 "schema": {
@@ -5963,7 +5963,6 @@
                     "division_tag_2",
                     "division_tag_3",
                     "doc_change_logs",
-                    "doc_postings",
                     "docs",
                     "entries_reviews",
                     "expense_application_sync_payroll",
@@ -6041,9 +6040,6 @@
                     },
                     "docs": {
                       "$ref": "#/components/schemas/userCapabilityWithSelfOnly"
-                    },
-                    "doc_postings": {
-                      "$ref": "#/components/schemas/userCapabilityJustCreate"
                     },
                     "receipts": {
                       "$ref": "#/components/schemas/userCapabilityWithSelfOnly"
@@ -6722,7 +6718,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -6909,7 +6905,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "200": {
@@ -7124,7 +7120,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "200": {
@@ -7715,7 +7711,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -7970,7 +7966,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "200": {
@@ -8508,7 +8504,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -9046,7 +9042,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -15929,18 +15925,7 @@
           "200": {
             "description": "",
             "content": {
-              "text/csv": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/pdf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
-              "image/*": {
+              "*/*": {
                 "schema": {
                   "type": "string",
                   "format": "binary"
@@ -16231,7 +16216,7 @@
           "Expense applications"
         ],
         "summary": "経費申請の作成",
-        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の経費申請を作成する</p>\n\n<p>経費精算APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-expense-applications\" target=\"_blank\">freee会計経費精算APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    申請者がどの所属部門として申請するかは applicant_group_id で指定します。申請者が複数の部門に所属している場合は必須です。1段階目の承認ステップが部門選択型の場合は approval_flow_group_id を指定してください。\n  </li>\n  <li>申請時には、申請タイトル(title)に加え、項目行については金額(amount)、日付(transaction_date)、内容(description)が必須項目となります。申請時の業務効率化のため、API入力をお勧めします。</li>\n  <li>本APIは駅すぱあと連携 (出発駅と到着駅から金額を自動入力する機能)には非対応です。駅すぱあと連携を使用した経費申請は作成できません。</li>\n  <li>\n    明細行ごとに部門・メモタグ・セグメントを設定するには、明細行のtag_assignmentにline（明細に個別付与）を指定し、明細行のsection_id・tag_ids・segment_1〜3_tag_idを指定してください。\n    tag_assignmentを指定しない明細行には、申請全体のsection_id・tag_ids・segment_1〜3_tag_idが適用されます（application: 申請全体に付与）。\n  </li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n</ul>",
+        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の経費申請を作成する</p>\n\n<p>経費精算APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-expense-applications\" target=\"_blank\">freee会計経費精算APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    申請者がどの所属部門として申請するかは applicant_group_id で指定します。申請者が複数の部門に所属している場合は必須です。1段階目の承認ステップが部門選択型の場合は approval_flow_group_id を指定してください。\n  </li>\n  <li>\n    applicant_id で申請者を指定すると、他のユーザーに代わって申請（代理申請）できます。APIを実行するユーザーに代理申請の権限が無い場合は400エラーになります。\n    作成した経費申請の applicant_id は申請者、proxy_applicant_id はAPIを実行したユーザーになります。\n  </li>\n  <li>申請時には、申請タイトル(title)に加え、項目行については金額(amount)、日付(transaction_date)、内容(description)が必須項目となります。申請時の業務効率化のため、API入力をお勧めします。</li>\n  <li>本APIは駅すぱあと連携 (出発駅と到着駅から金額を自動入力する機能)には非対応です。駅すぱあと連携を使用した経費申請は作成できません。</li>\n  <li>\n    明細行ごとに部門・メモタグ・セグメントを設定するには、明細行のtag_assignmentにline（明細に個別付与）を指定し、明細行のsection_id・tag_ids・segment_1〜3_tag_idを指定してください。\n    tag_assignmentを指定しない明細行には、申請全体のsection_id・tag_ids・segment_1〜3_tag_idが適用されます（application: 申請全体に付与）。\n  </li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n</ul>",
         "operationId": "create_expense_application",
         "requestBody": {
           "content": {
@@ -16246,7 +16231,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -16402,7 +16387,7 @@
           "Expense applications"
         ],
         "summary": "経費申請の更新",
-        "description": "\n<h2 id=\"\">概要</h2>\n\n<p>指定した事業所の経費申請を更新する</p>\n\n<p>経費精算APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-expense-applications\" target=\"_blank\">freee会計経費精算APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、経費申請を更新することができます。</li>\n  <li>本APIでは、status(申請ステータス): draft:下書き, feedback:差戻しのみ更新可能です。</li>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    申請者がどの所属部門として申請するかは applicant_group_id で指定します。申請者が複数の部門に所属している場合は必須です。1段階目の承認ステップが部門選択型の場合は approval_flow_group_id を指定してください。\n  </li>\n  <li>申請時には、申請タイトル(title)に加え、項目行については金額(amount)、日付(transaction_date)、内容(description)が必須項目となります。申請時の業務効率化のため、API入力をお勧めします。</li>\n  <li>本APIは駅すぱあと連携 (出発駅と到着駅から金額を自動入力する機能)には非対応です。駅すぱあと連携を使用した経費申請は更新できません。</li>\n  <li>\n    部門・メモタグ・セグメントの更新について\n    <ul>\n      <li>申請全体のsection_id・tag_ids・segment_1〜3_tag_idは、指定した内容で置き換えられます。未指定の項目は削除され、tag_assignmentがapplication（申請全体に付与）の明細行の値も空になります。</li>\n      <li>明細行の部門・メモタグ・セグメントは、明細行のtag_assignmentを指定した場合のみ更新されます。tag_assignmentを指定しない既存の明細行は、部門・メモタグ・セグメントと付与先が変更されません。</li>\n      <li>tag_assignmentにline（明細に個別付与）を指定すると、明細行のsection_id・tag_ids・segment_1〜3_tag_idの内容で置き換えられます。指定しなかった項目は空になります。</li>\n      <li>tag_assignmentにapplication（申請全体に付与）を指定すると、明細に個別付与した値を削除して申請全体の値を適用します。明細行のsection_id・tag_ids・segment_1〜3_tag_idは無視されるため、明細行ごとに値を変えたい場合はlineを指定してください。</li>\n    </ul>\n  </li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n</ul>",
+        "description": "\n<h2 id=\"\">概要</h2>\n\n<p>指定した事業所の経費申請を更新する</p>\n\n<p>経費精算APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-expense-applications\" target=\"_blank\">freee会計経費精算APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、経費申請を更新することができます。</li>\n  <li>本APIでは、status(申請ステータス): draft:下書き, feedback:差戻しのみ更新可能です。</li>\n  <li>代理申請（他のユーザーに代わって申請）した経費申請は更新できません。web版freee会計をご利用ください。</li>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    申請者がどの所属部門として申請するかは applicant_group_id で指定します。申請者が複数の部門に所属している場合は必須です。1段階目の承認ステップが部門選択型の場合は approval_flow_group_id を指定してください。\n  </li>\n  <li>申請時には、申請タイトル(title)に加え、項目行については金額(amount)、日付(transaction_date)、内容(description)が必須項目となります。申請時の業務効率化のため、API入力をお勧めします。</li>\n  <li>本APIは駅すぱあと連携 (出発駅と到着駅から金額を自動入力する機能)には非対応です。駅すぱあと連携を使用した経費申請は更新できません。</li>\n  <li>\n    部門・メモタグ・セグメントの更新について\n    <ul>\n      <li>申請全体のsection_id・tag_ids・segment_1〜3_tag_idは、指定した内容で置き換えられます。未指定の項目は削除され、tag_assignmentがapplication（申請全体に付与）の明細行の値も空になります。</li>\n      <li>明細行の部門・メモタグ・セグメントは、明細行のtag_assignmentを指定した場合のみ更新されます。tag_assignmentを指定しない既存の明細行は、部門・メモタグ・セグメントと付与先が変更されません。</li>\n      <li>tag_assignmentにline（明細に個別付与）を指定すると、明細行のsection_id・tag_ids・segment_1〜3_tag_idの内容で置き換えられます。指定しなかった項目は空になります。</li>\n      <li>tag_assignmentにapplication（申請全体に付与）を指定すると、明細に個別付与した値を削除して申請全体の値を適用します。明細行のsection_id・tag_ids・segment_1〜3_tag_idは無視されるため、明細行ごとに値を変えたい場合はlineを指定してください。</li>\n    </ul>\n  </li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n</ul>",
         "operationId": "update_expense_application",
         "parameters": [
           {
@@ -16430,7 +16415,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "200": {
@@ -16590,7 +16575,7 @@
           "Expense applications"
         ],
         "summary": "経費申請の承認操作",
-        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の経費申請の承認操作を行う</p>\n\n<p>経費精算APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-expense-applications\" target=\"_blank\">freee会計経費精算APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、経費申請の承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）を行うことができます。</li>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    次の承認ステップが部門選択型の場合は next_group_id を指定してください。\n  </li>\n  <li>本APIは駅すぱあと連携 (出発駅と到着駅から金額を自動入力する機能)には非対応です。駅すぱあと連携を使用した経費申請は承認操作できません。</li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n</ul>",
+        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の経費申請の承認操作を行う</p>\n\n<p>経費精算APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-expense-applications\" target=\"_blank\">freee会計経費精算APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、経費申請の承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）を行うことができます。</li>\n  <li>承認経路が「指定なし」の申請は、申請者本人は承認（approve）できません。</li>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    次の承認ステップが部門選択型の場合は next_group_id を指定してください。\n  </li>\n  <li>本APIは駅すぱあと連携 (出発駅と到着駅から金額を自動入力する機能)には非対応です。駅すぱあと連携を使用した経費申請は承認操作できません。</li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n</ul>",
         "operationId": "update_expense_application_action",
         "parameters": [
           {
@@ -17939,7 +17924,7 @@
           "Payment requests"
         ],
         "summary": "支払依頼一覧の取得",
-        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の支払依頼一覧を取得する</p>\n\n<p>支払依頼APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-payment-requests\" target=\"_blank\">freee会計支払依頼APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、支払依頼の一覧を取得することができます。</li>\n</ul>",
+        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の支払依頼一覧を取得する</p>\n\n<p>支払依頼APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-payment-requests\" target=\"_blank\">freee会計支払依頼APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、支払依頼の一覧を取得することができます。</li>\n  <li>パラメータ status を指定しない場合、ステータスでは絞り込まず、すべてのステータスの支払依頼を返します。</li>\n  <li>\n    パラメータ status には申請ステータスと取引ステータスのどちらかを指定します。レスポンスでは申請ステータスを status、取引ステータスを deal_status として返します。\n    <ul>\n      <li>パラメータ status に <code>approved</code> を指定した場合は、取引が登録されていない承認済の支払依頼のみを返します。取引が登録された承認済の支払依頼は、<code>unsettled</code> または <code>settled</code> を指定すると取得できます。レスポンスの status は取引の有無に関わらず <code>approved</code> です。</li>\n      <li>例: パラメータ status に <code>settled</code> を指定した場合、レスポンスの status が <code>approved</code>、deal_status が <code>settled</code> の支払依頼を返します。</li>\n    </ul>\n  </li>\n  <li>後続の支払依頼が存在する場合でも、取得件数が limit より少なくなることがあります。</li>\n</ul>",
         "operationId": "get_payment_requests",
         "parameters": [
           {
@@ -17984,6 +17969,24 @@
             "name": "end_application_date",
             "in": "query",
             "description": "申請日で絞込：終了日(yyyy-mm-dd)",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2019-12-17"
+          },
+          {
+            "name": "start_last_approval_date",
+            "in": "query",
+            "description": "最新の承認日で絞込：開始日(yyyy-mm-dd)\n最新の承認日は、支払依頼に対して行われた承認（特権承認を含む）のうち最も新しい承認の日付で、申請が承認済になった日とは限りません。そのため、承認済以外の支払依頼も対象になります。\n* 承認経路の途中のステップのみ承認された支払依頼は、そのステップの承認日\n* 承認後に差戻し・却下された支払依頼は、差戻し・却下前の承認日\n* 差戻し後に再度承認された支払依頼は、再承認日\n* 一度も承認されていない支払依頼は対象外\n\n2026年10月20日以降に承認または更新された支払依頼のみが対象です。",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2019-12-17"
+          },
+          {
+            "name": "end_last_approval_date",
+            "in": "query",
+            "description": "最新の承認日で絞込：終了日(yyyy-mm-dd)\n最新の承認日は、支払依頼に対して行われた承認（特権承認を含む）のうち最も新しい承認の日付で、申請が承認済になった日とは限りません。そのため、承認済以外の支払依頼も対象になります。\n* 承認経路の途中のステップのみ承認された支払依頼は、そのステップの承認日\n* 承認後に差戻し・却下された支払依頼は、差戻し・却下前の承認日\n* 差戻し後に再度承認された支払依頼は、再承認日\n* 一度も承認されていない支払依頼は対象外\n\n2026年10月20日以降に承認または更新された支払依頼のみが対象です。",
             "schema": {
               "type": "string"
             },
@@ -18279,7 +18282,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -18463,7 +18466,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "200": {
@@ -18623,7 +18626,7 @@
           "Payment requests"
         ],
         "summary": "支払依頼の承認操作",
-        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の支払依頼の承認操作を行う</p>\n\n<p>支払依頼APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-payment-requests\" target=\"_blank\">freee会計支払依頼APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、支払依頼の承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）を行うことができます。</li>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    次の承認ステップが部門選択型の場合は next_group_id を指定してください。\n  </li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n</ul>",
+        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の支払依頼の承認操作を行う</p>\n\n<p>支払依頼APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-payment-requests\" target=\"_blank\">freee会計支払依頼APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、支払依頼の承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）を行うことができます。</li>\n  <li>承認経路が「指定なし」の申請は、申請者本人は承認（approve）できません。</li>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    次の承認ステップが部門選択型の場合は next_group_id を指定してください。\n  </li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n</ul>",
         "operationId": "update_payment_request_action",
         "parameters": [
           {
@@ -18948,7 +18951,7 @@
               }
             }
           },
-          "required": false
+          "required": true
         },
         "responses": {
           "201": {
@@ -19302,7 +19305,7 @@
           "Approval requests"
         ],
         "summary": "各種申請の承認操作",
-        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の各種申請の承認操作を行う</p>\n\n<p>各種申請APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-approval-requests\" target=\"_blank\">freee会計の各種申請APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、各種申請の承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）を行うことができます。</li>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    次の承認ステップが部門選択型の場合は next_group_id を指定してください。\n  </li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n  <li>\n    申請フォームの項目に契約書（freeeサイン連携）が利用されている各種申請については、API経由で参照は可能ですが、作成と更新ができません。\n  </li>\n</ul>",
+        "description": "\n<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の各種申請の承認操作を行う</p>\n\n<p>各種申請APIの使い方については、<a href=\"https://developer.freee.co.jp/tips/accounting-approval-requests\" target=\"_blank\">freee会計の各種申請APIの使い方</a>をご参照ください</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>本APIでは、各種申請の承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）を行うことができます。</li>\n  <li>承認経路が「指定なし」の申請は、申請者本人は承認（approve）できません。</li>\n  <li>\n    申請ステータス(下書き、申請中)の指定と変更、及び承認操作（承認する、却下する、申請者へ差し戻す、特権承認する、承認済み・却下済みを取り消す）は以下を参考にして行ってください。\n    <ul>\n      <li>\n        承認操作は申請ステータスが申請中、承認済み、却下のものだけが対象です。\n        <ul>\n          <li>\n            初回申請の場合\n            <ul><li>申請の作成（POST）</li></ul>\n          </li>\n          <li>\n            作成済みの申請の申請ステータス変更・更新する場合\n            <ul><li>申請の更新（PUT）</li></ul>\n          </li>\n          <li>\n            申請中、承認済み、却下の申請の承認操作を行う場合\n            <ul><li>承認操作の実行（POST）</li></ul>\n          </li>\n        </ul>\n      </li>\n      <li>申請の削除（DELETE）が可能なのは申請ステータスが下書き、差戻しの場合のみです</li>\n    </ul>\n  </li>\n  <li>\n    承認者の指定に部門役職データ連携を活用した、以下のいずれかの承認ステップを含む申請経路にも対応しています。\n    <ul>\n      <li>役職指定（申請者の所属部門）</li>\n      <li>役職指定（申請時に部門指定）</li>\n      <li>部門および役職指定</li>\n    </ul>\n    次の承認ステップが部門選択型の場合は next_group_id を指定してください。\n  </li>\n  <li>本APIは条件分岐を含む申請経路にも対応しています。</li>\n  <li>\n    申請フォームの項目に契約書（freeeサイン連携）が利用されている各種申請については、API経由で参照は可能ですが、作成と更新ができません。\n  </li>\n</ul>",
         "operationId": "update_approval_request_action",
         "parameters": [
           {
@@ -20266,7 +20269,7 @@
           "Purchase requests"
         ],
         "summary": "購買申請の承認操作",
-        "description": "<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の購買申請の承認操作を行う</p>",
+        "description": "<h2 id=\"_1\">概要</h2>\n\n<p>指定した事業所の購買申請の承認操作を行う</p>\n\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>承認経路が「指定なし」の申請は、申請者本人は承認（approve）できません。</li>\n</ul>",
         "operationId": "create_purchase_request_action",
         "parameters": [
           {
@@ -21758,6 +21761,7 @@
                           },
                           "description": {
                             "type": "string",
+                            "nullable": true,
                             "description": "説明文。明細の取引内容とのマッチングに使用される文字列です。condition=4(指定なし)の場合は空文字列が返ります。",
                             "example": "スターバックス"
                           },
@@ -21806,12 +21810,14 @@
                           },
                           "min_amount": {
                             "type": "integer",
+                            "format": "int64",
                             "nullable": true,
                             "description": "最小金額 (単位: 円)。ルールが未設定の場合はnullが返ります。",
                             "example": 1000
                           },
                           "max_amount": {
                             "type": "integer",
+                            "format": "int64",
                             "nullable": true,
                             "description": "最大金額 (単位: 円)。ルールが未設定の場合はnullが返ります。",
                             "example": 10000
@@ -22132,12 +22138,14 @@
                   },
                   "min_amount": {
                     "type": "integer",
+                    "format": "int64",
                     "nullable": true,
                     "description": "最小金額 (単位: 円)",
                     "example": 1000
                   },
                   "max_amount": {
                     "type": "integer",
+                    "format": "int64",
                     "nullable": true,
                     "description": "最大金額 (単位: 円)",
                     "example": 10000
@@ -22263,6 +22271,7 @@
                     },
                     "description": {
                       "type": "string",
+                      "nullable": true,
                       "description": "説明文。明細の取引内容とのマッチングに使用される文字列です。condition=4(指定なし)の場合は空文字列が返ります。",
                       "example": "スターバックス"
                     },
@@ -22318,12 +22327,14 @@
                     },
                     "min_amount": {
                       "type": "integer",
+                      "format": "int64",
                       "nullable": true,
                       "description": "最小金額 (単位: 円)。ルールが未設定の場合はnullが返ります。",
                       "example": 1000
                     },
                     "max_amount": {
                       "type": "integer",
+                      "format": "int64",
                       "nullable": true,
                       "description": "最大金額 (単位: 円)。ルールが未設定の場合はnullが返ります。",
                       "example": 10000
@@ -22361,6 +22372,7 @@
                     },
                     "last_updated_user_id": {
                       "type": "integer",
+                      "nullable": true,
                       "description": "最終更新ユーザーID\n* 0: freeeシステムによる更新\n",
                       "example": 1
                     },
@@ -22613,6 +22625,7 @@
                     },
                     "description": {
                       "type": "string",
+                      "nullable": true,
                       "description": "説明文。明細の取引内容とのマッチングに使用される文字列です。condition=4(指定なし)の場合は空文字列が返ります。",
                       "example": "スターバックス"
                     },
@@ -22668,12 +22681,14 @@
                     },
                     "min_amount": {
                       "type": "integer",
+                      "format": "int64",
                       "nullable": true,
                       "description": "最小金額 (単位: 円)。ルールが未設定の場合はnullが返ります。",
                       "example": 1000
                     },
                     "max_amount": {
                       "type": "integer",
+                      "format": "int64",
                       "nullable": true,
                       "description": "最大金額 (単位: 円)。ルールが未設定の場合はnullが返ります。",
                       "example": 10000
@@ -22711,6 +22726,7 @@
                     },
                     "last_updated_user_id": {
                       "type": "integer",
+                      "nullable": true,
                       "description": "最終更新ユーザーID\n* 0: freeeシステムによる更新\n",
                       "example": 1
                     },
@@ -23030,12 +23046,14 @@
                   },
                   "min_amount": {
                     "type": "integer",
+                    "format": "int64",
                     "nullable": true,
                     "description": "最小金額 (単位: 円)",
                     "example": 1000
                   },
                   "max_amount": {
                     "type": "integer",
+                    "format": "int64",
                     "nullable": true,
                     "description": "最大金額 (単位: 円)",
                     "example": 10000
@@ -23161,6 +23179,7 @@
                     },
                     "description": {
                       "type": "string",
+                      "nullable": true,
                       "description": "説明文。明細の取引内容とのマッチングに使用される文字列です。condition=4(指定なし)の場合は空文字列が返ります。",
                       "example": "スターバックス"
                     },
@@ -23216,12 +23235,14 @@
                     },
                     "min_amount": {
                       "type": "integer",
+                      "format": "int64",
                       "nullable": true,
                       "description": "最小金額 (単位: 円)。ルールが未設定の場合はnullが返ります。",
                       "example": 1000
                     },
                     "max_amount": {
                       "type": "integer",
+                      "format": "int64",
                       "nullable": true,
                       "description": "最大金額 (単位: 円)。ルールが未設定の場合はnullが返ります。",
                       "example": 10000
@@ -23259,6 +23280,7 @@
                     },
                     "last_updated_user_id": {
                       "type": "integer",
+                      "nullable": true,
                       "description": "最終更新ユーザーID\n* 0: freeeシステムによる更新\n",
                       "example": 1
                     },
@@ -25911,6 +25933,14 @@
             "minimum": 1,
             "description": "承認者のユーザーID<br>\n「承認者を指定」の経路を申請経路として使用する場合に指定してください。<br>\n指定する承認者のユーザーIDは、申請経路APIを利用して取得してください。\n",
             "example": 1
+          },
+          "applicant_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "申請者のユーザーID<br>\n他のユーザーに代わって申請（代理申請）する場合に、申請者を指定します。指定しない場合は、APIを実行するユーザー本人の申請になります。<br>\n<ul>\n  <li>APIを実行するユーザーが、代理申請の設定で指定した申請者の代理申請者になっている必要があります。代理申請の権限が無い場合は400エラーになり、申請は作成されません。</li>\n  <li>申請者の所属部門（applicant_group_id）は、指定した申請者の所属部門から選びます。</li>\n  <li>代理申請で作成した経費申請は、経費申請の更新（PUT）では更新できません。web版freee会計をご利用ください。</li>\n</ul>\n",
+            "example": 1,
+            "nullable": true
           },
           "applicant_group_id": {
             "type": "integer",
@@ -40265,7 +40295,7 @@
                     },
                     "shortcut": {
                       "type": "string",
-                      "maxLength": 20,
+                      "maxLength": 255,
                       "description": "ショートカット1 (20文字以内)",
                       "example": "SOFUTO",
                       "nullable": true
@@ -43054,7 +43084,8 @@
                 "issue_date": {
                   "type": "string",
                   "description": "申請日 (yyyy-mm-dd)",
-                  "example": "2019-12-17"
+                  "example": "2019-12-17",
+                  "nullable": true
                 },
                 "description": {
                   "type": "string",
@@ -43412,7 +43443,8 @@
               "issue_date": {
                 "type": "string",
                 "description": "申請日 (yyyy-mm-dd)",
-                "example": "2019-12-17"
+                "example": "2019-12-17",
+                "nullable": true
               },
               "description": {
                 "type": "string",
@@ -49452,6 +49484,14 @@
                   "description": "表示順（申請者が選択する申請フォームの表示順を設定できます。小さい数ほど上位に表示されます。（0を除く整数のみ。マイナス不可）未入力の場合、表示順が後ろになります。同じ数字が入力された場合、登録順で表示されます。）",
                   "example": 1,
                   "nullable": true
+                },
+                "route_setting_count": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 0,
+                  "maximum": 2147483647,
+                  "description": "申請フォームに設定された経路数",
+                  "example": 1
                 }
               }
             }
@@ -51443,7 +51483,7 @@
                 },
                 "posting_status": {
                   "type": "string",
-                  "description": "郵送ステータス(unrequested: リクエスト前, preview_registered: プレビュー登録, preview_failed: プレビュー登録失敗, ordered: 注文中, order_failed: 注文失敗, printing: 印刷中, canceled: キャンセル, posted: 投函済み)",
+                  "description": "郵送ステータス(unrequested: リクエスト前, preview_registered: プレビュー登録, preview_failed: プレビュー登録失敗, ordered: 注文中, order_failed: 注文失敗, printing: 印刷中, canceled: キャンセル, posted: 投函済み, cancel: 注文前キャンセル, ordering: 注文処理中, bounced: 郵送不達)",
                   "example": "unrequested",
                   "enum": [
                     "",
@@ -51454,7 +51494,10 @@
                     "order_failed",
                     "printing",
                     "canceled",
-                    "posted"
+                    "posted",
+                    "cancel",
+                    "ordering",
+                    "bounced"
                   ]
                 },
                 "partner_name": {
@@ -52062,7 +52105,7 @@
               },
               "posting_status": {
                 "type": "string",
-                "description": "郵送ステータス(unrequested: リクエスト前, preview_registered: プレビュー登録, preview_failed: プレビュー登録失敗, ordered: 注文中, order_failed: 注文失敗, printing: 印刷中, canceled: キャンセル, posted: 投函済み)",
+                "description": "郵送ステータス(unrequested: リクエスト前, preview_registered: プレビュー登録, preview_failed: プレビュー登録失敗, ordered: 注文中, order_failed: 注文失敗, printing: 印刷中, canceled: キャンセル, posted: 投函済み, cancel: 注文前キャンセル, ordering: 注文処理中, bounced: 郵送不達)",
                 "example": "unrequested",
                 "enum": [
                   "",
@@ -52073,7 +52116,10 @@
                   "order_failed",
                   "printing",
                   "canceled",
-                  "posted"
+                  "posted",
+                  "cancel",
+                  "ordering",
+                  "bounced"
                 ]
               },
               "partner_name": {

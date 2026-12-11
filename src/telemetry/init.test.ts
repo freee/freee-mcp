@@ -111,3 +111,47 @@ describe('redactUrl', () => {
     expect(redactUrl(url)).toBe(url);
   });
 });
+
+describe('resolveAttributeValueLengthLimit', () => {
+  it('defaults to Infinity when neither env var is set', async () => {
+    const { resolveAttributeValueLengthLimit } = await import('./init.js');
+    expect(resolveAttributeValueLengthLimit({})).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it('uses OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT when the span-specific var is unset', async () => {
+    const { resolveAttributeValueLengthLimit } = await import('./init.js');
+    expect(resolveAttributeValueLengthLimit({ OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: '256' })).toBe(
+      256,
+    );
+  });
+
+  it('prefers OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT over OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT', async () => {
+    const { resolveAttributeValueLengthLimit } = await import('./init.js');
+    expect(
+      resolveAttributeValueLengthLimit({
+        OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT: '128',
+        OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: '256',
+      }),
+    ).toBe(128);
+  });
+
+  it('falls back when the span-specific var is not a valid number', async () => {
+    const { resolveAttributeValueLengthLimit } = await import('./init.js');
+    expect(
+      resolveAttributeValueLengthLimit({
+        OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT: 'abc',
+        OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: '256',
+      }),
+    ).toBe(256);
+  });
+
+  it('keeps Infinity when both vars are invalid', async () => {
+    const { resolveAttributeValueLengthLimit } = await import('./init.js');
+    expect(
+      resolveAttributeValueLengthLimit({
+        OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT: '',
+        OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT: '-1',
+      }),
+    ).toBe(Number.POSITIVE_INFINITY);
+  });
+});

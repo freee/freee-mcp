@@ -95,8 +95,8 @@ company_idはリクエストボディではなくクエリパラメータで指�
 - card_label_id: integer - カードラベルID 例: `1`
 - transfer_walletable: string - 振替先口座名
   act=2,3(振替を推測/登録)の場合に使用。他のactでは指定しても無視されます。 例: `事業用クレジットカード`
-- min_amount: integer - 最小金額 (単位: 円) 例: `1000`
-- max_amount: integer - 最大金額 (単位: 円) 例: `10000`
+- min_amount: integer(int64) - 最小金額 (単位: 円) 例: `1000`
+- max_amount: integer(int64) - 最大金額 (単位: 円) 例: `10000`
 - deal_description: string - 取引の備考
   act=4,10,11,12(無視/プライベート)では指定しても無視されます。 例: `打ち合わせ用コーヒー代`
 - qualified_invoice_setting: string - 適格請求書等
@@ -165,8 +165,8 @@ company_idはリクエストボディではなくクエリパラメータで指�
   act=0,1(取引を推測/登録)の場合のみ値が返ります。
 - tax_code: integer - 税区分コード。税区分名(tax_name)に対応するコードです。
 - suggested_tax_name: string - 勘定科目の設定に基づいてシステムが推測した税区分名。画面には表示されません。
-- min_amount: integer - 最小金額 (単位: 円)。ルールが未設定の場合はnullが返ります。
-- max_amount: integer - 最大金額 (単位: 円)。ルールが未設定の場合はnullが返ります。
+- min_amount: integer(int64) - 最小金額 (単位: 円)。ルールが未設定の場合はnullが返ります。
+- max_amount: integer(int64) - 最大金額 (単位: 円)。ルールが未設定の場合はnullが返ります。
 - deal_description: string - 取引の備考
   act=0,1,2,3の場合のみ値が返ります。act=4,10,11,12では常にnullです。
 - walletable: string - 口座名

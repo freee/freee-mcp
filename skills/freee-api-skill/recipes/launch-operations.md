@@ -8,6 +8,8 @@ freee開業APIを使った、開業届（個人事業の開業・廃業等届出
 
 - `references/launch-kaigyo-application.md` - 開業申請用データ
 
+株式会社・合同会社の設立は別のレシピ（`recipes/company-formation-operations.md`）を使う。
+
 ## 全体フロー
 
 開業申請用データは事業所ごとに1件のみ存在する。作成・削除のエンドポイントはなく、参照と更新だけを行う。

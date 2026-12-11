@@ -1,11 +1,13 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ZodIssue } from 'zod';
+import { type core, z } from 'zod';
+
+type ZodIssue = core.$ZodIssue;
 
 function collectIssueMessages(issues: ZodIssue[]): string[] {
   return issues.flatMap((issue) =>
     issue.code === 'invalid_union'
-      ? issue.unionErrors.flatMap((err) => collectIssueMessages(err.issues))
+      ? issue.errors.flatMap((branch) => collectIssueMessages(branch))
       : [issue.message],
   );
 }
@@ -66,6 +68,7 @@ vi.mock('../api/client.js', () => ({
 
 vi.mock('../storage/context.js', () => ({
   extractTokenContext: vi.fn(() => ({ userId: 'test-user', tokenStore: {} })),
+  resolveCompanyId: vi.fn(() => Promise.resolve('1001')),
 }));
 
 const stubServer = {} as McpServer;
@@ -214,6 +217,51 @@ describe('generateClientModeTool - privacy', () => {
     expect(clientModule.makeApiRequest).not.toHaveBeenCalled();
   });
 
+  it('rejects a company id in the path that differs from the current company', async () => {
+    const schemaLoader = await import('./schema-loader.js');
+    const clientModule = await import('../api/client.js');
+    vi.mocked(schemaLoader.validatePathForService).mockReturnValueOnce({
+      isValid: true,
+      message: 'Valid path and method',
+      companyIdInPath: '2002',
+    });
+
+    const { generateClientModeTool } = await import('./client-mode.js');
+    generateClientModeTool(stubServer);
+    const getHandler = capturedHandlers.get('freee_api_get');
+
+    const result = (await getHandler?.(
+      { service: 'accounting', path: '/api/1/companies/2002' },
+      undefined,
+    )) as { isError?: boolean; content: Array<{ type: string; text: string }> };
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toMatch(/company_id の不整合/);
+    expect(clientModule.makeApiRequest).not.toHaveBeenCalled();
+  });
+
+  it('allows a company id in the path that matches the current company', async () => {
+    const schemaLoader = await import('./schema-loader.js');
+    const clientModule = await import('../api/client.js');
+    vi.mocked(schemaLoader.validatePathForService).mockReturnValueOnce({
+      isValid: true,
+      message: 'Valid path and method',
+      companyIdInPath: '1001',
+    });
+
+    const { generateClientModeTool } = await import('./client-mode.js');
+    generateClientModeTool(stubServer);
+    const getHandler = capturedHandlers.get('freee_api_get');
+
+    const result = (await getHandler?.(
+      { service: 'accounting', path: '/api/1/companies/1001' },
+      undefined,
+    )) as { isError?: boolean };
+
+    expect(result.isError).not.toBe(true);
+    expect(clientModule.makeApiRequest).toHaveBeenCalledTimes(1);
+  });
+
   it('allows mcp-only endpoints in remote mode', async () => {
     // remote モードではゲート条件が transport 判定で短絡するため、
     // isMcpOnlyPath はそもそも呼ばれない（モック不要）
@@ -350,6 +398,48 @@ describe('generateClientModeTool - privacy', () => {
     const errors = payload.errors as Array<{ source: string; error_type?: string }>;
     expect(errors[0].source).toBe('validation');
     expect(errors[0].error_type).toBe('path_validation_failed');
+  });
+
+  // makeApiRequest が URL を組み立てる前後の検査 (dot-segment・制御文字・組み立てた後の書き換わり)
+  // で拒否したときも、他の makeApiRequest 内の検証エラー ("?" / "#"、company_id の不整合) と同じく
+  // catch で source: 'tool_handler' として recorder に残る
+  it.each([
+    ['/api/1/deals/../users/me', 'API path に "." / ".." の segment を含めることはできません。'],
+    [
+      '/api/1/deals/.\t./users/me',
+      'API path に制御文字 (タブ・改行など) やスペースを含めることはできません。',
+    ],
+  ])('records the error when makeApiRequest rejects the path %j', async (path, message) => {
+    const clientModule = await import('../api/client.js');
+    vi.mocked(clientModule.makeApiRequest).mockRejectedValueOnce(new Error(message));
+
+    const { generateClientModeTool } = await import('./client-mode.js');
+    const { RequestRecorder, withRequestRecorder } = await import('../server/request-context.js');
+
+    generateClientModeTool(stubServer);
+    const getHandler = capturedHandlers.get('freee_api_get');
+
+    const recorder = new RequestRecorder({
+      request_id: 'req-path-reject',
+      source_ip: '127.0.0.1',
+      method: 'POST',
+      path: '/mcp',
+    });
+
+    const result = (await withRequestRecorder(recorder, () =>
+      getHandler?.({ service: 'accounting', path }, undefined),
+    )) as { isError?: boolean };
+    expect(result.isError).toBe(true);
+
+    const payload = recorder.buildPayload({ status: 200, duration_ms: 1 });
+    const toolCalls = (payload.mcp as { tool_calls: Array<{ status: string }> }).tool_calls;
+    expect(toolCalls).toHaveLength(1);
+    expect(toolCalls[0].status).toBe('error');
+
+    const errors = payload.errors as Array<{ source: string; chain: Array<{ message: string }> }>;
+    expect(errors).toHaveLength(1);
+    expect(errors[0].source).toBe('tool_handler');
+    expect(errors[0].chain[0].message).toBe(message);
   });
 
   it('requests XML from the schema metadata and returns the original XML text', async () => {
@@ -659,15 +749,15 @@ describe('coercibleRecord', () => {
   });
 
   it('publishes anyOf JSON Schema so MCP clients accept both object and string bodies', async () => {
-    const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
-    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
-    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const { McpServer } = await import('@modelcontextprotocol/server');
+    const { Client } = await import('@modelcontextprotocol/client');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/server');
     const { coercibleRecord } = await import('./client-mode.js');
 
     const server = new McpServer({ name: 'test', version: '1.0.0' });
     server.registerTool(
       'with_body',
-      { inputSchema: { body: coercibleRecord('body') } },
+      { inputSchema: z.object({ body: coercibleRecord('body') }) },
       async () => ({ content: [{ type: 'text' as const, text: 'ok' }] }),
     );
 
@@ -944,11 +1034,8 @@ describe('bulk tools', () => {
     'freee_api_bulk_get',
     'freee_api_bulk_write',
   ])('%s accepts `requests` as a JSON-encoded array string', async (name) => {
-    const { z } = await import('zod');
     await getHandler(name);
-    const inputSchema = z.object(
-      capturedConfigs.get(name)?.inputSchema as Record<string, z.ZodTypeAny>,
-    );
+    const inputSchema = capturedConfigs.get(name)?.inputSchema as unknown as z.ZodObject;
     const item =
       name === 'freee_api_bulk_get'
         ? { service: 'accounting', path: '/api/1/deals/1' }
@@ -969,9 +1056,9 @@ describe('bulk tools', () => {
   });
 
   it('publishes anyOf [array, string] for `requests`', async () => {
-    const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
-    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
-    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const { McpServer } = await import('@modelcontextprotocol/server');
+    const { Client } = await import('@modelcontextprotocol/client');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/server');
     await getHandler('freee_api_bulk_get');
 
     const server = new McpServer({ name: 'test', version: '1.0.0' });

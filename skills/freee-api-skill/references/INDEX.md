@@ -40,8 +40,8 @@
 - accounting-sections.md — 部門
 - accounting-segment-tags.md — セグメントタグ
 - accounting-misc.md L735-756 — フォーム用選択項目情報
-- accounting-misc.md L758-855 — メモタグ
-- accounting-misc.md L857-902 — 税区分
+- accounting-misc.md L758-852 — メモタグ
+- accounting-misc.md L854-899 — 税区分
 - accounting-transfers.md — 取引（振替）
 - accounting-trial-balance.md — 試算表
 - accounting-user-matchers.md — 自動登録ルール
@@ -74,8 +74,8 @@
 - hr-misc.md L655-726 — 部門の操作
 - hr-special-holiday-requests.md — 特別休暇申請の操作
 - hr-misc.md L728-794 — タイムレコーダー(打刻)機能の操作
-- hr-misc.md L796-838 — 勤怠タグサマリの操作
-- hr-misc.md L840-893 — 勤怠タグの操作
+- hr-misc.md L796-843 — 勤怠タグサマリの操作
+- hr-misc.md L845-903 — 勤怠タグの操作
 - hr-work-time-correction-requests.md — 勤務時間修正申請の操作
 - hr-year-end-adjustments.md — 年末調整の操作
 
@@ -147,9 +147,10 @@
 ## receivable_management - freee債権管理
 
 - receivable-management-allocations.md — receivable_management_allocations
-- receivable-management-misc.md L3-65 — receivable_management_incoming_payments
-- receivable-management-misc.md L67-166 — receivable_management_receivables
-- receivable-management-misc.md L168-191 — receivable_management_usages
+- receivable-management-misc.md L3-70 — receivable_management_clearing_bank_accounts
+- receivable-management-misc.md L72-134 — receivable_management_incoming_payments
+- receivable-management-misc.md L136-235 — receivable_management_receivables
+- receivable-management-misc.md L237-260 — receivable_management_usages
 
 ## partner_management - freee業務委託管理
 
@@ -172,11 +173,23 @@
 
 ## launch - freee開業
 
+- launch-company-formation.md — ⚠ freee-mcp（リモート版） 限定 / launch_company_formation
 - launch-kaigyo-application.md — ⚠ freee-mcp（リモート版） 限定 / launch_kaigyo_application
 
 ## employee_evaluation - 人事評価
 
-- employee-evaluation-evaluation-results.md — ⚠ freee-mcp（リモート版） 限定 / employee_evaluation
+- employee-evaluation-misc.md L3-28 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのセルの参照
+- employee-evaluation-misc.md L30-54 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのロール割当の参照
+- employee-evaluation-misc.md L56-79 — ⚠ freee-mcp（リモート版） 限定 / 評価シートのステップの参照
+- employee-evaluation-misc.md L81-106 — ⚠ freee-mcp（リモート版） 限定 / 評価シートの参照
+- employee-evaluation-misc.md L108-129 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセルルールの参照
+- employee-evaluation-misc.md L131-155 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセルの参照
+- employee-evaluation-misc.md L157-182 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの権限の参照
+- employee-evaluation-misc.md L184-207 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのロールの参照
+- employee-evaluation-misc.md L209-231 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのセクションの参照
+- employee-evaluation-misc.md L233-255 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのステップの参照
+- employee-evaluation-misc.md L257-279 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの参照
+- employee-evaluation-misc.md L281-305 — ⚠ freee-mcp（リモート版） 限定 / employee_evaluation
 
 ## tax_return - freee申告
 

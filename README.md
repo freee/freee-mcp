@@ -10,7 +10,7 @@ freee会計、人事労務、請求書、工数管理、販売、IT管理、固�
 ## 特徴
 
 - 複数 API 対応: 会計・人事労務・請求書・工数管理・販売・IT管理・固定資産・債権管理・業務委託管理・サーベイ・開業・人事評価・申告の13個の freee API をサポート
-- 対応操作数: <!-- API-STATS-TOTAL-START -->608<!-- API-STATS-TOTAL-END --> 操作（サイン（電子契約）含む、`scripts/generate-references.ts` が自動更新）
+- 対応操作数: <!-- API-STATS-TOTAL-START -->640<!-- API-STATS-TOTAL-END --> 操作（サイン（電子契約）含む、`scripts/generate-references.ts` が自動更新）
 - 利用条件: サーベイ・開業・人事評価・申告は、対応する接続環境、OAuth クライアント、契約プラン、利用者権限が必要
 - サイン（電子契約）対応: freee サインの文書管理 API を専用コマンド（`freee-sign-mcp`）でサポート
 - OAuth 2.0 + PKCE: セキュアな認証フロー、トークン自動更新
@@ -145,7 +145,7 @@ codex plugin marketplace add freee/freee-mcp
 
 | API          | 内容                                                     | ファイル数 |
 | ------------ | -------------------------------------------------------- | ---------- |
-| 会計         | 取引、勘定科目、取引先、請求書、経費申請など             | 20         |
+| 会計         | 取引、勘定科目、取引先、請求書、経費精算など             | 20         |
 | 人事労務     | 従業員、勤怠、給与明細、年末調整など                     | 11         |
 | 請求書       | 請求書、見積書、納品書、領収書、発注書、支払通知書       | 6          |
 | 工数管理     | プロジェクト、チーム、パートナー、工数、ユーザーなど     | 2          |
@@ -155,7 +155,7 @@ codex plugin marketplace add freee/freee-mcp
 | 債権管理     | 債権、入金、消込、利用状況                               | 2          |
 | 業務委託管理 | 業務委託先の企業ユーザー、部門、取引先                    | 3          |
 | サーベイ     | サーベイ企画、実施回（freee-mcp リモート版限定）         | 1          |
-| 開業         | 開業申請用データ（freee-mcp リモート版限定）             | 1          |
+| 開業         | 開業申請用データ、会社設立（freee-mcp リモート版限定）   | 2          |
 | 人事評価     | 人事評価結果（freee-mcp リモート版限定）                 | 1          |
 | 申告         | 法人税申告データ、帳票（別表・決算書など）               | 31         |
 | サイン       | 文書、フォルダ、テンプレート、マイ印鑑など               | 8          |
@@ -364,6 +364,7 @@ npx --package=freee-mcp -- freee-sign-mcp configure
 <a href="https://github.com/analyn-cajocson"><img src="https://github.com/analyn-cajocson.png" width="40" height="40" alt="@analyn-cajocson"></a>
 <a href="https://github.com/RaphaelP07"><img src="https://github.com/RaphaelP07.png" width="40" height="40" alt="@RaphaelP07"></a>
 <a href="https://github.com/faizjamal0111-svg"><img src="https://github.com/faizjamal0111-svg.png" width="40" height="40" alt="@faizjamal0111-svg"></a>
+<a href="https://github.com/konkonrong-lgtm"><img src="https://github.com/konkonrong-lgtm.png" width="40" height="40" alt="@konkonrong-lgtm"></a>
 <!-- CONTRIBUTORS-END -->
 
 ## 開発者向け

@@ -6,7 +6,7 @@ import {
   type Sampler,
   type SamplingResult,
   TraceIdRatioBasedSampler,
-} from '@opentelemetry/sdk-trace-base';
+} from '@opentelemetry/sdk-trace';
 import { getLogger } from '../server/logger.js';
 
 /**

@@ -9,11 +9,7 @@ import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { MeterProvider, PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
-import {
-  BasicTracerProvider,
-  BatchSpanProcessor,
-  ParentBasedSampler,
-} from '@opentelemetry/sdk-trace-base';
+import { BatchSpanProcessor, ParentBasedSampler, TracerProvider } from '@opentelemetry/sdk-trace';
 import { resolveRootSampler } from './sampler.js';
 
 let _enabled = false;
@@ -64,6 +60,27 @@ export function redactUrl(url: string): string {
 /**
  * Wrap a fetch call with an HTTP client span and W3C traceparent propagation.
  */
+function parseNonNegativeNumber(value: string | undefined): number | undefined {
+  if (value === undefined || value.trim() === '') return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+/**
+ * Resolve the span attribute value length limit from the standard OTel env vars.
+ *
+ * `@opentelemetry/sdk-trace` 3.x no longer reads these variables itself, so we
+ * read them here to keep the 2.x behavior: the span-specific variable wins over
+ * the general one, and the limit stays unlimited when neither is a valid number.
+ */
+export function resolveAttributeValueLengthLimit(env: NodeJS.ProcessEnv): number {
+  return (
+    parseNonNegativeNumber(env.OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT) ??
+    parseNonNegativeNumber(env.OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT) ??
+    Number.POSITIVE_INFINITY
+  );
+}
+
 function instrumentedFetch(
   originalFetch: typeof fetch,
   input: RequestInfo | URL,
@@ -154,10 +171,11 @@ export function initTelemetry(serviceVersion: string): OtelHandle | null {
     ),
   });
 
-  const provider = new BasicTracerProvider({
+  const provider = new TracerProvider({
     resource,
     sampler,
-    spanProcessors: [new BatchSpanProcessor(exporter)],
+    spanLimits: { attributeValueLengthLimit: resolveAttributeValueLengthLimit(process.env) },
+    spanProcessors: [new BatchSpanProcessor({ exporter })],
   });
 
   // Register global context manager, propagator, and tracer provider.

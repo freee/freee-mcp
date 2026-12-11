@@ -1,5 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import {
   ensureValidAccessToken,
@@ -13,7 +12,7 @@ import { sanitizePath } from '../server/logger.js';
 import { getCurrentRecorder } from '../server/request-context.js';
 import { getTransportMode } from '../server/user-agent.js';
 import type { AuthExtra } from '../storage/context.js';
-import { extractTokenContext } from '../storage/context.js';
+import { extractTokenContext, resolveCompanyId } from '../storage/context.js';
 import { registerTracedTool, setToolAttributes } from '../telemetry/tool-tracer.js';
 import { createTextResponse, formatErrorMessage } from '../utils/error.js';
 import { getHttpMethodToolAnnotations } from '../utils/http-method-annotations.js';
@@ -175,7 +174,29 @@ type RequestOutcome =
   | { kind: 'rejected'; message: string; isError: boolean };
 
 /**
- * パス検証 → mcp-only ゲート → freee API 呼び出しまでを行う共通処理。
+ * パスに埋め込まれた事業所 ID（例: `/api/1/companies/{id}`）が現在の事業所と異なる場合に、
+ * ユーザー向けのエラーメッセージを返す。一致する場合や事業所 ID を含まないパスでは null。
+ * query / body の company_id は makeApiRequest が同じ検査をしている。
+ */
+async function findCompanyIdInPathMismatch(
+  companyIdInPath: string | undefined,
+  tokenContext: ReturnType<typeof extractTokenContext>,
+): Promise<string | null> {
+  if (companyIdInPath === undefined) {
+    return null;
+  }
+  const currentCompanyId = await resolveCompanyId(tokenContext);
+  if (companyIdInPath === String(currentCompanyId)) {
+    return null;
+  }
+  return (
+    `company_id の不整合: パスの事業所 ID (${companyIdInPath}) と現在の事業所 (${currentCompanyId}) が異なります。\n` +
+    `freee_set_current_company で事業所を切り替えるか、パスの事業所 ID を修正してください。`
+  );
+}
+
+/**
+ * パス検証 → パス内の事業所 ID の検査 → mcp-only ゲート → freee API 呼び出しまでを行う共通処理。
  * 検証で弾いた場合は error を recorder に記録して `rejected` を返す。
  * freee API 呼び出しの失敗（4xx/5xx/network 等）は throw するので呼び出し側で扱う。
  * tool_call の記録は呼び出し側（単発ツール / bulk ツール）の責務。
@@ -205,6 +226,19 @@ async function executeRequest(
   }
 
   const actualPath = validation.actualPath ?? path;
+
+  const companyMismatch = await findCompanyIdInPathMismatch(
+    validation.companyIdInPath,
+    tokenContext,
+  );
+  if (companyMismatch) {
+    recorder?.recordError({
+      source: 'validation',
+      error_type: 'company_id_mismatch',
+      chain: makeErrorChain('ValidationError', 'company id in path differs from current company'),
+    });
+    return { kind: 'rejected', message: companyMismatch, isError: true };
+  }
 
   // mcp-only エンドポイントはローカル（stdio）モードでは freee API 側で拒否される。
   // 往復を避け、ユーザーへの案内を確実にするため、ここで API を叩かずに弾く。
@@ -545,11 +579,11 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API GET リクエスト',
       description: `freee API GET: データを取得 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals)'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('GET'),
     },
     createMethodTool('GET'),
@@ -562,12 +596,12 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API POST リクエスト',
       description: `freee API POST: データを新規作成 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals)'),
         body: coercibleRecord('リクエストボディ'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('POST'),
     },
     createMethodTool('POST'),
@@ -580,12 +614,12 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API PUT リクエスト',
       description: `freee API PUT: データを更新 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals/123)'),
         body: coercibleRecord('リクエストボディ'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('PUT'),
     },
     createMethodTool('PUT'),
@@ -598,11 +632,11 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API DELETE リクエスト',
       description: `freee API DELETE: データを削除 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals/123)'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('DELETE'),
     },
     createMethodTool('DELETE'),
@@ -615,12 +649,12 @@ export function generateClientModeTool(server: McpServer): void {
     {
       title: 'freee API PATCH リクエスト',
       description: `freee API PATCH: データを部分更新 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals/123)'),
         body: coercibleRecord('リクエストボディ'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('PATCH'),
     },
     createMethodTool('PATCH'),
@@ -634,7 +668,7 @@ export function generateClientModeTool(server: McpServer): void {
       description:
         `freee API GET 一括: データをまとめて取得 (最大${BULK_GET_MAX_REQUESTS}件、部分成功あり)。` +
         `ID一覧から詳細をまとめて取得する場合などに使う。バイナリ(PDF等)は対象外 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         requests: coercibleArray(
           z
             .array(
@@ -659,7 +693,7 @@ export function generateClientModeTool(server: McpServer): void {
           .boolean()
           .optional()
           .describe('失敗時に未実行分を中止するか (既定: false)'),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('GET'),
     },
     (
@@ -684,7 +718,7 @@ export function generateClientModeTool(server: McpServer): void {
       description:
         `freee API POST/PUT/PATCH/DELETE 一括: データをまとめて作成・更新・削除 (最大${BULK_WRITE_MAX_REQUESTS}件)。` +
         `既定は直列実行・失敗時に残りを中止 (${SKILL_HINT})`,
-      inputSchema: {
+      inputSchema: z.object({
         requests: coercibleArray(
           z
             .array(
@@ -708,7 +742,7 @@ export function generateClientModeTool(server: McpServer): void {
           .optional()
           .describe(`同時実行数 (既定: ${BULK_WRITE_DEFAULT_CONCURRENCY} = 直列)`),
         stop_on_error: z.boolean().optional().describe('失敗時に未実行分を中止するか (既定: true)'),
-      },
+      }),
       annotations: getHttpMethodToolAnnotations('POST'),
     },
     createBulkTool('freee_api_bulk_write', {

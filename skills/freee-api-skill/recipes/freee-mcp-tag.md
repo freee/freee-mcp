@@ -2,6 +2,8 @@
 
 freee-mcp 経由で作成したデータを識別するため、メモタグ「freee-mcp」を付与する手順。
 
+タグはユーザーの freee 上のデータに残り、Web 画面にも表示される。書き込み前の確認で作成内容を示すときに、メモタグ「freee-mcp」を付与することもユーザーに伝える。タグが存在せず新しく作成する場合は、そのこともあわせて伝える。
+
 ## 手順
 
 1. `GET /api/1/tags` でメモタグ一覧を取得し、`name` が `freee-mcp` のタグのIDを探す
@@ -34,7 +36,7 @@ freee_api_post {
 ## 各APIでの指定箇所
 
 - 取引 (deals): `details[].tag_ids`
-- 経費申請 (expense_applications): `tag_ids`
+- 経費精算 (expense_applications): `tag_ids`
 - 振替伝票 (manual_journals): `details[].tag_ids`
 - 支払依頼 (payment_requests): `payment_request_lines[].tag_ids`
 - 請求書・見積書・納品書・領収書・発注書 (invoice): `lines[].tag_ids`

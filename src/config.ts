@@ -268,7 +268,7 @@ const VALID_LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 's
 /** Optional env var that, when set, must coerce to a positive integer. */
 function positiveIntEnv(name: string) {
   const message = `${name} must be a positive integer.`;
-  return z.coerce.number({ invalid_type_error: message }).int(message).positive(message).optional();
+  return z.coerce.number({ error: message }).int(message).positive(message).optional();
 }
 
 /**
@@ -277,20 +277,20 @@ function positiveIntEnv(name: string) {
  */
 const RemoteServerEnvSchema = z.object({
   ISSUER_URL: z
-    .string({ required_error: 'ISSUER_URL is required for serve mode.' })
+    .string({ error: 'ISSUER_URL is required for serve mode.' })
     .min(1, 'ISSUER_URL is required for serve mode.')
     .url('ISSUER_URL must be a valid URL.'),
   JWT_SECRET: z
-    .string({ required_error: 'JWT_SECRET is required for serve mode.' })
+    .string({ error: 'JWT_SECRET is required for serve mode.' })
     .min(
       32,
       'JWT_SECRET must be at least 32 characters. Use a cryptographically random value: openssl rand -hex 32',
     ),
   FREEE_CLIENT_ID: z
-    .string({ required_error: 'FREEE_CLIENT_ID is required for serve mode.' })
+    .string({ error: 'FREEE_CLIENT_ID is required for serve mode.' })
     .min(1, 'FREEE_CLIENT_ID is required for serve mode.'),
   FREEE_CLIENT_SECRET: z
-    .string({ required_error: 'FREEE_CLIENT_SECRET is required for serve mode.' })
+    .string({ error: 'FREEE_CLIENT_SECRET is required for serve mode.' })
     .min(1, 'FREEE_CLIENT_SECRET is required for serve mode.'),
   PORT: z.string().optional(),
   FREEE_AUTHORIZATION_ENDPOINT: z

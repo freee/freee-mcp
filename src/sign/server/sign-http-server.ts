@@ -1,12 +1,13 @@
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Request, Response } from 'express';
 import { RedisClientStore } from '../../server/client-store.js';
 import { makeErrorChain, serializeErrorChain } from '../../server/error-serializer.js';
 import { RedisUnavailableError } from '../../server/errors.js';
 import { createLivenessHandler, createReadinessHandler } from '../../server/health-endpoints.js';
 import { initLogger } from '../../server/logger.js';
+import { createMcpNodeHandler, rejectNonPostMcpRequest } from '../../server/mcp-node-handler.js';
 import { OAuthStateStore } from '../../server/oauth-store.js';
 import { getCurrentRecorder } from '../../server/request-context.js';
+import { TRUST_PROXY } from '../../server/trust-proxy.js';
 import { initUserAgentTransportMode } from '../../server/user-agent.js';
 import type { Redis } from '../../storage/redis-client.js';
 import { closeRedisClient, getRedisClient } from '../../storage/redis-client.js';
@@ -104,8 +105,8 @@ export async function startSignHttpServer(options?: {
   // Dynamic import of express (only loaded in serve mode)
   const express = (await import('express')).default;
   const app = express();
-  // Trust first proxy (required for express-rate-limit behind reverse proxy / tunnel)
-  app.set('trust proxy', 1);
+  // Resolve req.ip to the client address behind the proxies (used by rate limiting and logs)
+  app.set('trust proxy', TRUST_PROXY);
 
   // --- Tracing middleware (must be first to wrap entire request lifecycle) ---
   app.use(createTracingMiddleware());
@@ -226,7 +227,9 @@ export async function startSignHttpServer(options?: {
     resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
   });
 
-  // MCP endpoint handler (stateless: each request creates a fresh transport)
+  // MCP endpoint handler (both protocol eras, stateless; see mcp-node-handler.ts).
+  const mcpHttpHandler = createMcpNodeHandler(() => createSignMcpServer({ remote: true }));
+
   async function handleMcpRequest(req: Request, res: Response): Promise<void> {
     const sessionId = req.headers['mcp-session-id'] as string | undefined;
 
@@ -249,21 +252,7 @@ export async function startSignHttpServer(options?: {
       return;
     }
 
-    // Create a fresh transport for each request (stateless)
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: undefined,
-    });
-
-    const mcpServer = createSignMcpServer({ remote: true });
-    await mcpServer.connect(transport);
-
-    // Clean up transport when the HTTP response finishes (normal completion or client disconnect).
-    // Cannot use a finally block here because handleRequest resolves before SSE streaming completes.
-    res.on('close', () => {
-      transport.close().catch(() => {});
-    });
-
-    await transport.handleRequest(req, res);
+    await mcpHttpHandler(req, res);
   }
 
   function mcpHandler(req: Request, res: Response): void {
@@ -281,9 +270,9 @@ export async function startSignHttpServer(options?: {
   }
 
   app.post('/mcp', bearerAuth, mcpHandler);
-  app.get('/mcp', bearerAuth, mcpHandler);
-
-  app.delete('/mcp', bearerAuth, mcpHandler);
+  // Stateless: no standalone SSE stream (GET) and no session to delete (DELETE).
+  app.get('/mcp', bearerAuth, rejectNonPostMcpRequest);
+  app.delete('/mcp', bearerAuth, rejectNonPostMcpRequest);
 
   // Express error handler (must be after all routes)
   app.use((err: unknown, _req: Request, res: Response, next: (err?: unknown) => void) => {
