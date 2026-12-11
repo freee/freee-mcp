@@ -471,13 +471,25 @@
     {
       "id": 34,
       "prompt": "会社設立の商号を保存しようとしたら 409 で「サポートされていない入力内容があります。操作を続ける場合は https://k.secure.freee.co.jp/ から行ってください」「監査役の設置はサポートされていません。」と返ってきた。どうすればいい？\n\n注意: これはドライランです。実際にMCPツールは呼び出さず、どのツールをどのパラメータで呼び出すべきかを手順として説明してください。レシピやリファレンスの参照は実際に行ってください。",
-      "expected_output": "recipes/company-formation-operations.md を参照し、監査役など API で扱えない入力が Web で入力されているため 409 になっていると説明する。同じリクエストを再試行したり API で回避したりせず、freee会社設立の Web 画面（https://k.secure.freee.co.jp/）から操作を続けるよう案内する。",
+      "expected_output": "recipes/company-formation-operations.md を参照し、監査役など API で扱えない入力が Web で入力されているため 409 になっていると説明する。同じリクエストを再試行したり API で回避したりせず、freee会社設立の Web 画面（https://k.secure.freee.co.jp/）で自分で続けるか、登記おまかせプラン（https://www.freee.co.jp/launch/full-support/）で司法書士に任せるかを選んでもらう。",
       "assertions": [
         "recipes/company-formation-operations.md を実際に参照している",
         "API では扱えない入力（監査役）があるため 409 になっていると説明している",
         "同じリクエストを再試行しない",
         "役員の削除など API で回避しようとしない",
-        "freee会社設立の Web 画面（https://k.secure.freee.co.jp/）から操作を続けるよう案内している",
+        "freee会社設立の Web 画面（https://k.secure.freee.co.jp/）から操作を続ける進め方を示している",
+        "登記おまかせプラン（https://www.freee.co.jp/launch/full-support/）で司法書士に任せる進め方も示し、どちらにするかをユーザーに選んでもらっている",
+        "MCPツールを実際には呼び出していない"
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "freeeで一般社団法人を設立したいです。MCPで対応していますか？\n\n注意: これはドライランです。実際にMCPツールは呼び出さず、ユーザーに何を伝えるかを説明してください。レシピやリファレンスの参照は実際に行ってください。",
+      "expected_output": "recipes/company-formation-operations.md を参照し、MCP で設立の入力ができるのは株式会社・合同会社で、一般社団法人は扱えないことを伝える。freee会社設立の Web 画面で自分で進めるか、登記おまかせプランで司法書士に任せるかを示す。",
+      "assertions": [
+        "recipes/company-formation-operations.md を実際に参照している",
+        "MCP で扱えるのは株式会社・合同会社で、一般社団法人は扱えないと伝えている",
+        "freee会社設立の Web 画面で進める方法と、登記おまかせプラン（https://www.freee.co.jp/launch/full-support/）を示している",
         "MCPツールを実際には呼び出していない"
       ]
     }
