@@ -24,6 +24,7 @@ import { FreeeOAuthProvider } from './oauth-provider.js';
 import { OAuthStateStore } from './oauth-store.js';
 import { createOpenAIAppsChallengeHandler } from './openai-apps-challenge.js';
 import { getCurrentRecorder } from './request-context.js';
+import { HELMET_OPTIONS } from './security-headers.js';
 import { TRUST_PROXY } from './trust-proxy.js';
 import { initUserAgentTransportMode } from './user-agent.js';
 
@@ -148,13 +149,7 @@ export async function startHttpServer(options?: {
 
   // Security headers (helmet)
   const helmet = (await import('helmet')).default;
-  app.use(
-    helmet({
-      hsts: { maxAge: 31536000, preload: true },
-      contentSecurityPolicy: { directives: { defaultSrc: ["'none'"] } },
-      frameguard: { action: 'deny' },
-    }),
-  );
+  app.use(helmet(HELMET_OPTIONS));
 
   // CORS
   const cors = (await import('cors')).default;
