@@ -90,19 +90,19 @@
 
 ## pm - freee工数管理
 
-- pm-misc.md L3-22 — DailyAttendances
-- pm-misc.md L24-62 — LaborBudgets
-- pm-misc.md L64-79 — Partners
-- pm-misc.md L81-100 — People
-- pm-misc.md L102-117 — ProjectTagGroups
-- pm-projects.md — Projects
-- pm-misc.md L119-134 — SalesOrderStatuses
-- pm-misc.md L136-151 — Teams
-- pm-misc.md L153-168 — UnitCosts
-- pm-misc.md L170-181 — ログインユーザー
-- pm-misc.md L183-205 — 工数入力可能なプロジェクト
-- pm-misc.md L207-222 — WorkloadTagGroups
-- pm-misc.md L224-315 — Workloads
+- pm-misc.md L3-24 — 勤怠
+- pm-misc.md L26-66 — 人件費予算
+- pm-misc.md L68-85 — 取引先
+- pm-misc.md L87-108 — 従業員
+- pm-misc.md L110-127 — プロジェクトタググループ
+- pm-projects.md — プロジェクト
+- pm-misc.md L129-146 — 受注ステータス
+- pm-misc.md L148-165 — チーム
+- pm-misc.md L167-184 — 従業員単価マスタ
+- pm-misc.md L186-197 — ログインユーザー
+- pm-misc.md L199-221 — 工数入力可能なプロジェクト
+- pm-misc.md L223-240 — 工数タググループ
+- pm-misc.md L242-335 — 工数
 
 ## sm - freee販売
 
