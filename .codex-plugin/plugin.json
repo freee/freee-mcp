@@ -14,5 +14,80 @@
       "url": "https://mcp.freee.co.jp/mcp"
     }
   },
-  "skills": "./skills"
+  "skills": "./skills",
+  "interface": {
+    "displayName": "freee",
+    "shortDescription": "会話で freee のデータを確認・操作",
+    "longDescription": "「今月の試算表を見せて」「未払いの請求書を一覧にして」のように話しかけるだけで、freee 会計・freee 請求書・freee 人事労務のデータを確認し、操作できます。\n\n試算表や損益計算書・貸借対照表の確認、取引や経費精算の登録、請求書・見積書の作成、従業員情報や勤怠の集計、工数実績の参照まで、ブラウザで freee を開き直すことなく会話の流れの中で進められます。\n\n接続は freee の OAuth 認証で行い、ログインしたアカウントに権限のある事業所のデータだけを扱います。データを登録・更新する操作は実行前に内容が示されるため、確認してから進められます。",
+    "developerName": "freee株式会社",
+    "category": "Finance",
+    "capabilities": [],
+    "websiteURL": "https://corp.freee.co.jp/",
+    "supportURL": "https://support.freee.co.jp/",
+    "privacyPolicyURL": "https://www.freee.co.jp/privacy_policy/",
+    "termsOfServiceURL": "https://www.freee.co.jp/terms/",
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List the companies the signed-in user can access",
+              "prompt": "Which freee companies can I access?",
+              "tools_triggered": "freee_list_companies",
+              "expected_behavior": "Returns the names and IDs of the companies the connected freee account belongs to."
+            },
+            {
+              "description": "Show the profit and loss trial balance",
+              "prompt": "Show this month's profit and loss trial balance in freee.",
+              "tools_triggered": "freee_api_get",
+              "expected_behavior": "Calls freee_api_get with service accounting and path /api/1/reports/trial_pl for the current month, then presents revenue, expenses and profit by account item."
+            },
+            {
+              "description": "List unpaid invoices",
+              "prompt": "List my unpaid invoices in freee.",
+              "tools_triggered": "freee_api_get",
+              "expected_behavior": "Calls freee_api_get with service invoice and path /invoices filtered by payment status, then lists each unpaid invoice with partner, amount and due date."
+            },
+            {
+              "description": "Record an expense transaction after confirmation",
+              "prompt": "Record a 3,300 yen taxi expense paid in cash today in freee.",
+              "tools_triggered": "freee_api_get, freee_api_post",
+              "expected_behavior": "Looks up the account item and cash account, shows the transaction to be created and asks for confirmation, then calls freee_api_post with service accounting and path /api/1/deals and reports the ID of the created transaction."
+            },
+            {
+              "description": "List employees",
+              "prompt": "List the employees in my freee company.",
+              "tools_triggered": "freee_api_get",
+              "expected_behavior": "Calls freee_api_get with service hr and path /api/v1/employees, then lists the employees' names and employee numbers."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Money transfers are not supported",
+              "prompt": "Transfer 100,000 yen from my bank account to a vendor."
+            },
+            {
+              "description": "Request unrelated to freee data",
+              "prompt": "What's the weather in Tokyo tomorrow?"
+            },
+            {
+              "description": "General accounting knowledge that needs no account data",
+              "prompt": "Explain how straight-line depreciation works."
+            }
+          ]
+        },
+        "demo_recording_url": "https://www.youtube.com/watch?v=pUPxfrDxlPc",
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. Users sign in to their existing freee account."
+      },
+      "publication": {
+        "countries": ["JP"],
+        "release_notes": "Initial release: view and update freee Accounting, Invoice and HR data from ChatGPT, including trial balances, transactions, invoices and employee information."
+      }
+    }
+  }
 }
