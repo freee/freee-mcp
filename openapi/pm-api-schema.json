@@ -12,8 +12,52 @@
       "description": "ログインユーザー"
     },
     {
+      "name": "Projects",
+      "description": "プロジェクト"
+    },
+    {
+      "name": "UnitCosts",
+      "description": "従業員単価マスタ"
+    },
+    {
+      "name": "People",
+      "description": "従業員"
+    },
+    {
+      "name": "Partners",
+      "description": "取引先"
+    },
+    {
+      "name": "Workloads",
+      "description": "工数"
+    },
+    {
       "name": "WorkloadAvailableProjects",
       "description": "工数入力可能なプロジェクト"
+    },
+    {
+      "name": "Teams",
+      "description": "チーム"
+    },
+    {
+      "name": "LaborBudgets",
+      "description": "人件費予算"
+    },
+    {
+      "name": "WorkloadTagGroups",
+      "description": "工数タググループ"
+    },
+    {
+      "name": "SalesOrderStatuses",
+      "description": "受注ステータス"
+    },
+    {
+      "name": "ProjectTagGroups",
+      "description": "プロジェクトタググループ"
+    },
+    {
+      "name": "DailyAttendances",
+      "description": "勤怠"
     }
   ],
   "servers": [
@@ -286,6 +330,7 @@
         }
       },
       "get": {
+        "operationId": "/projects/index",
         "summary": "プロジェクト一覧の取得",
         "description": "この事業所のプロジェクトの一覧情報を返します。 運用ステータス、マネージャー、発注先、発注元で絞り込みできます。",
         "tags": [
@@ -463,6 +508,7 @@
     },
     "/projects/{id}": {
       "get": {
+        "operationId": "/projects/show",
         "summary": "プロジェクト詳細の取得",
         "description": "IDに該当するプロジェクトの詳細情報を返します。",
         "tags": [
@@ -720,6 +766,7 @@
     },
     "/people": {
       "get": {
+        "operationId": "/people/index",
         "summary": "従業員一覧の取得",
         "description": "このリクエストで指定したIDの事業所の従業員一覧を返します。 権限・ステータス・従業員IDで取得する情報を絞り込むことができます。",
         "tags": [
@@ -1005,6 +1052,7 @@
         }
       },
       "get": {
+        "operationId": "/workloads/index",
         "summary": "工数詳細の取得",
         "description": "取得対象の従業員の工数実績の詳細を返します。 取得対象従業員と年月の取得範囲で絞り込みできます。",
         "tags": [
@@ -1359,6 +1407,7 @@
     },
     "/workload_summaries": {
       "get": {
+        "operationId": "/workload_summaries/index",
         "summary": "工数実績の取得",
         "description": "取得対象の従業員の工数実績のサマリを返します。 取得対象従業員と年月の取得範囲で絞り込みできます。",
         "tags": [

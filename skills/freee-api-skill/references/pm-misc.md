@@ -2,6 +2,8 @@
 
 # DailyAttendances
 
+勤怠
+
 ## PUT /daily_attendances/bulk — 勤怠情報の一括登録・更新
 
 外部勤怠データを工数管理に取り込み、工数照合に必要な日単位の勤怠情報を登録・更新します。対象従業員の勤怠連携設定が「Public API」になっていない場合はエラーになります。
@@ -22,6 +24,8 @@
 - daily_attendances*: array[object] - 登録・更新された勤怠情報
 
 # LaborBudgets
+
+人件費予算
 
 ## GET /labor_budgets — 人件費予算一覧の取得
 
@@ -63,6 +67,8 @@
 
 # Partners
 
+取引先
+
 ## GET /partners — 取引先の一覧取得
 
 登録されている取引先の一覧を返します。
@@ -79,6 +85,8 @@
 - meta*: object - ページネーションのメタ情報
 
 # People
+
+従業員
 
 ## GET /people — 従業員一覧の取得
 
@@ -101,6 +109,8 @@
 
 # ProjectTagGroups
 
+プロジェクトタググループ
+
 ## GET /project_tag_groups — プロジェクトタググループの取得
 
 事業所のプロジェクトタググループと、その配下に属するプロジェクトタグの一覧を取得します。
@@ -117,6 +127,8 @@
 - meta*: object - ページネーションのメタ情報
 
 # SalesOrderStatuses
+
+受注ステータス
 
 ## GET /sales_order_statuses — 受注ステータスの取得
 
@@ -135,6 +147,8 @@
 
 # Teams
 
+チーム
+
 ## GET /teams — チームの一覧取得
 
 登録されているチームの一覧を返します。
@@ -151,6 +165,8 @@
 - meta*: object - ページネーションのメタ情報
 
 # UnitCosts
+
+従業員単価マスタ
 
 ## GET /unit_costs — 従業員単価マスタの取得
 
@@ -206,6 +222,8 @@
 
 # WorkloadTagGroups
 
+工数タググループ
+
 ## GET /workload_tag_groups — 工数タグの取得
 
 事業所の工数タググループと、その配下に属する工数タグの一覧を取得します。
@@ -222,6 +240,8 @@
 - meta*: object - ページネーションのメタ情報
 
 # Workloads
+
+工数
 
 ## POST /workloads — 工数登録
 
