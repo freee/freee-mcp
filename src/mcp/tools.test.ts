@@ -646,7 +646,8 @@ describe('tools', () => {
         const secondCall = tokenStore.setCurrentCompany.mock.calls[1];
         expect(secondCall[2]).toBeUndefined();
         expect(secondCall[4]).toBe('Account DBA');
-        expect(result.content[0].text).toContain('[display_name: Account DBA]');
+        // The account API has no official name, so only the display name is shown
+        expect(result.content[0].text).toBe('事業所を設定: Account DBA (ID: 12345)');
       });
 
       it('skips lookup when the cache already has a name', async () => {

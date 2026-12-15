@@ -22,7 +22,7 @@ import type { AuthExtra, TokenContext } from '../storage/context.js';
 import { extractTokenContext, resolveCompanyId } from '../storage/context.js';
 import { registerTracedTool } from '../telemetry/tool-tracer.js';
 import { createTextResponse, formatErrorMessage } from '../utils/error.js';
-import { formatCompanyName } from '../utils/format-company.js';
+import { formatCompanyLabel, formatCompanyName } from '../utils/format-company.js';
 
 const CompaniesLookupSchema = z.object({
   companies: z
@@ -148,7 +148,8 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
         return createTextResponse(
           `現在のユーザー情報:\n` +
             `会社ID: ${companyId}\n` +
-            `会社名: ${formatCompanyName(companyInfo?.name)}\n` +
+            // Omit the official name when it is missing, as the other current-company tools do
+            (companyInfo?.name?.trim() ? `会社名: ${formatCompanyName(companyInfo.name)}\n` : '') +
             `事業所表示名: ${formatCompanyName(companyInfo?.display_name)}\n` +
             `ユーザー詳細:\n${JSON.stringify(userInfo, null, 2)}`,
         );
@@ -388,8 +389,7 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
           duration_ms: Date.now() - toolStart,
         });
         return createTextResponse(
-          `事業所を設定: ${formatCompanyName(companyInfo?.name)} (ID: ${company_id})` +
-            ` [display_name: ${formatCompanyName(companyInfo?.display_name)}]`,
+          `事業所を設定: ${formatCompanyLabel(companyInfo?.name, companyInfo?.display_name, `ID: ${company_id}`)}`,
         );
       } catch (error) {
         recorder?.recordToolCall({
@@ -432,8 +432,7 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
         }
 
         return createTextResponse(
-          `事業所: ${formatCompanyName(companyInfo.name)} (ID: ${companyInfo.id})` +
-            ` [display_name: ${formatCompanyName(companyInfo.display_name)}]`,
+          `事業所: ${formatCompanyLabel(companyInfo.name, companyInfo.display_name, `ID: ${companyInfo.id}`)}`,
         );
       } catch (error) {
         recorder?.recordToolCall({
