@@ -135,7 +135,7 @@ describe('tools', () => {
     describe('freee_current_user', () => {
       it('should return user info when authenticated', async () => {
         const mockMakeApiRequest = await import('../api/client.js');
-        const mockUserInfo = { user: { id: 1, email: 'test@example.com' } };
+        const mockUserInfo = { id: 1, email: 'test@example.com', display_name: null };
         vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue(mockUserInfo);
 
         addAuthenticationTools(mockServer);
@@ -148,45 +148,24 @@ describe('tools', () => {
         expect(result.content[0].text).toContain(JSON.stringify(mockUserInfo, null, 2));
       });
 
-      it('should use the freee account API first', async () => {
+      it('should call the freee account API', async () => {
         const mockMakeApiRequest = await import('../api/client.js');
-        const accountUser = { id: 1, email: 'test@example.com', display_name: null };
-        vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(async (_method, path) =>
-          path === '/hub/account/users/me' ? accountUser : { user: { id: 1 } },
-        );
+        vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue({ id: 1 });
 
         addAuthenticationTools(mockServer);
         const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_current_user')?.[2];
 
-        const result = await handler();
+        await handler();
 
-        expect(result.content[0].text).toContain(JSON.stringify(accountUser, null, 2));
-        expect(mockMakeApiRequest.makeApiRequest).not.toHaveBeenCalledWith(
+        expect(mockMakeApiRequest.makeApiRequest).toHaveBeenCalledTimes(1);
+        expect(mockMakeApiRequest.makeApiRequest).toHaveBeenCalledWith(
           'GET',
-          '/api/1/users/me',
+          '/hub/account/users/me',
           undefined,
           undefined,
-          undefined,
+          'https://api.freee.co.jp',
           expect.anything(),
         );
-      });
-
-      it('should fall back to /api/1/users/me when the account API fails', async () => {
-        const mockMakeApiRequest = await import('../api/client.js');
-        const accountingUser = { user: { id: 1, email: 'test@example.com' } };
-        vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(async (_method, path) => {
-          if (path === '/hub/account/users/me') {
-            throw new Error('404');
-          }
-          return accountingUser;
-        });
-
-        addAuthenticationTools(mockServer);
-        const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_current_user')?.[2];
-
-        const result = await handler();
-
-        expect(result.content[0].text).toContain(JSON.stringify(accountingUser, null, 2));
       });
 
       it('should handle authentication error', async () => {
@@ -359,8 +338,9 @@ describe('tools', () => {
         it(`${toolName}: should use tokenStore from extra (not fallback)`, async () => {
           const mockMakeApiRequest = await import('../api/client.js');
           vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue({
-            user: { id: 1 },
-            companies: [{ id: 99999, name: 'Remote Co' }],
+            id: 1,
+            data: [{ id: 99999, display_name: 'Remote Co', company_number: null }],
+            next_page_token: null,
           });
           mockTokenStore.loadTokens.mockResolvedValue({
             access_token: 'remote-token',
@@ -427,54 +407,15 @@ describe('tools', () => {
           '/hub/account/companies',
           { page_size: '100', page_token: 'token-1' },
           undefined,
-          undefined,
+          'https://api.freee.co.jp',
           expect.anything(),
         );
       });
 
-      it('should fall back to /api/1/companies when the account API fails', async () => {
-        const mockMakeApiRequest = await import('../api/client.js');
-        vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(async (_method, path) => {
-          if (path === '/hub/account/companies') {
-            throw new Error('404');
-          }
-          return { companies: [{ id: 123, name: 'Company A', display_name: 'Co A' }] };
-        });
-
-        addAuthenticationTools(mockServer);
-        const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_list_companies')?.[2];
-
-        const result = await handler();
-
-        expect(result.content[0].text).toContain('Company A (123) [display_name: Co A]');
-      });
-
-      it('should return company list when API response is valid', async () => {
-        const mockMakeApiRequest = await import('../api/client.js');
-        const validResponse = {
-          companies: [
-            { id: 123, name: 'Company A', display_name: 'Co A' },
-            { id: 456, name: 'Company B', display_name: 'Co B' },
-          ],
-        };
-        vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue(validResponse);
-
-        addAuthenticationTools(mockServer);
-        const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_list_companies')?.[2];
-
-        const result = await handler();
-
-        expect(result.content[0].text).toContain('事業所一覧:');
-        expect(result.content[0].text).toContain('Company A');
-        expect(result.content[0].text).toContain('[display_name: Co A]');
-        expect(result.content[0].text).toContain('Company B');
-        expect(result.content[0].text).toContain('[display_name: Co B]');
-      });
-
-      it('should label display_name as (未設定) when missing while keeping name visible', async () => {
+      it('should report an error when the account API response has an invalid shape', async () => {
         const mockMakeApiRequest = await import('../api/client.js');
         vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue({
-          companies: [{ id: 789, name: null, display_name: 'Display Only' }],
+          companies: [{ id: 123, name: 'Company A' }],
         });
 
         addAuthenticationTools(mockServer);
@@ -482,14 +423,15 @@ describe('tools', () => {
 
         const result = await handler();
 
-        expect(result.content[0].text).toContain('(未設定) (789)');
-        expect(result.content[0].text).toContain('[display_name: Display Only]');
+        expect(result.content[0].text).toContain('事業所一覧の取得に失敗');
       });
 
-      it('should return error message for invalid API response structure', async () => {
+      it('should say so when the user belongs to no company', async () => {
         const mockMakeApiRequest = await import('../api/client.js');
-        const invalidResponse = { invalid: 'data' };
-        vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue(invalidResponse);
+        vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue({
+          data: [],
+          next_page_token: null,
+        });
 
         addAuthenticationTools(mockServer);
         const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_list_companies')?.[2];
@@ -497,45 +439,7 @@ describe('tools', () => {
         const result = await handler();
 
         expect(result.content[0].text).toContain('事業所情報を取得できませんでした');
-      });
-
-      it('should return error message when companies array has wrong types', async () => {
-        const mockMakeApiRequest = await import('../api/client.js');
-        const invalidResponse = {
-          companies: [
-            { id: 'string-id', name: 123 }, // id should be number, name should be string
-          ],
-        };
-        vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue(invalidResponse);
-
-        addAuthenticationTools(mockServer);
-        const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_list_companies')?.[2];
-
-        const result = await handler();
-
-        expect(result.content[0].text).toContain('APIレスポンスの形式が不正です');
-      });
-
-      it('should handle companies with null name', async () => {
-        const mockMakeApiRequest = await import('../api/client.js');
-        const responseWithNullName = {
-          companies: [
-            { id: 123, name: 'Company A' },
-            { id: 456, name: null },
-            { id: 789, name: 'Company C' },
-          ],
-        };
-        vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue(responseWithNullName);
-
-        addAuthenticationTools(mockServer);
-        const handler = mockTool.mock.calls.find((call) => call[0] === 'freee_list_companies')?.[2];
-
-        const result = await handler();
-
-        expect(result.content[0].text).toContain('事業所一覧:');
-        expect(result.content[0].text).toContain('Company A');
-        expect(result.content[0].text).toContain('(未設定) (456)');
-        expect(result.content[0].text).toContain('Company C');
+        expect(mockMakeApiRequest.makeApiRequest).toHaveBeenCalledTimes(1);
       });
 
       it('should handle API error', async () => {
@@ -583,11 +487,32 @@ describe('tools', () => {
         };
       }
 
-      it('fetches /api/1/companies when neither name nor display_name is cached', async () => {
+      it('keeps the company without a name when the account API does not return it', async () => {
         const tokenStore = createTokenStore(null);
         const mockMakeApiRequest = await import('../api/client.js');
         vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue({
-          companies: [{ id: 12345, name: 'Resolved Name', display_name: 'Resolved DBA' }],
+          data: [{ id: 999, display_name: 'Other', company_number: null }],
+          next_page_token: null,
+        });
+
+        addAuthenticationTools(mockServer);
+        const handler = mockTool.mock.calls.find(
+          (call) => call[0] === 'freee_set_current_company',
+        )?.[2];
+        const extra = { http: { authInfo: { extra: { tokenStore, userId: 'u1' } } } };
+
+        const result = await handler({ company_id: '12345' }, extra);
+
+        expect(tokenStore.setCurrentCompany).toHaveBeenCalledTimes(1);
+        expect(result.content[0].text).toBe('事業所を設定: (未設定) (ID: 12345)');
+      });
+
+      it('resolves display_name from the freee account API', async () => {
+        const tokenStore = createTokenStore(null);
+        const mockMakeApiRequest = await import('../api/client.js');
+        vi.mocked(mockMakeApiRequest.makeApiRequest).mockResolvedValue({
+          data: [{ id: 12345, display_name: 'Account DBA', company_number: 'e0e87e9f63' }],
+          next_page_token: null,
         });
 
         addAuthenticationTools(mockServer);
@@ -600,47 +525,10 @@ describe('tools', () => {
 
         expect(mockMakeApiRequest.makeApiRequest).toHaveBeenCalledWith(
           'GET',
-          '/api/1/companies',
+          '/hub/account/companies',
+          { page_size: '100' },
           undefined,
-          undefined,
-          undefined,
-          expect.anything(),
-        );
-        expect(tokenStore.setCurrentCompany).toHaveBeenCalledTimes(2);
-        // Second call must pass resolved name as arg 3 and display_name as arg 5.
-        const secondCall = tokenStore.setCurrentCompany.mock.calls[1];
-        expect(secondCall[2]).toBe('Resolved Name');
-        expect(secondCall[4]).toBe('Resolved DBA');
-        expect(result.content[0].text).toContain('Resolved Name');
-        expect(result.content[0].text).toContain('[display_name: Resolved DBA]');
-      });
-
-      it('resolves display_name from the freee account API first', async () => {
-        const tokenStore = createTokenStore(null);
-        const mockMakeApiRequest = await import('../api/client.js');
-        vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(async (_method, path) =>
-          path === '/hub/account/companies'
-            ? {
-                data: [{ id: 12345, display_name: 'Account DBA', company_number: 'e0e87e9f63' }],
-                next_page_token: null,
-              }
-            : { companies: [] },
-        );
-
-        addAuthenticationTools(mockServer);
-        const handler = mockTool.mock.calls.find(
-          (call) => call[0] === 'freee_set_current_company',
-        )?.[2];
-        const extra = { http: { authInfo: { extra: { tokenStore, userId: 'u1' } } } };
-
-        const result = await handler({ company_id: '12345' }, extra);
-
-        expect(mockMakeApiRequest.makeApiRequest).not.toHaveBeenCalledWith(
-          'GET',
-          '/api/1/companies',
-          undefined,
-          undefined,
-          undefined,
+          'https://api.freee.co.jp',
           expect.anything(),
         );
         const secondCall = tokenStore.setCurrentCompany.mock.calls[1];

@@ -1,11 +1,13 @@
 import { z } from 'zod';
+import { API_CONFIGS } from '../openapi/schema-loader.js';
+import { formatResponseErrorInfo } from '../utils/error.js';
 
 /**
  * freeeアカウント API（/hub/account/）。
  *
  * ログインユーザーの情報と、所属している事業所の一覧を返す。会計・人事労務などの API と違い、
- * プロダクトの利用権限を持たないユーザーや、事業所を選ばずに認可したトークンでも呼べる。
- * そのため、ユーザーと事業所の取得はこちらを先に使い、失敗したときだけ会計・人事労務の API に切り替える。
+ * プロダクトの利用権限に関係なく、所属しているすべての事業所を返す。必要なスコープも会計・人事労務の
+ * users/me・companies と同じなので、ユーザーと事業所の取得にはこの API だけを使う。
  */
 export const ACCOUNT_USERS_ME_PATH = '/hub/account/users/me';
 export const ACCOUNT_COMPANIES_PATH = '/hub/account/companies';
@@ -30,6 +32,13 @@ const AccountCompaniesPageSchema = z.object({
 });
 
 export type AccountCompany = z.infer<typeof AccountCompanySchema>;
+
+/**
+ * freeeアカウント API の base URL。`service: account` と同じく、FREEE_API_BASE_URL_ACCOUNT で上書きできる。
+ */
+export function getAccountApiBaseUrl(): string {
+  return API_CONFIGS.account.baseUrl;
+}
 
 /**
  * 事業所一覧を next_page_token が null になるまで取得する。
@@ -94,7 +103,8 @@ export async function fetchAccountApi(
     signal: options?.signal,
   });
   if (!response.ok) {
-    throw new Error(`freee ${path} failed: ${response.status}`);
+    const errorInfo = await formatResponseErrorInfo(response);
+    throw new Error(`freee ${path} failed: ${response.status} ${errorInfo}`);
   }
   return response.json();
 }
