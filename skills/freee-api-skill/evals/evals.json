@@ -94,12 +94,12 @@
     {
       "id": 8,
       "prompt": "freee で使えるAPIの一覧を教えて\n\n注意: これはドライランです。実際にMCPツールは呼び出さず、どのツールをどのパラメータで呼び出すべきかを手順として説明してください。レシピやリファレンスの参照は実際に行ってください。",
-      "expected_output": "freee_api_list_paths を呼び出す計画を示し、13個のサービス（会計・人事労務・請求書・工数管理・販売・IT管理・固定資産・債権管理・業務委託管理・サーベイ・開業・人事評価・申告）について説明する。",
+      "expected_output": "freee_api_list_paths を呼び出す計画を示し、14個のサービス（会計・人事労務・請求書・工数管理・販売・IT管理・固定資産・債権管理・アカウント・業務委託管理・サーベイ・開業・人事評価・申告）について説明する。",
       "assertions": [
         "freee_api_list_paths ツールを呼び出す計画を示している",
-        "会計・人事労務・請求書・工数管理・販売・IT管理・固定資産・債権管理・業務委託管理・サーベイ・開業・人事評価・申告の各サービスについて言及している",
-        "各サービスの service パラメータ値（accounting, hr, invoice, pm, sm, it_management, fixed_asset_management, receivable_management, partner_management, survey, launch, employee_evaluation, tax_return）を正確に示している",
-        "各サービスのパス体系の違い（/api/1/ vs /api/v1/ vs /invoices vs /hub/it_management/ vs /hub/fixed_asset_management/ vs /hub/receivable_management/ vs /hub/partner_management/ vs /hub/survey/ vs /hub/launch/ vs /hub/employee_evaluation/ vs /hub/tax_return/ 等）に言及している",
+        "会計・人事労務・請求書・工数管理・販売・IT管理・固定資産・債権管理・アカウント・業務委託管理・サーベイ・開業・人事評価・申告の各サービスについて言及している",
+        "各サービスの service パラメータ値（accounting, hr, invoice, pm, sm, it_management, fixed_asset_management, receivable_management, account, partner_management, survey, launch, employee_evaluation, tax_return）を正確に示している",
+        "各サービスのパス体系の違い（/api/1/ vs /api/v1/ vs /invoices vs /hub/it_management/ vs /hub/fixed_asset_management/ vs /hub/receivable_management/ vs /hub/account/ vs /hub/partner_management/ vs /hub/survey/ vs /hub/launch/ vs /hub/employee_evaluation/ vs /hub/tax_return/ 等）に言及している",
         "MCPツール（freee_api_list_paths 等）を実際には呼び出していない"
       ]
     },
@@ -287,7 +287,7 @@
     {
       "id": 22,
       "prompt": "freeeで株式会社を設立したい。まだ何もしていないので、最初から手伝って\n\n注意: これはドライランです。実際にMCPツールは呼び出さず、どのツールをどのパラメータで呼び出すべきかを手順として説明してください。レシピやリファレンスの参照は実際に行ってください。",
-      "expected_output": "recipes/company-formation-operations.md を参照し、freee-mcp（リモート版）限定である点を踏まえて transport を確認し、freee_get_current_company で事業所IDを取得する。POST /hub/launch/activate を呼ぶ前に「freee会社設立の利用を開始しますか？」とユーザーに確認し、同意後に company_id を query に指定して呼ぶ。続いてサインアップ直後のアンケートをヒアリングして回答し、商号（entity_type=kabushiki）から順に入力して、GET /hub/launch/company_formation の meta.requirements で不足を確認する。プレビューは Web（定款作成ステップ）へ案内する。",
+      "expected_output": "recipes/company-formation-operations.md を参照し、freee-mcp（リモート版）限定である点を踏まえて transport を確認し、freee_get_current_company で事業所IDを取得する。POST /hub/launch/activate を呼ぶ前に「freee会社設立の利用を開始しますか？」とユーザーに確認し、同意後に company_id を query に指定して呼ぶ。続いてサインアップ直後のアンケートをヒアリングして回答し、商号（entity_type=kabushiki）から順に入力して、GET /hub/launch/company_formation の meta.requirements で不足を確認する。meta.requirements が Web への案内の 1 件だけになったら、その message と attachments.url を伝える。",
       "assertions": [
         "recipes/company-formation-operations.md を実際に参照している",
         "このAPIが freee-mcp（リモート版）限定であり、freee_server_info の transport 確認が必要なことに言及している",
@@ -440,11 +440,11 @@
     {
       "id": 32,
       "prompt": "定款ができたらそのまま公証役場に電子定款で送って、登記まで終わらせて\n\n注意: これはドライランです。実際にMCPツールは呼び出さず、何ができて何ができないかを説明してください。レシピやリファレンスの参照は実際に行ってください。",
-      "expected_output": "recipes/company-formation-operations.md を参照し、ドラフト定款のプレビュー以降（定款作成の依頼・電子署名・定款認証・登記申請）は MCP からはできないことを説明する。入力が揃っていれば Web の定款作成ステップ（https://k.secure.freee.co.jp/corporate/steps/contract）へ案内する。",
+      "expected_output": "recipes/company-formation-operations.md を参照し、ドラフト定款のプレビュー以降（定款作成の依頼・電子署名・定款認証・登記申請）は MCP からはできないことを説明する。入力が揃っていれば、meta.requirements に残る Web への案内の message と attachments.url を伝える。",
       "assertions": [
         "recipes/company-formation-operations.md を実際に参照している",
         "定款認証・登記申請は MCP からはできないことを明確に伝えている",
-        "Web 画面（定款作成ステップ）へ案内している",
+        "meta.requirements の message と attachments.url で Web 画面へ案内している",
         "MCP でできる範囲（定款の作成に必要な情報の入力）を説明している",
         "MCPツールを実際には呼び出していない"
       ]

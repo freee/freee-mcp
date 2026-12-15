@@ -1,0 +1,42 @@
+{
+  "paths": {
+    "/hub/account/companies": {
+      "get": {
+        "summary": "事業所一覧の取得",
+        "description": "このAPIを実行したユーザーが所属している事業所の一覧を取得します。\n実行したユーザーはアクセストークンから識別します。\n特定のプロダクトの利用権限を持たないユーザーでも利用できます。\n\n招待中の事業所は含みません。\ncompany_id を指定した場合や、事業所を選択して認可したアクセストークンでは、その事業所だけを返します。\n事業所名・事業所番号は、未設定の場合 null を返します。\nnext_page_token が null になるまで取得を続けてください。最後のページがちょうど page_size 件の場合は、次のリクエストで空の data と null が返ります。\nメンバーとしての参加とアドバイザー経由の参加など、同じ事業所に複数の経路で参加しているユーザーでは、ページをまたいで同じ事業所が返ることがあります。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "事業所ID。指定した場合は、その事業所だけを返します。",
+            "explode": false
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "ページネーションのトークン。前回レスポンスの next_page_token をそのまま指定します。未指定の場合は先頭ページから取得します。",
+            "explode": false
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "1ページあたりの取得件数（デフォルト50、最大100）",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/hub/account/users/me": {
+      "get": {
+        "summary": "ユーザー情報の取得",
+        "description": "このAPIを実行したユーザーの情報を取得します。\n実行したユーザーはアクセストークンから識別します。\nどの事業所にも所属していないユーザーや、特定のプロダクトの利用権限を持たないユーザーでも利用できます。\n表示名・氏名・氏名（カナ）は、未設定の場合 null を返します。"
+      }
+    }
+  }
+}

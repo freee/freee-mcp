@@ -63,7 +63,7 @@ tax_return_corporate
 
 ## GET /hub/tax_return/corporate/sheet/national/{tax_return_id}/{sheet_code} — 国税帳票取得
 
-指定した申告データの国税帳票を XML 形式 (application/xml) で取得します。 レスポンスの XML は e-Tax の申告データ (XTX) 形式に準拠します。 XML の各項目の仕様は [tax_return API v3 帳票項目マッピング](https://github.com/freee/freee-mcp/blob/main/skills/freee-api-skill/tax-return-references/index.md)で公開されている仕様書を参照してください。
+指定した申告データの国税帳票を XML 形式 (application/xml) で取得します。 レスポンスの XML は e-Tax の申告データ (XTX) 形式に準拠します。 ただし、欠損金の繰戻しによる還付請求書（sheet_code: 301001000）は電子申告に対応していないため、XTX ではなく独自形式の XML を返します。 XML の各項目の仕様は [tax_return API v3 帳票項目マッピング](https://github.com/freee/freee-mcp/blob/main/skills/freee-api-skill/tax-return-references/index.md)で公開されている仕様書を参照してください。
 
 ### パラメータ
 
@@ -75,7 +75,7 @@ tax_return_corporate
 
 帳票データ（XML形式）。
 国税・地方税・決算書の帳票を XML 形式 (application/xml) で返却します。
-XML は国税帳票が e-Tax、地方税帳票が eLTAX、決算書が e-Tax に提出する XBRL の各形式に準拠します。
+XML は国税帳票が e-Tax（欠損金の繰戻しによる還付請求書を除く）、地方税帳票が eLTAX、決算書が e-Tax に提出する XBRL の各形式に準拠します。
 レスポンス形式: `application/xml`（推奨）
 
 参考: 以下は互換性のためOpenAPIに残っている `application/json`（廃止予定）のschemaです。新しい処理ではXMLを利用してください。
@@ -104,7 +104,7 @@ XML は国税帳票が e-Tax、地方税帳票が eLTAX、決算書が e-Tax に
 
 帳票データ（XML形式）。
 国税・地方税・決算書の帳票を XML 形式 (application/xml) で返却します。
-XML は国税帳票が e-Tax、地方税帳票が eLTAX、決算書が e-Tax に提出する XBRL の各形式に準拠します。
+XML は国税帳票が e-Tax（欠損金の繰戻しによる還付請求書を除く）、地方税帳票が eLTAX、決算書が e-Tax に提出する XBRL の各形式に準拠します。
 レスポンス形式: `application/xml`（推奨）
 
 参考: 以下は互換性のためOpenAPIに残っている `application/json`（廃止予定）のschemaです。新しい処理ではXMLを利用してください。
@@ -115,7 +115,7 @@ XML は国税帳票が e-Tax、地方税帳票が eLTAX、決算書が e-Tax に
     - title*: string - 帳票タイトル
     - version*: integer(int32) - 帳票バージョン
     - prefecture_government_code*: string - 都道府県の自治体コード（例: 13000）
-    - city_government_code*: string - 市区町村の自治体コード（例: 13100）
+    - city_government_code*: string - 市区町村の自治体コード（例: 13109）
   - xtx*: object - XTX形式の帳票データ。style_idをキーとした構造
 
 ## GET /hub/tax_return/corporate/sheet/financial_statements/{tax_return_id}/{sheet_code} — 決算書取得
@@ -132,7 +132,7 @@ XML は国税帳票が e-Tax、地方税帳票が eLTAX、決算書が e-Tax に
 
 帳票データ（XML形式）。
 国税・地方税・決算書の帳票を XML 形式 (application/xml) で返却します。
-XML は国税帳票が e-Tax、地方税帳票が eLTAX、決算書が e-Tax に提出する XBRL の各形式に準拠します。
+XML は国税帳票が e-Tax（欠損金の繰戻しによる還付請求書を除く）、地方税帳票が eLTAX、決算書が e-Tax に提出する XBRL の各形式に準拠します。
 レスポンス形式: `application/xml`（推奨）
 
 参考: 以下は互換性のためOpenAPIに残っている `application/json`（廃止予定）のschemaです。新しい処理ではXMLを利用してください。

@@ -74,7 +74,7 @@
     "/hub/tax_return/corporate/sheet/national/{tax_return_id}/{sheet_code}": {
       "get": {
         "summary": "国税帳票取得",
-        "description": "指定した申告データの国税帳票を XML 形式 (application/xml) で取得します。\nレスポンスの XML は e-Tax の申告データ (XTX) 形式に準拠します。\nXML の各項目の仕様は [tax_return API v3 帳票項目マッピング](https://github.com/freee/freee-mcp/blob/main/skills/freee-api-skill/tax-return-references/index.md)で公開されている仕様書を参照してください。",
+        "description": "指定した申告データの国税帳票を XML 形式 (application/xml) で取得します。\nレスポンスの XML は e-Tax の申告データ (XTX) 形式に準拠します。\nただし、欠損金の繰戻しによる還付請求書（sheet_code: 301001000）は電子申告に対応していないため、XTX ではなく独自形式の XML を返します。\nXML の各項目の仕様は [tax_return API v3 帳票項目マッピング](https://github.com/freee/freee-mcp/blob/main/skills/freee-api-skill/tax-return-references/index.md)で公開されている仕様書を参照してください。",
         "parameters": [
           {
             "name": "tax_return_id",

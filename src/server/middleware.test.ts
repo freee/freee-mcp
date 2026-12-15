@@ -39,18 +39,13 @@ async function createTestApp() {
   const helmet = (await import('helmet')).default;
   const cors = (await import('cors')).default;
   const { RedisUnavailableError } = await import('./errors.js');
+  const { HELMET_OPTIONS } = await import('./security-headers.js');
 
   const app = express();
   const BODY_SIZE_LIMIT = 1_048_576;
 
   // helmet
-  app.use(
-    helmet({
-      hsts: { maxAge: 31536000, preload: true },
-      contentSecurityPolicy: { directives: { defaultSrc: ["'none'"] } },
-      frameguard: { action: 'deny' },
-    }),
-  );
+  app.use(helmet(HELMET_OPTIONS));
 
   // CORS
   app.use(
@@ -83,6 +78,7 @@ async function createTestApp() {
   // Test routes
   app.get('/test', (_req, res) => res.json({ ok: true }));
   app.post('/test', (_req, res) => res.json({ ok: true }));
+  app.get('/redirect', (_req, res) => res.redirect(302, 'https://client.example.com/callback'));
   app.get('/error-redis', () => {
     throw new RedisUnavailableError('test-op');
   });
@@ -152,6 +148,20 @@ describe('middleware stack', () => {
     it('should set X-Content-Type-Options: nosniff', async () => {
       const res = await httpRequest(`${baseUrl}/test`);
       expect(res.headers['x-content-type-options']).toBe('nosniff');
+    });
+
+    // OAuth clients that read window.opener in a popup lose it when any response
+    // in the popup's navigation (including the /authorize and callback redirects)
+    // sends COOP: same-origin.
+    it('should not set Cross-Origin-Opener-Policy', async () => {
+      const res = await httpRequest(`${baseUrl}/test`);
+      expect(res.headers['cross-origin-opener-policy']).toBeUndefined();
+    });
+
+    it('should not set Cross-Origin-Opener-Policy on redirects', async () => {
+      const res = await httpRequest(`${baseUrl}/redirect`);
+      expect(res.status).toBe(302);
+      expect(res.headers['cross-origin-opener-policy']).toBeUndefined();
     });
   });
 
