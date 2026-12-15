@@ -1,0 +1,261 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "freeeアカウント API",
+    "termsOfService": "https://app.secure.freee.co.jp/terms-freee-api.html",
+    "license": {
+      "name": "© Since 2013 freee K.K."
+    },
+    "description": "<h2 id=\"start_guide\">スタートガイド</h2>\n<p>freee API開発がはじめての方は<a href=\"https://developer.freee.co.jp/getting-started\">freee APIスタートガイド</a>を参照してください。</p>\n<hr />\n<h2 id=\"specification\">仕様</h2>\n<h3 id=\"api_endpoint\">APIエンドポイント</h3>\n<p>https://api.freee.co.jp/hub/</p>\n<h3 id=\"about_authorize\">認証について</h3>\n<p>OAuth2.0を利用します。詳細は<a href=\"https://developer.freee.co.jp/reference/#%e8%aa%8d%e8%a8%bc\" target=\"_blank\">リファレンスの認証に関する記載</a>を参照してください。</p>\n<h3 id=\"data_format\">データフォーマット</h3>\n<p>リクエスト、レスポンスともにJSON形式をサポートしていますが、詳細は、API毎の説明欄（application/jsonなど）を確認してください。</p>\n<h3 id=\"compatibility\">後方互換性ありの変更</h3>\n<p>freeeでは、APIを改善していくために以下のような変更は後方互換性ありとして通知なく変更を入れることがあります。アプリケーション実装者は以下を踏まえて開発を行ってください。</p>\n<ul>\n<li>新しいAPIリソース・エンドポイントの追加</li>\n<li>既存のAPIに対して必須ではない新しいリクエストパラメータの追加</li>\n<li>既存のAPIレスポンスに対する新しいプロパティの追加</li>\n<li>既存のAPIレスポンスに対するプロパティの順番の入れ変え</li>\n<li>keyとなっているidやcodeの長さの変更（長くする）</li>\n<li>エラーメッセージの変更</li>\n</ul>\n<h3 id=\"common_response_header\">共通レスポンスヘッダー</h3>\n<p>すべてのAPIのレスポンスには以下のHTTPヘッダーが含まれます。</p>\n<ul>\n<li>\n<p>Freee-Request-Id</p>\n<ul>\n<li>各リクエスト毎に発行されるID</li>\n</ul>\n</li>\n</ul>\n<h3 id=\"common_error_response\">共通エラーレスポンス</h3>\n<p>APIリクエストでエラーが発生した場合は、エラー原因に応じたステータスコードおよびメッセージを返します。</p>\n<table border=\"1\">\n<tbody>\n<tr>\n<th style=\"padding: 10px\"><strong>ステータスコード</strong></th>\n<th style=\"padding: 10px\"><strong>原因</strong></th>\n</tr>\n<tr><td style=\"padding: 10px\">400</td><td style=\"padding: 10px\">リクエストパラメータが不正</td></tr>\n<tr><td style=\"padding: 10px\">401</td><td style=\"padding: 10px\">アクセストークンが無効</td></tr>\n<tr><td style=\"padding: 10px\">403</td><td style=\"padding: 10px\">アクセス権限がない</td></tr>\n<tr><td style=\"padding: 10px\">404</td><td style=\"padding: 10px\">リソースが存在しない</td></tr>\n<tr><td style=\"padding: 10px\">429</td><td style=\"padding: 10px\">リクエスト回数制限を超えた</td></tr>\n<tr><td style=\"padding: 10px\">500</td><td style=\"padding: 10px\">システム内で予期しないエラーが発生</td></tr>\n</tbody>\n</table>\n<p>エラーレスポンスは以下の形式で返されます。</p>\n<pre><code>{\n&nbsp;&nbsp;\"code\": \"AHB-3003-0002\",\n&nbsp;&nbsp;\"message\": \"リクエストの形式が正しくありません。\",\n&nbsp;&nbsp;\"fields\": [\n&nbsp;&nbsp;&nbsp;&nbsp;{\n&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\"name\": \"company_id\",\n&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\"message\": \"事業所IDは必須です。\"\n&nbsp;&nbsp;&nbsp;&nbsp;}\n&nbsp;&nbsp;]\n}</code></pre>\n<h3 id=\"api_rate_limit\">API使用制限</h3>\n<p>APIリクエストは1分あたり60回、1時間あたり1500回、1日あたり3000回を上限としています。<br>\nAPI使用ステータスはRFC準拠のレスポンスヘッダに付与されます。各ヘッダの意味は次のとおりです。</p>\n<table>\n<thead>\n<tr>\n<th>ヘッダ名</th>\n<th>説明</th>\n<th>例</th>\n</tr>\n</thead>\n<tbody>\n<tr><td>RateLimit-Policy</td><td>ポリシー情報（上限と期間）</td><td><code>\"base_rate_limit_minute\";q=60;w=60</code></td></tr>\n<tr><td>RateLimit</td><td>残り回数とリセットまでの秒数</td><td><code>\"base_rate_limit_minute\";r=59;t=45</code></td></tr>\n</tbody>\n</table>\n<p>この上限を超えた場合APIアクセスは制限され、http status codeは429となります。</p>\n<p>また、上記に加えfreeeは一定期間に過度のアクセスを検知した場合、APIアクセスをコントロールする場合があります。<br>\nその際のhttp status codeは403となります。制限がかかってから10分程度が過ぎると再度使用することができるようになります。</p>",
+    "version": "0.0.0"
+  },
+  "tags": [
+    {
+      "name": "account_companies",
+      "description": "account_companies",
+      "x-displayName": "事業所"
+    },
+    {
+      "name": "account_users",
+      "description": "account_users",
+      "x-displayName": "ユーザー"
+    }
+  ],
+  "paths": {
+    "/hub/account/companies": {
+      "get": {
+        "operationId": "list_account_companies",
+        "summary": "事業所一覧の取得",
+        "description": "このAPIを実行したユーザーが所属している事業所の一覧を取得します。\n実行したユーザーはアクセストークンから識別します。\n特定のプロダクトの利用権限を持たないユーザーでも利用できます。\n\n招待中の事業所は含みません。\ncompany_id を指定した場合や、事業所を選択して認可したアクセストークンでは、その事業所だけを返します。\n事業所名・事業所番号は、未設定の場合 null を返します。\nnext_page_token が null になるまで取得を続けてください。最後のページがちょうど page_size 件の場合は、次のリクエストで空の data と null が返ります。\nメンバーとしての参加とアドバイザー経由の参加など、同じ事業所に複数の経路で参加しているユーザーでは、ページをまたいで同じ事業所が返ることがあります。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Account.Companies.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/Account.Companies.ListRequest.page_token"
+          },
+          {
+            "$ref": "#/components/parameters/Account.Companies.ListRequest.page_size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "事業所一覧の取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Account.Companies.Company"
+                      },
+                      "description": "事業所の一覧"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "次のページを取得するためのカーソルトークン。次ページがない場合はnull",
+                      "example": "eyJvcmRlciI6W10sImlkIjoiYWJjIn0"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "account_companies"
+        ]
+      }
+    },
+    "/hub/account/users/me": {
+      "get": {
+        "operationId": "get_account_users_me",
+        "summary": "ユーザー情報の取得",
+        "description": "このAPIを実行したユーザーの情報を取得します。\n実行したユーザーはアクセストークンから識別します。\nどの事業所にも所属していないユーザーや、特定のプロダクトの利用権限を持たないユーザーでも利用できます。\n表示名・氏名・氏名（カナ）は、未設定の場合 null を返します。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "ユーザー情報の取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account.Users.User"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "account_users"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "OAuth2Auth": [
+        "write",
+        "read"
+      ]
+    }
+  ],
+  "components": {
+    "parameters": {
+      "Account.Companies.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": false,
+        "description": "事業所ID。指定した場合は、その事業所だけを返します。",
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1
+        },
+        "explode": false
+      },
+      "Account.Companies.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "ページネーションのトークン。前回レスポンスの next_page_token をそのまま指定します。未指定の場合は先頭ページから取得します。",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "explode": false
+      },
+      "Account.Companies.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト50、最大100）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "explode": false
+      }
+    },
+    "schemas": {
+      "Account.Companies.Company": {
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "company_number"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業所ID",
+            "example": 1
+          },
+          "display_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "事業所名",
+            "example": "freee株式会社"
+          },
+          "company_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "事業所番号（ハイフン無し・半角英数字10桁）",
+            "example": "97e576421b"
+          }
+        },
+        "description": "事業所",
+        "additionalProperties": false
+      },
+      "Account.Users.User": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "first_name",
+          "last_name",
+          "first_name_kana",
+          "last_name_kana"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ユーザーID",
+            "example": 1
+          },
+          "email": {
+            "type": "string",
+            "description": "メールアドレス",
+            "example": "user@example.com"
+          },
+          "display_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "表示名",
+            "example": "フリー太郎"
+          },
+          "first_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "名",
+            "example": "太郎"
+          },
+          "last_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "姓",
+            "example": "フリー"
+          },
+          "first_name_kana": {
+            "type": "string",
+            "nullable": true,
+            "description": "名（カナ）",
+            "example": "タロウ"
+          },
+          "last_name_kana": {
+            "type": "string",
+            "nullable": true,
+            "description": "姓（カナ）",
+            "example": "フリー"
+          }
+        },
+        "description": "ユーザー",
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "OAuth2Auth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://accounts.secure.freee.co.jp/public_api/authorize",
+            "tokenUrl": "https://accounts.secure.freee.co.jp/public_api/token",
+            "scopes": {
+              "write": "",
+              "read": ""
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.freee.co.jp",
+      "description": "",
+      "variables": {}
+    }
+  ]
+}
