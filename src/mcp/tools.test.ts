@@ -432,7 +432,7 @@ describe('tools', () => {
         );
       });
 
-      it('should not shrink the list when the account API returns only the selected company', async () => {
+      it('should not shrink the list when the account API returns only the companies chosen at authorization', async () => {
         const mockMakeApiRequest = await import('../api/client.js');
         vi.mocked(mockMakeApiRequest.makeApiRequest).mockImplementation(async (_method, path) => {
           if (path === '/hub/account/companies') {

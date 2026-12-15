@@ -467,10 +467,11 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
           // Fall back to accounting API below
         }
 
-        // A token authorized for a selected company (always the case for the remote server)
-        // gets only that company from the account API, while /api/1/companies returns every
-        // company the user can use in accounting. Call both and merge them so the list never
-        // shrinks; the accounting API only becomes required when the account API returns nothing.
+        // The remote server always has the user choose companies at authorization, and the
+        // account API then returns only the chosen ones. Choosing some of the user's companies
+        // would hide the rest, which /api/1/companies has listed so far. Call both and merge
+        // them so the list never shrinks; the accounting API only becomes required when the
+        // account API returns nothing.
         let accountingCompanies: CompanyNames[] = [];
         let accountingResponse: unknown;
         try {
