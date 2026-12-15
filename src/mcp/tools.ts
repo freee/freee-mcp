@@ -460,22 +460,15 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
       const toolStart = Date.now();
       try {
         const tokenContext = extractTokenContext(extra);
-        let accountCompanies: CompanyNames[] = [];
+        let companies: CompanyNames[] = [];
         try {
-          accountCompanies = await listCompaniesFromAccountApi(tokenContext);
+          companies = await listCompaniesFromAccountApi(tokenContext);
         } catch {
           // Fall back to accounting API below
         }
 
-        // The remote server always has the user choose companies at authorization, and the
-        // account API then returns only the chosen ones. Choosing some of the user's companies
-        // would hide the rest, which /api/1/companies has listed so far. Call both and merge
-        // them so the list never shrinks; the accounting API only becomes required when the
-        // account API returns nothing.
-        let accountingCompanies: CompanyNames[] = [];
-        let accountingResponse: unknown;
-        try {
-          accountingResponse = await makeApiRequest(
+        if (companies.length === 0) {
+          const rawResponse = await makeApiRequest(
             'GET',
             '/api/1/companies',
             undefined,
@@ -483,17 +476,8 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
             undefined,
             tokenContext,
           );
-        } catch (error) {
-          if (accountCompanies.length === 0) {
-            throw error;
-          }
-        }
-
-        if (accountingResponse !== undefined) {
-          const parseResult = CompaniesLookupSchema.safeParse(accountingResponse);
-          if (parseResult.success) {
-            accountingCompanies = parseResult.data.companies ?? [];
-          } else if (accountCompanies.length === 0) {
+          const parseResult = CompaniesLookupSchema.safeParse(rawResponse);
+          if (!parseResult.success) {
             recorder?.recordToolCall({
               tool: 'freee_list_companies',
               status: 'error',
@@ -513,15 +497,8 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
               ],
             };
           }
+          companies = parseResult.data.companies ?? [];
         }
-
-        // Keep the accounting entries (they carry the official name) and add the companies
-        // only the account API knows about, e.g. those the user cannot use in accounting.
-        const accountingIds = new Set(accountingCompanies.map((c) => c.id));
-        const companies = [
-          ...accountingCompanies,
-          ...accountCompanies.filter((c) => !accountingIds.has(c.id)),
-        ];
         const currentCompanyId = await resolveCompanyId(tokenContext);
 
         if (companies.length === 0) {
