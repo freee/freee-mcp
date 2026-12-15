@@ -1,6 +1,6 @@
 {
   "name": "freee-mcp",
-  "version": "0.39.6",
+  "version": "0.39.7",
   "description": "Official freee plugin to work with freee Accounting, HR, Invoice and other freee products through the freee Remote MCP server, with API references and task recipes. freee API を MCP 経由で操作するためのスキル。詳細なAPIリファレンスと freee-mcp を使用した API 呼び出しガイドを提供。",
   "author": {
     "name": "freee"
@@ -85,7 +85,9 @@
         "commerce_description": "This plugin does not sell products or process payments. Users sign in to their existing freee account."
       },
       "publication": {
-        "countries": ["JP"],
+        "countries": [
+          "JP"
+        ],
         "release_notes": "Initial release: view and update freee Accounting, Invoice and HR data from ChatGPT, including trial balances, transactions, invoices and employee information."
       }
     }
