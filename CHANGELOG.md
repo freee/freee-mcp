@@ -1,5 +1,15 @@
 # freee-mcp
 
+## 0.39.7
+
+### Patch Changes
+
+- [`ffeb12f`](https://github.com/freee/freee-mcp/commit/ffeb12f5bfe15e5e5fd5fc7d4f5327e9eda9ebba): Codex プラグイン定義に、ChatGPT / Codex のプラグインディレクトリ向け掲載情報（表示名・説明・開発元・カテゴリ・各種 URL）を追加
+- [`00b7672`](https://github.com/freee/freee-mcp/commit/00b767298be482e0c415b3bfd613da89639307ee): 会社設立のレシピで、入力が揃ったときは固定の URL ではなく API が返す案内文と案内先を伝えるようにし、入力が足りているかの判定を API の実際の挙動に合わせた
+- [`c4c845d`](https://github.com/freee/freee-mcp/commit/c4c845d017e281a2a9eda3c7ebf39e890f614d9c): Codex プラグイン定義に、プラグインディレクトリの審査用テストケースとリリースノートを追加
+- [`1f8f40f`](https://github.com/freee/freee-mcp/commit/1f8f40f18d0c368742eb60e522781cf4b8f2ceb2): ChatGPT / Codex のプラグインディレクトリに提出する ZIP を作るスクリプト `scripts/build-openai-plugin-zip.sh` を追加
+- [`80dfd32`](https://github.com/freee/freee-mcp/commit/80dfd321e2d2773c5a37131faf7d93ec3d745612): リモート版で、ポップアップと `window.opener` で OAuth の認可コードを受け取るクライアント（Gemini Enterprise など）が認可を完了できない問題を修正
+
 ## 0.39.6
 
 ### Patch Changes
