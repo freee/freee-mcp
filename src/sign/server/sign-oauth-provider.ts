@@ -14,7 +14,15 @@ import type {
 import type { Response } from 'express';
 import type { RedisClientStore } from '../../server/client-store.js';
 import { signAccessToken, verifyAccessToken as verifyJwt } from '../../server/jwt.js';
+import { getLogger } from '../../server/logger.js';
 import type { OAuthStateStore } from '../../server/oauth-store.js';
+import { getCurrentRecorder } from '../../server/request-context.js';
+import {
+  classifyClientFamily,
+  classifyRedirectUriCheck,
+  isRejectedRedirectUriCheck,
+  TOKEN_REDIRECT_URI_CHECK_EVENT,
+} from '../../server/token-redirect-uri-check.js';
 import { SIGN_CALLBACK_PATH } from '../config.js';
 import type { SignTokenStore } from './sign-redis-token-store.js';
 
@@ -28,6 +36,11 @@ interface SignOAuthProviderDeps {
   signAuthorizationEndpoint: string;
   signScope: string;
   callbackBaseUrl: string;
+  /**
+   * When false (default), the /token redirect_uri check runs in shadow mode:
+   * the result is logged and the exchange proceeds. SIGN_TOKEN_REDIRECT_URI_ENFORCE.
+   */
+  tokenRedirectUriEnforce?: boolean;
 }
 
 const ACCESS_TOKEN_EXPIRES_IN = 3600;
@@ -54,6 +67,7 @@ export class SignOAuthProvider implements OAuthServerProvider {
     await this.deps.oauthStore.saveSession(sessionId, {
       clientId: client.client_id,
       redirectUri: params.redirectUri,
+      redirectUriInRequest: hasRedirectUriParam(res),
       codeChallenge: params.codeChallenge,
       state: params.state || '',
       scopes: params.scopes || [],
@@ -88,7 +102,7 @@ export class SignOAuthProvider implements OAuthServerProvider {
     client: OAuthClientInformationFull,
     authorizationCode: string,
     _codeVerifier?: string,
-    _redirectUri?: string,
+    redirectUri?: string,
     _resource?: URL,
   ): Promise<OAuthTokens> {
     const codeData = await this.deps.oauthStore.consumeAuthCode(authorizationCode);
@@ -98,6 +112,39 @@ export class SignOAuthProvider implements OAuthServerProvider {
 
     if (codeData.clientId !== client.client_id) {
       throw new InvalidGrantError('Authorization code was not issued to this client');
+    }
+
+    // RFC 6749 §4.1.3: redirect_uri is required when it was included in the
+    // authorization request, and when present it must be identical to the
+    // value used there. Codes saved before this check existed have no flag,
+    // so for them redirect_uri is only compared when the client sends it.
+    //
+    // Rejection is gated by SIGN_TOKEN_REDIRECT_URI_ENFORCE (default off). In
+    // shadow mode every exchange is logged (match included, as the
+    // denominator) and continues, so the impact can be measured first.
+    const check = classifyRedirectUriCheck(
+      codeData.redirectUri,
+      redirectUri,
+      codeData.redirectUriInRequest,
+    );
+    const enforced = this.deps.tokenRedirectUriEnforce === true;
+    getLogger().info(
+      {
+        event: TOKEN_REDIRECT_URI_CHECK_EVENT,
+        client_id: client.client_id,
+        result: check.result,
+        mismatch_type: check.mismatch_type,
+        client_family: classifyClientFamily(getCurrentRecorder()?.userAgent),
+        enforced,
+      },
+      'mcp token redirect_uri check',
+    );
+    if (enforced && isRejectedRedirectUriCheck(check)) {
+      throw new InvalidGrantError(
+        check.result === 'omitted'
+          ? 'redirect_uri is required for this authorization code'
+          : 'redirect_uri does not match the authorization request',
+      );
     }
 
     return this.issueTokens(codeData.userId, client.client_id, codeData.scopes);
@@ -184,4 +231,15 @@ export class SignOAuthProvider implements OAuthServerProvider {
       refresh_token: refreshToken,
     };
   }
+}
+
+// The SDK resolves an omitted redirect_uri to the client's only registered URI
+// before calling authorize(), so read the raw request to know whether the client
+// actually sent it. The SDK parses the body for POST and the query otherwise.
+function hasRedirectUriParam(res: Response): boolean {
+  const req = res.req;
+  if (!req) return false;
+  const raw: unknown = req.method === 'POST' ? req.body : req.query;
+  if (typeof raw !== 'object' || raw === null) return false;
+  return typeof (raw as Record<string, unknown>).redirect_uri === 'string';
 }

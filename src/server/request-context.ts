@@ -181,6 +181,16 @@ export class RequestRecorder {
     this.context = { ...this.context, ...patch };
   }
 
+  /**
+   * Inbound User-Agent (already normalized and scrubbed by the tracing
+   * middleware). Exposed for handlers that only need to classify the client,
+   * such as the /token redirect_uri check, where the SDK does not pass the
+   * request through.
+   */
+  get userAgent(): string | undefined {
+    return this.context.user_agent;
+  }
+
   recordToolCall(info: ToolCallInfo): void {
     this.toolCalls.push(info);
   }

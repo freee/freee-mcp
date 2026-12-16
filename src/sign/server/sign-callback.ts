@@ -200,6 +200,7 @@ async function handleSignCallback(
       codeChallenge: session.codeChallenge,
       scopes: session.scopes,
       redirectUri: session.redirectUri,
+      redirectUriInRequest: session.redirectUriInRequest,
       resource: session.resource,
     });
 

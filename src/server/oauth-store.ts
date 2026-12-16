@@ -6,6 +6,12 @@ import { getLogger } from './logger.js';
 export interface OAuthSessionData {
   clientId: string;
   redirectUri: string;
+  /**
+   * Whether the client sent redirect_uri in the authorization request. The SDK
+   * fills redirectUri with the only registered URI when it is omitted, so this
+   * flag is the only way to tell the two cases apart (RFC 6749 §4.1.3).
+   */
+  redirectUriInRequest?: boolean;
   codeChallenge: string;
   state: string;
   scopes: string[];
@@ -19,6 +25,8 @@ export interface AuthCodeData {
   codeChallenge: string;
   scopes: string[];
   redirectUri: string;
+  /** See OAuthSessionData.redirectUriInRequest. */
+  redirectUriInRequest?: boolean;
   resource?: string;
 }
 
