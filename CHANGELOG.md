@@ -1,5 +1,15 @@
 # freee-mcp
 
+## 0.40.0
+
+### Minor Changes
+
+- [`6c34a0b`](https://github.com/freee/freee-mcp/commit/6c34a0b9af2d951d6ee5df4f2fdc2237406cf28a): freeeアカウント Public API（ログインユーザーの情報、所属している事業所の一覧）に対応しました。`service: account` で呼び出せます。
+
+### Patch Changes
+
+- [`4b22d47`](https://github.com/freee/freee-mcp/commit/4b22d47058cb7cf06d42067df97a3f7883b2b9ba): OpenAPIスキーマを最新版に同期 ( 6 files changed, 208 insertions(+), 36 deletions(-))
+
 ## 0.39.7
 
 ### Patch Changes
