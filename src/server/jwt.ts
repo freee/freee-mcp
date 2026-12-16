@@ -13,21 +13,6 @@ interface JwtPayload {
 const ACCESS_TOKEN_TTL = '1h';
 
 /**
- * Scopes granted when an authorization request carries no `scope` parameter.
- * OAuth 2.1 lets clients omit `scope` (e.g. Gemini Enterprise / google-adk),
- * so the server falls back to everything it advertises in `scopes_supported`.
- */
-export const DEFAULT_MCP_SCOPES: readonly string[] = ['mcp:read', 'mcp:write'];
-
-/**
- * Splits a space-delimited `scope` claim into scopes, dropping empty entries
- * so that an empty claim yields `[]` instead of `['']`.
- */
-export function parseScopeClaim(scope: string): string[] {
-  return scope.split(' ').filter((s) => s.length > 0);
-}
-
-/**
  * Thrown when a JWT is signed and valid but lacks a claim this server needs.
  * Callers map it to `InvalidTokenError` so the client gets a 401, not a 500.
  */
@@ -79,9 +64,9 @@ export async function verifyAccessToken(
   const scope = payload.scope as string | undefined;
   const clientId = payload.client_id as string | undefined;
 
-  // `scope` may legitimately be an empty string: tokens issued to clients that
-  // omitted `scope` before DEFAULT_MCP_SCOPES existed carry `scope: ""`.
-  if (!sub || typeof scope !== 'string' || !clientId) {
+  // An empty `scope` is rejected too: tokens issued before `/authorize` began
+  // requiring `scope` carry `scope: ""` and must go through re-authorization.
+  if (!sub || !scope || !clientId) {
     throw new JwtMissingClaimsError();
   }
 

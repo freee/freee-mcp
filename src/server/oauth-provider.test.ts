@@ -1,5 +1,6 @@
 import {
   InvalidGrantError,
+  InvalidScopeError,
   InvalidTokenError,
 } from '@modelcontextprotocol/sdk/server/auth/errors.js';
 import type { AuthorizationParams } from '@modelcontextprotocol/sdk/server/auth/provider.js';
@@ -149,25 +150,29 @@ describe('FreeeOAuthProvider', () => {
       expect(redirectUrl).toContain('code_challenge_method=S256');
       expect(redirectUrl).toContain('redirect_uri=');
     });
-    it('falls back to the default MCP scopes when the client omits scope', async () => {
+    it.each([
+      ['omits scope', undefined],
+      ['sends an empty scope', ['']],
+    ])('rejects with InvalidScopeError when the client %s', async (_label, scopes) => {
       const { provider, oauthStore } = createProvider();
       const res = { redirect: vi.fn() } as never;
 
-      // google-adk (Gemini Enterprise) sends no `scope` parameter on /authorize.
-      await provider.authorize(
-        mockClient,
-        {
-          state: 'client-state',
-          codeChallenge: 'mcp-challenge-xyz',
-          redirectUri: 'https://claude.ai/api/mcp/auth_callback',
-        },
-        res,
-      );
+      // google-adk (Gemini Enterprise) sends no `scope` unless one is configured.
+      await expect(
+        provider.authorize(
+          mockClient,
+          {
+            state: 'client-state',
+            scopes,
+            codeChallenge: 'mcp-challenge-xyz',
+            redirectUri: 'https://claude.ai/api/mcp/auth_callback',
+          },
+          res,
+        ),
+      ).rejects.toThrow(InvalidScopeError);
 
-      expect(oauthStore.saveSession).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.objectContaining({ scopes: ['mcp:read', 'mcp:write'] }),
-      );
+      expect(oauthStore.saveSession).not.toHaveBeenCalled();
+      expect((res as { redirect: ReturnType<typeof vi.fn> }).redirect).not.toHaveBeenCalled();
     });
   });
 
@@ -284,6 +289,36 @@ describe('FreeeOAuthProvider', () => {
       expect(oauthStore.consumeRefreshToken).not.toHaveBeenCalled();
     });
 
+    it('rejects a refresh token stored without scope (without consuming)', async () => {
+      const { provider, oauthStore } = createProvider();
+      vi.mocked(oauthStore.getRefreshToken).mockResolvedValueOnce({
+        userId: 'user-42',
+        clientId: 'test-client-id',
+        scopes: [],
+      });
+
+      await expect(provider.exchangeRefreshToken(mockClient, 'legacy-token')).rejects.toThrow(
+        new InvalidGrantError('Refresh token has no scope; re-authorization is required'),
+      );
+      expect(oauthStore.consumeRefreshToken).not.toHaveBeenCalled();
+    });
+
+    it('does not sign a token for an authorization code stored without scope', async () => {
+      const { provider, oauthStore } = createProvider();
+      vi.mocked(oauthStore.consumeAuthCode).mockResolvedValueOnce({
+        userId: 'user-99',
+        clientId: 'test-client-id',
+        codeChallenge: 'ch',
+        scopes: [],
+        redirectUri: 'https://example.com/cb',
+      });
+
+      await expect(provider.exchangeAuthorizationCode(mockClient, 'code-1')).rejects.toThrow(
+        InvalidGrantError,
+      );
+      expect(oauthStore.saveRefreshToken).not.toHaveBeenCalled();
+    });
+
     it('throws when requested scopes exceed granted scopes', async () => {
       const { provider, oauthStore } = createProvider();
       vi.mocked(oauthStore.getRefreshToken).mockResolvedValueOnce({
@@ -333,8 +368,9 @@ describe('FreeeOAuthProvider', () => {
       expect(authInfo.extra?.tokenStore).toBe(tokenStore);
     });
 
-    it('accepts a token with an empty scope claim (issued before default scopes)', async () => {
+    it('rejects a token with an empty scope claim as InvalidTokenError (re-authorize)', async () => {
       const { provider } = createProvider();
+      // Tokens issued before /authorize required `scope` carry scope: "".
       const token = await new SignJWT({ scope: '', client_id: 'test-client-id' })
         .setProtectedHeader({ alg: 'HS256' })
         .setSubject('user-1')
@@ -343,10 +379,9 @@ describe('FreeeOAuthProvider', () => {
         .setExpirationTime('1h')
         .sign(new TextEncoder().encode(TEST_SECRET));
 
-      const authInfo = await provider.verifyAccessToken(token);
-
-      expect(authInfo.scopes).toEqual([]);
-      expect(authInfo.extra?.userId).toBe('user-1');
+      await expect(provider.verifyAccessToken(token)).rejects.toThrow(
+        new InvalidTokenError('Token is missing required claims'),
+      );
     });
 
     it('maps a token missing required claims to InvalidTokenError instead of a 500', async () => {

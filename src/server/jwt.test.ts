@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  JwtMissingClaimsError,
-  joseErrors,
-  parseScopeClaim,
-  signAccessToken,
-  verifyAccessToken,
-} from './jwt.js';
+import { JwtMissingClaimsError, joseErrors, signAccessToken, verifyAccessToken } from './jwt.js';
 
 const TEST_SECRET = 'test-secret-key-that-is-long-enough-for-hmac-256';
 const TEST_ISSUER = 'https://mcp.example.com';
@@ -151,7 +145,7 @@ describe('jwt', () => {
       ).rejects.toThrow('JWT missing required claims');
     });
 
-    it('accepts a token whose scope claim is an empty string', async () => {
+    it('rejects a token whose scope claim is an empty string', async () => {
       const { SignJWT } = await import('jose');
       const key = new TextEncoder().encode(TEST_SECRET);
 
@@ -164,8 +158,9 @@ describe('jwt', () => {
         .setExpirationTime('1h')
         .sign(key);
 
-      const payload = await verifyAccessToken(token, TEST_SECRET, TEST_ISSUER, TEST_AUDIENCE);
-      expect(payload.scope).toBe('');
+      await expect(
+        verifyAccessToken(token, TEST_SECRET, TEST_ISSUER, TEST_AUDIENCE),
+      ).rejects.toBeInstanceOf(JwtMissingClaimsError);
     });
 
     it('throws JwtMissingClaimsError when a required claim is missing', async () => {
@@ -215,16 +210,6 @@ describe('jwt', () => {
           TEST_AUDIENCE,
         ),
       ).rejects.toThrow('JWT secret must be at least 32 characters');
-    });
-  });
-
-  describe('parseScopeClaim', () => {
-    it('splits a space-delimited scope claim', () => {
-      expect(parseScopeClaim('mcp:read mcp:write')).toEqual(['mcp:read', 'mcp:write']);
-    });
-
-    it('returns an empty array for an empty scope claim', () => {
-      expect(parseScopeClaim('')).toEqual([]);
     });
   });
 });
