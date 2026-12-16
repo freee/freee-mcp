@@ -151,6 +151,9 @@ interface SignRemoteServerConfig {
   corsAllowedOrigins?: string;
   rateLimitEnabled: boolean;
   logLevel: string;
+  // When false, /token runs the authorization-code redirect_uri check in
+  // shadow mode: a mismatch or omission is logged but the exchange proceeds.
+  tokenRedirectUriEnforce: boolean;
 }
 
 const SIGN_VALID_LOG_LEVELS = [
@@ -191,6 +194,7 @@ const SignRemoteServerEnvSchema = z.object({
   SIGN_CORS_ALLOWED_ORIGINS: z.string().optional(),
   SIGN_RATE_LIMIT_ENABLED: z.string().optional(),
   SIGN_LOG_LEVEL: z.enum(SIGN_VALID_LOG_LEVELS).optional(),
+  SIGN_TOKEN_REDIRECT_URI_ENFORCE: z.string().optional(),
 });
 
 function formatSignZodIssues(error: z.ZodError): string {
@@ -216,6 +220,7 @@ export function loadSignRemoteServerConfig(): SignRemoteServerConfig {
     SIGN_CORS_ALLOWED_ORIGINS: process.env.SIGN_CORS_ALLOWED_ORIGINS,
     SIGN_RATE_LIMIT_ENABLED: process.env.SIGN_RATE_LIMIT_ENABLED,
     SIGN_LOG_LEVEL: process.env.SIGN_LOG_LEVEL,
+    SIGN_TOKEN_REDIRECT_URI_ENFORCE: process.env.SIGN_TOKEN_REDIRECT_URI_ENFORCE,
   };
 
   const parsed = SignRemoteServerEnvSchema.safeParse(rawEnv);
@@ -245,6 +250,11 @@ export function loadSignRemoteServerConfig(): SignRemoteServerConfig {
     corsAllowedOrigins: env.SIGN_CORS_ALLOWED_ORIGINS,
     rateLimitEnabled,
     logLevel: env.SIGN_LOG_LEVEL || 'info',
+    // Whether /token rejects an authorization code whose redirect_uri does not
+    // match the authorization request (RFC 6749 §4.1.3). Defaults to false
+    // (shadow mode); only the exact string "true" turns it on, the same as
+    // MCP_TOKEN_REDIRECT_URI_ENFORCE on the freee-mcp server.
+    tokenRedirectUriEnforce: env.SIGN_TOKEN_REDIRECT_URI_ENFORCE === 'true',
   };
 }
 
@@ -275,5 +285,6 @@ export function summarizeSignRemoteServerConfig(
     corsAllowedOrigins: config.corsAllowedOrigins,
     rateLimitEnabled: config.rateLimitEnabled,
     logLevel: config.logLevel,
+    tokenRedirectUriEnforce: config.tokenRedirectUriEnforce,
   };
 }

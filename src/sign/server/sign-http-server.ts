@@ -86,6 +86,7 @@ export async function startSignHttpServer(options?: {
     signAuthorizationEndpoint: signRemoteConfig.signAuthorizationEndpoint,
     signScope: signRemoteConfig.signScope,
     callbackBaseUrl: signRemoteConfig.issuerUrl,
+    tokenRedirectUriEnforce: signRemoteConfig.tokenRedirectUriEnforce,
   });
 
   const signCallbackHandler = createSignCallbackHandler(

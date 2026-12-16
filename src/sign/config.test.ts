@@ -154,6 +154,30 @@ describe('loadSignRemoteServerConfig', () => {
       corsAllowedOrigins: undefined,
       rateLimitEnabled: true,
       logLevel: 'info',
+      tokenRedirectUriEnforce: false,
+    });
+  });
+
+  describe('SIGN_TOKEN_REDIRECT_URI_ENFORCE', () => {
+    it('defaults to false (shadow mode)', async () => {
+      delete process.env.SIGN_TOKEN_REDIRECT_URI_ENFORCE;
+      const { loadSignRemoteServerConfig } = await import('./config.js');
+
+      expect(loadSignRemoteServerConfig().tokenRedirectUriEnforce).toBe(false);
+    });
+
+    it('is true only for the exact string "true"', async () => {
+      process.env.SIGN_TOKEN_REDIRECT_URI_ENFORCE = 'true';
+      const { loadSignRemoteServerConfig } = await import('./config.js');
+
+      expect(loadSignRemoteServerConfig().tokenRedirectUriEnforce).toBe(true);
+    });
+
+    it('treats other values as false', async () => {
+      process.env.SIGN_TOKEN_REDIRECT_URI_ENFORCE = '1';
+      const { loadSignRemoteServerConfig } = await import('./config.js');
+
+      expect(loadSignRemoteServerConfig().tokenRedirectUriEnforce).toBe(false);
     });
   });
 
@@ -239,6 +263,7 @@ describe('summarizeSignRemoteServerConfig', () => {
       redisUrl: 'redis://localhost:6379',
       rateLimitEnabled: true,
       logLevel: 'info',
+      tokenRedirectUriEnforce: false,
     });
 
     expect(summary.jwtSecret).toBe('<redacted>');
