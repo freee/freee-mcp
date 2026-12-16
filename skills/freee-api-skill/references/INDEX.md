@@ -152,6 +152,11 @@
 - receivable-management-misc.md L136-235 — receivable_management_receivables
 - receivable-management-misc.md L237-260 — receivable_management_usages
 
+## account - freeeアカウント
+
+- account-misc.md L3-21 — account_companies
+- account-misc.md L23-40 — account_users
+
 ## partner_management - freee業務委託管理
 
 - partner-management-misc.md L3-57 — partner_management_orderer_company_users
