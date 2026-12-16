@@ -11,6 +11,32 @@ interface JwtPayload {
 }
 
 const ACCESS_TOKEN_TTL = '1h';
+
+/**
+ * Scopes granted when an authorization request carries no `scope` parameter.
+ * OAuth 2.1 lets clients omit `scope` (e.g. Gemini Enterprise / google-adk),
+ * so the server falls back to everything it advertises in `scopes_supported`.
+ */
+export const DEFAULT_MCP_SCOPES: readonly string[] = ['mcp:read', 'mcp:write'];
+
+/**
+ * Splits a space-delimited `scope` claim into scopes, dropping empty entries
+ * so that an empty claim yields `[]` instead of `['']`.
+ */
+export function parseScopeClaim(scope: string): string[] {
+  return scope.split(' ').filter((s) => s.length > 0);
+}
+
+/**
+ * Thrown when a JWT is signed and valid but lacks a claim this server needs.
+ * Callers map it to `InvalidTokenError` so the client gets a 401, not a 500.
+ */
+export class JwtMissingClaimsError extends Error {
+  constructor() {
+    super('JWT missing required claims: sub, scope, client_id');
+    this.name = 'JwtMissingClaimsError';
+  }
+}
 const MIN_SECRET_LENGTH = 32;
 
 function deriveKey(secret: string): Uint8Array {
@@ -53,8 +79,10 @@ export async function verifyAccessToken(
   const scope = payload.scope as string | undefined;
   const clientId = payload.client_id as string | undefined;
 
-  if (!sub || !scope || !clientId) {
-    throw new Error('JWT missing required claims: sub, scope, client_id');
+  // `scope` may legitimately be an empty string: tokens issued to clients that
+  // omitted `scope` before DEFAULT_MCP_SCOPES existed carry `scope: ""`.
+  if (!sub || typeof scope !== 'string' || !clientId) {
+    throw new JwtMissingClaimsError();
   }
 
   // RFC 7519: aud may be a string or array of strings; pass both shapes through.

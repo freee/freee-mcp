@@ -149,6 +149,26 @@ describe('FreeeOAuthProvider', () => {
       expect(redirectUrl).toContain('code_challenge_method=S256');
       expect(redirectUrl).toContain('redirect_uri=');
     });
+    it('falls back to the default MCP scopes when the client omits scope', async () => {
+      const { provider, oauthStore } = createProvider();
+      const res = { redirect: vi.fn() } as never;
+
+      // google-adk (Gemini Enterprise) sends no `scope` parameter on /authorize.
+      await provider.authorize(
+        mockClient,
+        {
+          state: 'client-state',
+          codeChallenge: 'mcp-challenge-xyz',
+          redirectUri: 'https://claude.ai/api/mcp/auth_callback',
+        },
+        res,
+      );
+
+      expect(oauthStore.saveSession).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ scopes: ['mcp:read', 'mcp:write'] }),
+      );
+    });
   });
 
   describe('challengeForAuthorizationCode', () => {
@@ -311,6 +331,37 @@ describe('FreeeOAuthProvider', () => {
       expect(authInfo.expiresAt).toBeTypeOf('number');
       expect(authInfo.extra?.userId).toBe('user-99');
       expect(authInfo.extra?.tokenStore).toBe(tokenStore);
+    });
+
+    it('accepts a token with an empty scope claim (issued before default scopes)', async () => {
+      const { provider } = createProvider();
+      const token = await new SignJWT({ scope: '', client_id: 'test-client-id' })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject('user-1')
+        .setIssuer(TEST_ISSUER)
+        .setIssuedAt()
+        .setExpirationTime('1h')
+        .sign(new TextEncoder().encode(TEST_SECRET));
+
+      const authInfo = await provider.verifyAccessToken(token);
+
+      expect(authInfo.scopes).toEqual([]);
+      expect(authInfo.extra?.userId).toBe('user-1');
+    });
+
+    it('maps a token missing required claims to InvalidTokenError instead of a 500', async () => {
+      const { provider } = createProvider();
+      const token = await new SignJWT({ scope: 'mcp:read' })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject('user-1')
+        .setIssuer(TEST_ISSUER)
+        .setIssuedAt()
+        .setExpirationTime('1h')
+        .sign(new TextEncoder().encode(TEST_SECRET));
+
+      await expect(provider.verifyAccessToken(token)).rejects.toThrow(
+        new InvalidTokenError('Token is missing required claims'),
+      );
     });
 
     it('rejects a malformed (non-JWT) token as InvalidTokenError', async () => {

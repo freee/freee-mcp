@@ -13,7 +13,12 @@ import type {
 } from '@modelcontextprotocol/sdk/shared/auth.js';
 import type { Response } from 'express';
 import type { RedisClientStore } from '../../server/client-store.js';
-import { signAccessToken, verifyAccessToken as verifyJwt } from '../../server/jwt.js';
+import {
+  DEFAULT_MCP_SCOPES,
+  parseScopeClaim,
+  signAccessToken,
+  verifyAccessToken as verifyJwt,
+} from '../../server/jwt.js';
 import type { OAuthStateStore } from '../../server/oauth-store.js';
 import { SIGN_CALLBACK_PATH } from '../config.js';
 import type { SignTokenStore } from './sign-redis-token-store.js';
@@ -56,7 +61,7 @@ export class SignOAuthProvider implements OAuthServerProvider {
       redirectUri: params.redirectUri,
       codeChallenge: params.codeChallenge,
       state: params.state || '',
-      scopes: params.scopes || [],
+      scopes: params.scopes?.length ? params.scopes : [...DEFAULT_MCP_SCOPES],
       freeePkceVerifier: '',
       resource: params.resource?.href,
     });
@@ -139,7 +144,7 @@ export class SignOAuthProvider implements OAuthServerProvider {
     return {
       token,
       clientId: payload.client_id,
-      scopes: payload.scope.split(' '),
+      scopes: parseScopeClaim(payload.scope),
       expiresAt: payload.exp,
       extra: {
         userId: payload.sub,
