@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { API_CONFIGS } from '../openapi/schema-loader.js';
+import { getLogger } from '../server/logger.js';
 import { formatResponseErrorInfo } from '../utils/error.js';
 
 /**
@@ -71,10 +72,15 @@ export async function listAccountCompanies(
 
     pageToken = parsed.next_page_token;
     if (!pageToken || options?.firstPageOnly) {
-      break;
+      return [...companies.values()];
     }
   }
 
+  // 上限のページ数まで取得しても続きがある。返す一覧が欠けていることに気づけるようにする
+  getLogger().warn(
+    { maxPages: COMPANIES_MAX_PAGES, pageSize: COMPANIES_PAGE_SIZE, fetched: companies.size },
+    'Company list truncated at the page limit',
+  );
   return [...companies.values()];
 }
 

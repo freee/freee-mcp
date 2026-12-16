@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchAccountApi, listAccountCompanies } from './account.js';
 
+const { mockWarn } = vi.hoisted(() => ({ mockWarn: vi.fn() }));
+
+vi.mock('../server/logger.js', () => ({
+  getLogger: () => ({ warn: mockWarn }),
+}));
+
 function page(ids: number[], nextPageToken: string | null) {
   return {
     data: ids.map((id) => ({ id, display_name: `事業所${id}`, company_number: '1234567890' })),
@@ -9,6 +15,10 @@ function page(ids: number[], nextPageToken: string | null) {
 }
 
 describe('listAccountCompanies', () => {
+  afterEach(() => {
+    mockWarn.mockClear();
+  });
+
   it('follows next_page_token until it becomes null', async () => {
     const fetchPage = vi
       .fn()
@@ -40,6 +50,7 @@ describe('listAccountCompanies', () => {
 
     expect(companies.map((c) => c.id)).toEqual([1]);
     expect(fetchPage).toHaveBeenCalledTimes(1);
+    expect(mockWarn).not.toHaveBeenCalled();
   });
 
   it('stops after the maximum number of pages', async () => {
@@ -53,6 +64,18 @@ describe('listAccountCompanies', () => {
 
     expect(fetchPage).toHaveBeenCalledTimes(10);
     expect(companies).toHaveLength(10);
+    expect(mockWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ maxPages: 10, fetched: 10 }),
+      'Company list truncated at the page limit',
+    );
+  });
+
+  it('does not warn when the last page is reached', async () => {
+    const fetchPage = vi.fn().mockResolvedValueOnce(page([1], null));
+
+    await listAccountCompanies(fetchPage);
+
+    expect(mockWarn).not.toHaveBeenCalled();
   });
 
   it('throws when the response does not match the schema', async () => {
