@@ -5,12 +5,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FullConfig } from '../config/companies';
-import {
-  mockCompaniesResponse,
-  mockCompaniesWithNullNameResponse,
-  mockHrUsersMeResponse,
-  mockTokenResponse,
-} from './fixtures/api-responses';
+import { mockAccountCompaniesResponse, mockTokenResponse } from './fixtures/api-responses';
 
 // Track mock state - isolated from real config
 let mockSavedConfig: FullConfig | null = null;
@@ -157,16 +152,10 @@ describe('E2E: Configure Command', () => {
 
     // Setup default fetch mock for companies API
     mockFetch.mockImplementation((url: string) => {
-      if (url.includes('/api/1/companies')) {
+      if (url.includes('/hub/account/companies')) {
         return Promise.resolve({
           ok: true,
-          json: () => Promise.resolve(mockCompaniesResponse),
-        });
-      }
-      if (url.includes('/hr/api/v1/users/me')) {
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve(mockHrUsersMeResponse),
+          json: () => Promise.resolve(mockAccountCompaniesResponse),
         });
       }
       return Promise.resolve({
@@ -351,13 +340,55 @@ describe('E2E: Configure Command', () => {
       await configure();
 
       expect(mockFetch).toHaveBeenCalledWith(
-        'https://api.freee.co.jp/api/1/companies',
+        'https://api.freee.co.jp/hub/account/companies?page_size=100',
         expect.objectContaining({
           headers: expect.objectContaining({
             Authorization: expect.stringContaining('Bearer'),
           }),
         }),
       );
+    });
+
+    it('should save companies without role and name missing display names after the id', async () => {
+      mockFetch.mockImplementation((url: string) => {
+        if (url.includes('/hub/account/companies')) {
+          return Promise.resolve({
+            ok: true,
+            json: () =>
+              Promise.resolve({
+                data: [
+                  { id: 12345, display_name: 'アカウント事業所', company_number: '1234567890' },
+                  { id: 67890, display_name: null, company_number: 'e0e87e9f63' },
+                ],
+                next_page_token: null,
+              }),
+          });
+        }
+        return Promise.resolve({
+          ok: false,
+          status: 404,
+          json: () => Promise.resolve({ error: 'Not found' }),
+        });
+      });
+      mockPromptsResponses = [
+        {
+          clientId: 'test-client-id',
+          clientSecret: 'test-client-secret',
+          callbackPort: '54321',
+        },
+        {
+          companyId: 67890,
+        },
+      ];
+
+      const { configure } = await import('../cli');
+      await configure();
+
+      expect(mockSavedConfig?.companies['12345'].name).toBe('アカウント事業所');
+      expect(mockSavedConfig?.companies['12345'].description).toBeUndefined();
+      expect(mockSavedConfig?.companies['67890'].name).toBe('事業所 67890');
+      expect(mockSavedConfig?.defaultCompanyId).toBe('67890');
+      expect(process.exit).not.toHaveBeenCalled();
     });
 
     it('should save selected company as default', async () => {
@@ -418,88 +449,12 @@ describe('E2E: Configure Command', () => {
       expect(process.exit).toHaveBeenCalledWith(1);
     });
 
-    it('should handle companies with null name fields', async () => {
-      mockFetch.mockImplementation((url: string) => {
-        if (url.includes('/api/1/companies')) {
-          return Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(mockCompaniesWithNullNameResponse),
-          });
-        }
-        return Promise.resolve({ ok: false, status: 404 });
-      });
-
-      mockPromptsResponses = [
-        {
-          clientId: 'test-client-id',
-          clientSecret: 'test-client-secret',
-          callbackPort: '54321',
-        },
-        {
-          companyId: 34567,
-        },
-      ];
-
-      const { configure } = await import('../cli');
-      await configure();
-
-      expect(mockSavedConfig).not.toBeNull();
-      expect(mockSavedConfig?.defaultCompanyId).toBe('34567');
-      expect(mockSavedConfig?.companies['34567'].name).toBe('テスト事業所');
-      expect(process.exit).not.toHaveBeenCalled();
-    });
-
-    it('should fall back to HR API when accounting API fails', async () => {
-      mockFetch.mockImplementation((url: string) => {
-        if (url.includes('/api/1/companies')) {
-          return Promise.resolve({
-            ok: false,
-            status: 403,
-            json: () => Promise.resolve({ error: 'access_denied' }),
-          });
-        }
-        if (url.includes('/hr/api/v1/users/me')) {
-          return Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(mockHrUsersMeResponse),
-          });
-        }
-        return Promise.resolve({ ok: false, status: 404 });
-      });
-
-      mockPromptsResponses = [
-        {
-          clientId: 'test-client-id',
-          clientSecret: 'test-client-secret',
-          callbackPort: '54321',
-        },
-        {
-          companyId: 12345,
-        },
-      ];
-
-      const { configure } = await import('../cli');
-      await configure();
-
-      expect(mockSavedConfig).not.toBeNull();
-      expect(mockSavedConfig?.defaultCompanyId).toBe('12345');
-      // HR API's display_name (employee name) should NOT be used as the company display name
-      expect(mockSavedConfig?.companies['12345'].name).toBe('テスト株式会社');
-      expect(process.exit).not.toHaveBeenCalled();
-    });
-
     it('should handle no available companies', async () => {
       mockFetch.mockImplementation((url: string) => {
-        if (url.includes('/api/1/companies')) {
+        if (url.includes('/hub/account/companies')) {
           return Promise.resolve({
             ok: true,
-            json: () => Promise.resolve({ companies: [] }),
-          });
-        }
-        if (url.includes('/hr/api/v1/users/me')) {
-          return Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve({ id: 1, companies: [] }),
+            json: () => Promise.resolve({ data: [], next_page_token: null }),
           });
         }
         return Promise.resolve({ ok: false, status: 404 });
@@ -548,7 +503,6 @@ describe('E2E: Configure Command', () => {
             '12345': expect.objectContaining({
               id: '12345',
               name: 'テスト株式会社',
-              description: expect.stringContaining('admin'),
               addedAt: expect.any(Number),
               lastUsed: expect.any(Number),
             }),
@@ -580,14 +534,7 @@ describe('E2E: Configure Command', () => {
   describe('Error Handling', () => {
     it('should handle API errors when fetching companies', async () => {
       mockFetch.mockImplementation((url: string) => {
-        if (url.includes('/api/1/companies')) {
-          return Promise.resolve({
-            ok: false,
-            status: 401,
-            json: () => Promise.resolve({ error: 'unauthorized' }),
-          });
-        }
-        if (url.includes('/hr/api/v1/users/me')) {
+        if (url.includes('/hub/account/companies')) {
           return Promise.resolve({
             ok: false,
             status: 401,

@@ -100,7 +100,7 @@ export async function selectCompany(
     name: 'companyId',
     message: '操作対象の事業所を選択してください（↑↓で選択、Enterで確定）:',
     choices: companies.map((company) => ({
-      title: `${company.display_name || company.name} (ID: ${company.id}) - ${company.role}`,
+      title: `${company.display_name || company.name} (ID: ${company.id})${company.role ? ` - ${company.role}` : ''}`,
       value: company.id,
     })),
   });

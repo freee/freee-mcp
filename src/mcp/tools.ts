@@ -1,6 +1,13 @@
 import crypto from 'node:crypto';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
+import {
+  ACCOUNT_COMPANIES_PATH,
+  ACCOUNT_USERS_ME_PATH,
+  type AccountCompany,
+  getAccountApiBaseUrl,
+  listAccountCompanies,
+} from '../api/account.js';
 import { makeApiRequest } from '../api/client.js';
 import { buildAuthUrl, generatePKCE } from '../auth/oauth.js';
 import {
@@ -10,54 +17,58 @@ import {
 } from '../auth/server.js';
 import { getConfig } from '../config.js';
 import { AUTH_TIMEOUT_MS, PACKAGE_VERSION } from '../constants.js';
-import { makeErrorChain, serializeErrorChain } from '../server/error-serializer.js';
+import { serializeErrorChain } from '../server/error-serializer.js';
 import { getCurrentRecorder } from '../server/request-context.js';
 import type { AuthExtra, TokenContext } from '../storage/context.js';
 import { extractTokenContext, resolveCompanyId } from '../storage/context.js';
 import { registerTracedTool } from '../telemetry/tool-tracer.js';
 import { createTextResponse, formatErrorMessage } from '../utils/error.js';
-import { formatCompanyName } from '../utils/format-company.js';
+import { formatCompanyLabel, formatCompanyName } from '../utils/format-company.js';
 
-const CompaniesLookupSchema = z.object({
-  companies: z
-    .array(
-      z.object({
-        id: z.number(),
-        name: z.string().nullable().optional(),
-        display_name: z.string().nullable().optional(),
-      }),
-    )
-    .optional(),
-});
+type CompanyNames = { id: number; display_name: string | null };
 
 /**
- * Looks up name/display_name for the given company id from /api/1/companies.
+ * Lists the companies of the current user from the freee account API (/hub/account/companies).
+ * The API returns every company the user belongs to, but has no official name (name).
+ */
+async function listCompaniesFromAccountApi(tokenContext: TokenContext): Promise<CompanyNames[]> {
+  const baseUrl = getAccountApiBaseUrl();
+  const companies = await listAccountCompanies((query) =>
+    makeApiRequest('GET', ACCOUNT_COMPANIES_PATH, query, undefined, baseUrl, tokenContext),
+  );
+  return companies.map((c: AccountCompany) => ({ id: c.id, display_name: c.display_name }));
+}
+
+/**
+ * Looks up display_name for the given company id from the freee account API.
  * Returns null when the API call fails or the id is not in the response.
  * Errors are swallowed because this is a best-effort cache fill.
  */
 async function resolveCompanyNamesFromApi(
   companyId: string,
   tokenContext: TokenContext,
-): Promise<{ name?: string | null; display_name?: string | null } | null> {
+): Promise<{ display_name: string | null } | null> {
+  const numericId = Number.parseInt(companyId, 10);
   try {
-    const raw = await makeApiRequest(
-      'GET',
-      '/api/1/companies',
-      undefined,
-      undefined,
-      undefined,
-      tokenContext,
-    );
-    const parsed = CompaniesLookupSchema.safeParse(raw);
-    if (!parsed.success) {
-      return null;
-    }
-    const numericId = Number.parseInt(companyId, 10);
-    const match = parsed.data.companies?.find((c) => c.id === numericId);
-    return match ? { name: match.name, display_name: match.display_name } : null;
+    const match = (await listCompaniesFromAccountApi(tokenContext)).find((c) => c.id === numericId);
+    return match ? { display_name: match.display_name } : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * Fetches the current user from the freee account API.
+ */
+function fetchCurrentUser(tokenContext: TokenContext): Promise<unknown> {
+  return makeApiRequest(
+    'GET',
+    ACCOUNT_USERS_ME_PATH,
+    undefined,
+    undefined,
+    getAccountApiBaseUrl(),
+    tokenContext,
+  );
 }
 
 export function addAuthenticationTools(server: McpServer, options?: { remote?: boolean }): void {
@@ -89,7 +100,7 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
 
         const [companyInfo, userInfo] = await Promise.all([
           tokenContext.tokenStore.getCompanyInfo(tokenContext.userId, companyId),
-          makeApiRequest('GET', '/api/1/users/me', undefined, undefined, undefined, tokenContext),
+          fetchCurrentUser(tokenContext),
         ]);
 
         recorder?.recordToolCall({
@@ -100,7 +111,8 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
         return createTextResponse(
           `現在のユーザー情報:\n` +
             `会社ID: ${companyId}\n` +
-            `会社名: ${formatCompanyName(companyInfo?.name)}\n` +
+            // Omit the official name when it is missing, as the other current-company tools do
+            (companyInfo?.name?.trim() ? `会社名: ${formatCompanyName(companyInfo.name)}\n` : '') +
             `事業所表示名: ${formatCompanyName(companyInfo?.display_name)}\n` +
             `ユーザー詳細:\n${JSON.stringify(userInfo, null, 2)}`,
         );
@@ -322,13 +334,12 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
             await tokenContext.tokenStore.setCurrentCompany(
               tokenContext.userId,
               company_id,
-              resolved.name ?? undefined,
+              undefined,
               undefined,
               resolved.display_name ?? undefined,
             );
             companyInfo = {
               ...(companyInfo ?? { id: company_id, addedAt: Date.now() }),
-              name: resolved.name ?? undefined,
               display_name: resolved.display_name ?? undefined,
             };
           }
@@ -340,8 +351,7 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
           duration_ms: Date.now() - toolStart,
         });
         return createTextResponse(
-          `事業所を設定: ${formatCompanyName(companyInfo?.name)} (ID: ${company_id})` +
-            ` [display_name: ${formatCompanyName(companyInfo?.display_name)}]`,
+          `事業所を設定: ${formatCompanyLabel(companyInfo?.name, companyInfo?.display_name, `ID: ${company_id}`)}`,
         );
       } catch (error) {
         recorder?.recordToolCall({
@@ -384,8 +394,7 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
         }
 
         return createTextResponse(
-          `事業所: ${formatCompanyName(companyInfo.name)} (ID: ${companyInfo.id})` +
-            ` [display_name: ${formatCompanyName(companyInfo.display_name)}]`,
+          `事業所: ${formatCompanyLabel(companyInfo.name, companyInfo.display_name, `ID: ${companyInfo.id}`)}`,
         );
       } catch (error) {
         recorder?.recordToolCall({
@@ -412,39 +421,10 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
       const toolStart = Date.now();
       try {
         const tokenContext = extractTokenContext(extra);
-        const rawResponse = await makeApiRequest(
-          'GET',
-          '/api/1/companies',
-          undefined,
-          undefined,
-          undefined,
-          tokenContext,
-        );
-        const parseResult = CompaniesLookupSchema.safeParse(rawResponse);
-        if (!parseResult.success) {
-          recorder?.recordToolCall({
-            tool: 'freee_list_companies',
-            status: 'error',
-            duration_ms: Date.now() - toolStart,
-          });
-          recorder?.recordError({
-            source: 'tool_handler',
-            error_type: 'schema_mismatch',
-            chain: makeErrorChain('ZodError', parseResult.error.message),
-          });
-          return {
-            content: [
-              {
-                type: 'text',
-                text: `APIレスポンスの形式が不正です: ${parseResult.error.message}`,
-              },
-            ],
-          };
-        }
-        const apiCompanies = parseResult.data;
+        const companies = await listCompaniesFromAccountApi(tokenContext);
         const currentCompanyId = await resolveCompanyId(tokenContext);
 
-        if (!apiCompanies?.companies?.length) {
+        if (companies.length === 0) {
           recorder?.recordToolCall({
             tool: 'freee_list_companies',
             status: 'success',
@@ -453,13 +433,11 @@ export function addAuthenticationTools(server: McpServer, options?: { remote?: b
           return createTextResponse('事業所情報を取得できませんでした。');
         }
 
-        const companyList = apiCompanies.companies
+        const companyList = companies
           .map((company) => {
             const current = company.id === Number.parseInt(currentCompanyId, 10) ? ' *' : '';
-            return (
-              `${formatCompanyName(company.name)} (${company.id})${current}` +
-              ` [display_name: ${formatCompanyName(company.display_name)}]`
-            );
+            // The freee account API has no official name; show only display_name
+            return `${formatCompanyName(company.display_name)} (${company.id})${current}`;
           })
           .join('\n');
 

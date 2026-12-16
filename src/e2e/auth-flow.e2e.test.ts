@@ -7,7 +7,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TokenData } from '../auth/tokens.js';
 import { addAuthenticationTools } from '../mcp/tools.js';
-import { mockCompaniesResponse, mockUserResponse } from './fixtures/api-responses.js';
+import { mockAccountCompaniesResponse, mockAccountUserResponse } from './fixtures/api-responses.js';
 import { clearMockApi, setupMockApi } from './mock-api.js';
 
 // Track mock function state
@@ -86,11 +86,11 @@ vi.mock('../auth/server.js', () => ({
 // Mock API client
 vi.mock('../api/client.js', () => ({
   makeApiRequest: vi.fn((_method: string, path: string) => {
-    if (path === '/api/1/users/me') {
-      return Promise.resolve(mockUserResponse);
+    if (path === '/hub/account/users/me') {
+      return Promise.resolve(mockAccountUserResponse);
     }
-    if (path === '/api/1/companies') {
-      return Promise.resolve(mockCompaniesResponse);
+    if (path === '/hub/account/companies') {
+      return Promise.resolve(mockAccountCompaniesResponse);
     }
     return Promise.resolve({});
   }),

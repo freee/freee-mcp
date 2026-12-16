@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Request, RequestHandler, Response } from 'express';
 import { ipKeyGenerator } from 'express-rate-limit';
+import { getAccountApiBaseUrl } from '../api/account.js';
 import {
   getConfig,
   initRemoteConfig,
@@ -127,7 +128,7 @@ export async function startHttpServer(options?: {
     freeeClientSecret: remoteConfig.freeeClientSecret,
     freeeTokenEndpoint: remoteConfig.freeeTokenEndpoint,
     freeeScope: remoteConfig.freeeScope,
-    freeeApiUrl: remoteConfig.freeeApiUrl,
+    accountApiUrl: getAccountApiBaseUrl(),
     callbackBaseUrl: remoteConfig.issuerUrl,
   });
 
