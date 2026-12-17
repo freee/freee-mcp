@@ -732,6 +732,34 @@ describe('createTracingMiddleware - canonical log line', () => {
     expect(payload.user_agent).toBe('ClaudeDesktop/1.2.3 (macOS 15.1)');
   });
 
+  it('logs the JA4 TLS fingerprint header as tls_fingerprint', async () => {
+    const { logInfo, app } = await setupAppWithLoggerSpy((_req, res) => {
+      res.status(200).json({ ok: true });
+    });
+    ({ srv: server, port } = await listen(app));
+
+    await makeRequest(port, '/mcp', 'GET', {
+      'x-amzn-waf-ja4-fingerprint': 't13d1516h2_8daaf6152771_02713d6af862',
+    });
+    await new Promise((r) => setTimeout(r, 10));
+
+    const [payload] = logInfo.mock.calls[0] as [Record<string, unknown>];
+    expect(payload.tls_fingerprint).toBe('t13d1516h2_8daaf6152771_02713d6af862');
+  });
+
+  it('sets tls_fingerprint to null when the header is missing', async () => {
+    const { logInfo, app } = await setupAppWithLoggerSpy((_req, res) => {
+      res.status(200).json({ ok: true });
+    });
+    ({ srv: server, port } = await listen(app));
+
+    await makeRequest(port, '/mcp', 'GET');
+    await new Promise((r) => setTimeout(r, 10));
+
+    const [payload] = logInfo.mock.calls[0] as [Record<string, unknown>];
+    expect(payload.tls_fingerprint).toBeNull();
+  });
+
   it('sets user_agent to null when the client sends no User-Agent header', async () => {
     const { logInfo, app } = await setupAppWithLoggerSpy((_req, res) => {
       res.status(200).json({ ok: true });
@@ -889,6 +917,45 @@ describe('normalizeUserAgent', () => {
     const result = normalizeUserAgent('A'.repeat(257));
     expect(result).toBeDefined();
     expect(result).toHaveLength(256);
+  });
+});
+
+describe('normalizeTlsFingerprint', () => {
+  it('accepts a JA4 value and lowercases it', async () => {
+    const { normalizeTlsFingerprint } = await import('./middleware.js');
+    expect(normalizeTlsFingerprint(' T13D1516H2_8DAAF6152771_02713D6AF862 ')).toBe(
+      't13d1516h2_8daaf6152771_02713d6af862',
+    );
+  });
+
+  it.each([
+    undefined,
+    '',
+    ['t13d1516h2_8daaf6152771_02713d6af862'],
+    'not-a-fingerprint',
+    't13d1516h2_8daaf6152771_02713d6af862x',
+    `t13d1516h2_8daaf6152771_${'0'.repeat(200)}`,
+  ])('rejects %j', async (raw) => {
+    const { normalizeTlsFingerprint } = await import('./middleware.js');
+    expect(normalizeTlsFingerprint(raw)).toBeUndefined();
+  });
+});
+
+describe('tlsFingerprintHeaderName', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('defaults to the AWS WAF JA4 header', async () => {
+    vi.stubEnv('TLS_FINGERPRINT_HEADER', '');
+    const { tlsFingerprintHeaderName } = await import('./middleware.js');
+    expect(tlsFingerprintHeaderName()).toBe('x-amzn-waf-ja4-fingerprint');
+  });
+
+  it('uses TLS_FINGERPRINT_HEADER in lowercase', async () => {
+    vi.stubEnv('TLS_FINGERPRINT_HEADER', 'X-JA4');
+    const { tlsFingerprintHeaderName } = await import('./middleware.js');
+    expect(tlsFingerprintHeaderName()).toBe('x-ja4');
   });
 });
 

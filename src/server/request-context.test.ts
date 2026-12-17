@@ -104,6 +104,7 @@ describe('RequestRecorder', () => {
         request_id: 'req-canonical',
         source_ip: '10.0.0.1',
         user_agent: null,
+        tls_fingerprint: null,
         user_id: 'user-42',
         company_id: null,
         session_id: 'sess-xyz',

@@ -83,6 +83,8 @@ interface RequestRecorderContext {
   source_ip: string;
   /** Inbound HTTP User-Agent header from the MCP client, normalized and truncated. */
   user_agent?: string;
+  /** Client TLS fingerprint (JA4) set by a proxy in front of the server, format-checked. */
+  tls_fingerprint?: string;
   user_id?: string;
   company_id?: string;
   session_id?: string;
@@ -136,6 +138,7 @@ interface CanonicalLogPayload {
   request_id: string;
   source_ip: string;
   user_agent: string | null;
+  tls_fingerprint: string | null;
   user_id: string | null;
   company_id: string | null;
   session_id: string | null;
@@ -244,6 +247,7 @@ export class RequestRecorder {
       request_id: this.context.request_id,
       source_ip: this.context.source_ip,
       user_agent: this.context.user_agent ?? null,
+      tls_fingerprint: this.context.tls_fingerprint ?? null,
       user_id: this.context.user_id ?? null,
       company_id: this.context.company_id ?? null,
       session_id: this.context.session_id ?? null,

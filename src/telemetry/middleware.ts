@@ -86,6 +86,32 @@ export function normalizeUserAgent(raw: unknown): string | undefined {
 }
 
 /**
+ * Request header carrying the client's JA4 TLS fingerprint. TLS ends before this
+ * server, so only a proxy in front of it can compute the value; AWS WAF inserts it
+ * under this name when configured to forward it. Override with
+ * `TLS_FINGERPRINT_HEADER` for another proxy.
+ */
+const DEFAULT_TLS_FINGERPRINT_HEADER = 'x-amzn-waf-ja4-fingerprint';
+
+// JA4 "a_b_c": 10 alphanumerics, then two 12-hex-digit hashes.
+const JA4_PATTERN = /^[a-z0-9]{10}_[0-9a-f]{12}_[0-9a-f]{12}$/i;
+
+export function tlsFingerprintHeaderName(): string {
+  return (process.env.TLS_FINGERPRINT_HEADER || DEFAULT_TLS_FINGERPRINT_HEADER).toLowerCase();
+}
+
+/**
+ * Returns the JA4 fingerprint from the header value, or undefined when it is
+ * missing or not JA4-shaped. A client can send the header itself when the proxy
+ * does not overwrite it, so the value is a correlation hint, not proof.
+ */
+export function normalizeTlsFingerprint(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const value = raw.trim();
+  return JA4_PATTERN.test(value) ? value.toLowerCase() : undefined;
+}
+
+/**
  * Express middleware responsible for per-request observability.
  *
  * For every non-health HTTP request this middleware:
@@ -111,6 +137,7 @@ export function createTracingMiddleware(): (
   res: Response,
   next: NextFunction,
 ) => void {
+  const tlsFingerprintHeader = tlsFingerprintHeaderName();
   return (req: Request, res: Response, next: NextFunction): void => {
     // Skip liveness/readiness probes entirely — no recorder, no span,
     // no canonical log. These are polled at high frequency by orchestrators
@@ -131,6 +158,7 @@ export function createTracingMiddleware(): (
       // Same source as the rate-limit IP key
       source_ip: req.ip ?? 'unknown',
       user_agent: normalizeUserAgent(req.headers['user-agent']),
+      tls_fingerprint: normalizeTlsFingerprint(req.headers[tlsFingerprintHeader]),
       method: req.method,
       path: req.path,
     });
