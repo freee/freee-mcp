@@ -11,6 +11,17 @@ interface JwtPayload {
 }
 
 const ACCESS_TOKEN_TTL = '1h';
+
+/**
+ * Thrown when a JWT is signed and valid but lacks a claim this server needs.
+ * Callers map it to `InvalidTokenError` so the client gets a 401, not a 500.
+ */
+export class JwtMissingClaimsError extends Error {
+  constructor() {
+    super('JWT missing required claims: sub, scope, client_id');
+    this.name = 'JwtMissingClaimsError';
+  }
+}
 const MIN_SECRET_LENGTH = 32;
 
 function deriveKey(secret: string): Uint8Array {
@@ -53,8 +64,10 @@ export async function verifyAccessToken(
   const scope = payload.scope as string | undefined;
   const clientId = payload.client_id as string | undefined;
 
+  // An empty `scope` is rejected too: tokens issued before `/authorize` began
+  // requiring `scope` carry `scope: ""` and must go through re-authorization.
   if (!sub || !scope || !clientId) {
-    throw new Error('JWT missing required claims: sub, scope, client_id');
+    throw new JwtMissingClaimsError();
   }
 
   // RFC 7519: aud may be a string or array of strings; pass both shapes through.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joseErrors, signAccessToken, verifyAccessToken } from './jwt.js';
+import { JwtMissingClaimsError, joseErrors, signAccessToken, verifyAccessToken } from './jwt.js';
 
 const TEST_SECRET = 'test-secret-key-that-is-long-enough-for-hmac-256';
 const TEST_ISSUER = 'https://mcp.example.com';
@@ -143,6 +143,42 @@ describe('jwt', () => {
       await expect(
         verifyAccessToken(token, TEST_SECRET, TEST_ISSUER, TEST_AUDIENCE),
       ).rejects.toThrow('JWT missing required claims');
+    });
+
+    it('rejects a token whose scope claim is an empty string', async () => {
+      const { SignJWT } = await import('jose');
+      const key = new TextEncoder().encode(TEST_SECRET);
+
+      const token = await new SignJWT({ scope: '', client_id: 'c1' })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject('user-1')
+        .setIssuer(TEST_ISSUER)
+        .setAudience(TEST_AUDIENCE)
+        .setIssuedAt()
+        .setExpirationTime('1h')
+        .sign(key);
+
+      await expect(
+        verifyAccessToken(token, TEST_SECRET, TEST_ISSUER, TEST_AUDIENCE),
+      ).rejects.toBeInstanceOf(JwtMissingClaimsError);
+    });
+
+    it('throws JwtMissingClaimsError when a required claim is missing', async () => {
+      const { SignJWT } = await import('jose');
+      const key = new TextEncoder().encode(TEST_SECRET);
+
+      const token = await new SignJWT({ scope: 'mcp:read' })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject('user-1')
+        .setIssuer(TEST_ISSUER)
+        .setAudience(TEST_AUDIENCE)
+        .setIssuedAt()
+        .setExpirationTime('1h')
+        .sign(key);
+
+      await expect(
+        verifyAccessToken(token, TEST_SECRET, TEST_ISSUER, TEST_AUDIENCE),
+      ).rejects.toBeInstanceOf(JwtMissingClaimsError);
     });
 
     it('rejects a token without client_id claim', async () => {

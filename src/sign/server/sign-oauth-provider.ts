@@ -15,6 +15,7 @@ import type { Response } from 'express';
 import type { RedisClientStore } from '../../server/client-store.js';
 import { signAccessToken, verifyAccessToken as verifyJwt } from '../../server/jwt.js';
 import { getLogger } from '../../server/logger.js';
+import { parseScopes, requireRequestedScopes } from '../../server/mcp-scopes.js';
 import type { OAuthStateStore } from '../../server/oauth-store.js';
 import { getCurrentRecorder } from '../../server/request-context.js';
 import {
@@ -61,6 +62,7 @@ export class SignOAuthProvider implements OAuthServerProvider {
     params: AuthorizationParams,
     res: Response,
   ): Promise<void> {
+    const scopes = requireRequestedScopes(params.scopes);
     const sessionId = randomUUID();
 
     // Sign は PKCE 非対応。callback で読まれないため空文字列で型を通すだけ
@@ -70,7 +72,7 @@ export class SignOAuthProvider implements OAuthServerProvider {
       redirectUriInRequest: hasRedirectUriParam(res),
       codeChallenge: params.codeChallenge,
       state: params.state || '',
-      scopes: params.scopes || [],
+      scopes: scopes,
       freeePkceVerifier: '',
       resource: params.resource?.href,
     });
@@ -166,6 +168,13 @@ export class SignOAuthProvider implements OAuthServerProvider {
       throw new InvalidGrantError('Refresh token was issued to a different client');
     }
 
+    // Refresh tokens issued before `/authorize` began requiring `scope` carry
+    // no scope. Reject them before consuming so the client re-authorizes
+    // instead of receiving an access token that verifyAccessToken rejects.
+    if (parseScopes(tokenData.scopes).length === 0) {
+      throw new InvalidGrantError('Refresh token has no scope; re-authorization is required');
+    }
+
     if (scopes && !scopes.every((s) => tokenData.scopes.includes(s))) {
       throw new InvalidGrantError('Requested scopes exceed originally granted scopes');
     }
@@ -186,7 +195,7 @@ export class SignOAuthProvider implements OAuthServerProvider {
     return {
       token,
       clientId: payload.client_id,
-      scopes: payload.scope.split(' '),
+      scopes: parseScopes(payload.scope),
       expiresAt: payload.exp,
       extra: {
         userId: payload.sub,
@@ -207,6 +216,10 @@ export class SignOAuthProvider implements OAuthServerProvider {
     clientId: string,
     scopes: string[],
   ): Promise<OAuthTokens> {
+    // Defense in depth: never sign a token verifyAccessToken would reject.
+    if (parseScopes(scopes).length === 0) {
+      throw new InvalidGrantError('No scope was granted; re-authorization is required');
+    }
     const scope = scopes.join(' ');
     // Sign tokens use the issuer URL as a self-audience (defense in depth).
     const jwt = await signAccessToken(

@@ -5,6 +5,7 @@ import { RedisUnavailableError } from '../../server/errors.js';
 import { createLivenessHandler, createReadinessHandler } from '../../server/health-endpoints.js';
 import { initLogger } from '../../server/logger.js';
 import { createMcpNodeHandler, rejectNonPostMcpRequest } from '../../server/mcp-node-handler.js';
+import { MCP_SCOPES_SUPPORTED, withScopeChallenge } from '../../server/mcp-scopes.js';
 import { OAuthStateStore } from '../../server/oauth-store.js';
 import { getCurrentRecorder } from '../../server/request-context.js';
 import { TRUST_PROXY } from '../../server/trust-proxy.js';
@@ -197,7 +198,7 @@ export async function startSignHttpServer(options?: {
     createOverrideMetadataHandler({
       provider,
       issuerUrl,
-      scopesSupported: ['mcp:read', 'mcp:write'],
+      scopesSupported: [...MCP_SCOPES_SUPPORTED],
     }),
   );
   // Adapter middleware that extends the SDK's body-only client auth to also
@@ -211,7 +212,7 @@ export async function startSignHttpServer(options?: {
       provider,
       issuerUrl,
       resourceServerUrl: mcpResourceUrl,
-      scopesSupported: ['mcp:read', 'mcp:write'],
+      scopesSupported: [...MCP_SCOPES_SUPPORTED],
       resourceName: 'freee Sign MCP Server',
     }),
   );
@@ -223,10 +224,14 @@ export async function startSignHttpServer(options?: {
   const { getOAuthProtectedResourceMetadataUrl } = await import(
     '@modelcontextprotocol/sdk/server/auth/router.js'
   );
-  const bearerAuth = requireBearerAuth({
-    verifier: provider,
-    resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
-  });
+  // withScopeChallenge adds scope="mcp:read mcp:write" to the 401 challenge
+  // (MCP authorization spec: servers SHOULD tell clients what to request).
+  const bearerAuth = withScopeChallenge(
+    requireBearerAuth({
+      verifier: provider,
+      resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
+    }),
+  );
 
   // MCP endpoint handler (both protocol eras, stateless; see mcp-node-handler.ts).
   const mcpHttpHandler = createMcpNodeHandler(() => createSignMcpServer({ remote: true }));

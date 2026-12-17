@@ -21,7 +21,13 @@ import { FREEE_CALLBACK_PATH } from '../constants.js';
 import type { TokenStore } from '../storage/token-store.js';
 import type { RedisClientStore } from './client-store.js';
 import { makeErrorChain } from './error-serializer.js';
-import { joseErrors, signAccessToken, verifyAccessToken as verifyJwt } from './jwt.js';
+import {
+  JwtMissingClaimsError,
+  joseErrors,
+  signAccessToken,
+  verifyAccessToken as verifyJwt,
+} from './jwt.js';
+import { parseScopes, requireRequestedScopes } from './mcp-scopes.js';
 import type { OAuthStateStore } from './oauth-store.js';
 import { getCurrentRecorder } from './request-context.js';
 
@@ -55,6 +61,7 @@ export class FreeeOAuthProvider implements OAuthServerProvider {
     params: AuthorizationParams,
     res: Response,
   ): Promise<void> {
+    const scopes = requireRequestedScopes(params.scopes);
     const sessionId = randomUUID();
     const { codeVerifier: freeePkceVerifier, codeChallenge: freeeCodeChallenge } = generatePKCE();
 
@@ -63,7 +70,7 @@ export class FreeeOAuthProvider implements OAuthServerProvider {
       redirectUri: params.redirectUri,
       codeChallenge: params.codeChallenge,
       state: params.state || '',
-      scopes: params.scopes || [],
+      scopes: scopes,
       freeePkceVerifier,
       resource: params.resource?.href,
     });
@@ -128,6 +135,13 @@ export class FreeeOAuthProvider implements OAuthServerProvider {
       throw new InvalidGrantError('Refresh token was issued to a different client');
     }
 
+    // Refresh tokens issued before `/authorize` began requiring `scope` carry
+    // no scope. Reject them before consuming so the client re-authorizes
+    // instead of receiving an access token that verifyAccessToken rejects.
+    if (parseScopes(tokenData.scopes).length === 0) {
+      throw new InvalidGrantError('Refresh token has no scope; re-authorization is required');
+    }
+
     if (scopes && !scopes.every((s) => tokenData.scopes.includes(s))) {
       throw new InvalidGrantError('Requested scopes exceed originally granted scopes');
     }
@@ -161,7 +175,7 @@ export class FreeeOAuthProvider implements OAuthServerProvider {
           status_code: 401,
           error_type: 'invalid_token',
           chain: makeErrorChain(
-            err instanceof Error ? err.name : 'UnknownJoseError',
+            err instanceof Error ? err.name : 'UnknownTokenError',
             mapped.message,
           ),
         });
@@ -172,7 +186,7 @@ export class FreeeOAuthProvider implements OAuthServerProvider {
     return {
       token,
       clientId: payload.client_id,
-      scopes: payload.scope.split(' '),
+      scopes: parseScopes(payload.scope),
       expiresAt: payload.exp,
       extra: {
         userId: payload.sub,
@@ -193,6 +207,10 @@ export class FreeeOAuthProvider implements OAuthServerProvider {
     clientId: string,
     scopes: string[],
   ): Promise<OAuthTokens> {
+    // Defense in depth: never sign a token verifyAccessToken would reject.
+    if (parseScopes(scopes).length === 0) {
+      throw new InvalidGrantError('No scope was granted; re-authorization is required');
+    }
     const scope = scopes.join(' ');
     // RFC 8707: always embed an `aud` claim. Fall back to the issuer URL
     // when MCP_JWT_AUDIENCE is unset so tokens are still bound to a
@@ -225,7 +243,9 @@ export class FreeeOAuthProvider implements OAuthServerProvider {
 // jose throws its own error classes that the MCP SDK bearerAuth middleware
 // does not recognize, so we translate the common token-validity failures into
 // `InvalidTokenError` to produce a spec-compliant 401 + WWW-Authenticate
-// response. See issue #394.
+// response. See issue #394. JwtMissingClaimsError (thrown by jwt.ts after jose
+// accepts the signature) is mapped the same way: anything else falls through
+// to bearerAuth's generic 500.
 function mapJoseErrorToInvalidToken(err: unknown): InvalidTokenError | null {
   if (err instanceof joseErrors.JWTExpired) {
     return new InvalidTokenError('Token has expired');
@@ -238,6 +258,9 @@ function mapJoseErrorToInvalidToken(err: unknown): InvalidTokenError | null {
   }
   if (err instanceof joseErrors.JWTClaimValidationFailed) {
     return new InvalidTokenError(`Invalid token claim: ${err.message}`);
+  }
+  if (err instanceof JwtMissingClaimsError) {
+    return new InvalidTokenError('Token is missing required claims');
   }
   return null;
 }

@@ -68,6 +68,10 @@ Claude 及び Claude Desktop では「カスタマイズ」より「カスタム
 
 その他の AI ツールでは、それぞれの案内に従って Remote MCP サーバーを追加してください。
 
+> [!NOTE]
+> OAuth の認可リクエストには `scope=mcp:read mcp:write` が必要です。scope を省略すると、認可時に `invalid_scope` エラーになります。
+> 多くの MCP クライアントは、サーバーのメタデータ（`scopes_supported`）から scope を自動で設定します。コネクタの設定で scope を手動入力する AI ツール（Gemini Enterprise など）では、`mcp:read` と `mcp:write` を指定してください。
+
 ### 方法 2: ローカルで MCP サーバーを起動する
 
 freee アプリケーションを自分で登録し、ローカルで MCP サーバーを起動する方法です。手順は「[ローカル MCP を使う場合](#ローカル-mcp-を使う場合)」をご覧ください。

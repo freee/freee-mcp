@@ -21,6 +21,7 @@ import { createFreeeCallbackHandler } from './freee-callback.js';
 import { createLivenessHandler, createReadinessHandler } from './health-endpoints.js';
 import { initLogger } from './logger.js';
 import { createMcpNodeHandler, rejectNonPostMcpRequest } from './mcp-node-handler.js';
+import { MCP_SCOPES_SUPPORTED, withScopeChallenge } from './mcp-scopes.js';
 import { FreeeOAuthProvider } from './oauth-provider.js';
 import { OAuthStateStore } from './oauth-store.js';
 import { createOpenAIAppsChallengeHandler } from './openai-apps-challenge.js';
@@ -233,7 +234,7 @@ export async function startHttpServer(options?: {
     createOverrideMetadataHandler({
       provider,
       issuerUrl,
-      scopesSupported: ['mcp:read', 'mcp:write'],
+      scopesSupported: [...MCP_SCOPES_SUPPORTED],
     }),
   );
   // Adapter middleware that extends the SDK's body-only client auth to also
@@ -256,7 +257,7 @@ export async function startHttpServer(options?: {
       provider,
       issuerUrl,
       resourceServerUrl: mcpResourceUrl,
-      scopesSupported: ['mcp:read', 'mcp:write'],
+      scopesSupported: [...MCP_SCOPES_SUPPORTED],
       resourceName: 'freee MCP Server',
       clientRegistrationOptions: {
         // Disable the SDK's built-in /register limiter (1h/20, in-memory). The
@@ -282,10 +283,14 @@ export async function startHttpServer(options?: {
   const { getOAuthProtectedResourceMetadataUrl } = await import(
     '@modelcontextprotocol/sdk/server/auth/router.js'
   );
-  const bearerAuth = requireBearerAuth({
-    verifier: provider,
-    resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
-  });
+  // withScopeChallenge adds scope="mcp:read mcp:write" to the 401 challenge
+  // (MCP authorization spec: servers SHOULD tell clients what to request).
+  const bearerAuth = withScopeChallenge(
+    requireBearerAuth({
+      verifier: provider,
+      resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpResourceUrl),
+    }),
+  );
 
   // MCP endpoint handler (both protocol eras, stateless; see mcp-node-handler.ts).
   const mcpHttpHandler = createMcpNodeHandler(() => createMcpServer(config, { remote: true }));
