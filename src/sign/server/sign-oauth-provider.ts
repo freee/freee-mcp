@@ -205,9 +205,17 @@ export class SignOAuthProvider implements OAuthServerProvider {
   }
 
   async revokeToken(
-    _client: OAuthClientInformationFull,
+    client: OAuthClientInformationFull,
     request: OAuthTokenRevocationRequest,
   ): Promise<void> {
+    // RFC 7009 §2.1: only revoke tokens issued to the authenticated client.
+    // A token issued to another client is treated like an unknown token and
+    // the endpoint still answers 200 (§2.2), so a client cannot learn whether
+    // a token it does not own exists.
+    const tokenData = await this.deps.oauthStore.getRefreshToken(request.token);
+    if (!tokenData || tokenData.clientId !== client.client_id) {
+      return;
+    }
     await this.deps.oauthStore.revokeRefreshToken(request.token);
   }
 
