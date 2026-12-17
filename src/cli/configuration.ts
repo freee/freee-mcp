@@ -19,7 +19,7 @@ export async function saveConfig(
     fullConfig.companies[String(company.id)] = {
       id: String(company.id),
       name: company.display_name || company.name || undefined,
-      description: `Role: ${company.role}`,
+      description: company.role ? `Role: ${company.role}` : undefined,
       addedAt: Date.now(),
       lastUsed: company.id === selectedCompany.id ? Date.now() : undefined,
     };

@@ -59,20 +59,36 @@ const freeeTokenResponse = {
   scope: 'read write',
 };
 
-const freeeUserResponse = {
-  user: { id: 42, email: 'test@example.com' },
-};
+const accountUsersMeResponse = { id: 42, email: 'test@example.com' };
 
-const freeeCompaniesResponse = {
-  companies: [
-    { id: 12345, name: 'テスト事業所' },
-    { id: 67890, name: '別の事業所' },
+const accountCompaniesResponse = {
+  data: [
+    { id: 12345, display_name: 'テスト事業所', company_number: '1234567890' },
+    { id: 67890, display_name: '別の事業所', company_number: 'e0e87e9f63' },
   ],
+  next_page_token: null,
 };
 
-const freeeHrUsersMeResponse = {
-  companies: [{ id: 11111, name: 'HR事業所' }],
-};
+type MockRoute = { ok: boolean; status?: number; body?: unknown };
+
+/**
+ * Mocks fetch by URL (host + path, matched by suffix). URLs that are not listed return 404.
+ */
+function mockFetchByPath(routes: Record<string, MockRoute>) {
+  const fetchMock = vi.fn(async (input: string | URL) => {
+    const url = new URL(String(input));
+    const target = `${url.host}${url.pathname}`;
+    const route = Object.entries(routes).find(([path]) => target.endsWith(path))?.[1];
+    if (!route) {
+      return { ok: false, status: 404, json: async () => ({}) };
+    }
+    return { ok: route.ok, status: route.status ?? 200, json: async () => route.body };
+  });
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  return fetchMock;
+}
+
+const tokenRoute: MockRoute = { ok: true, body: freeeTokenResponse };
 
 describe('createFreeeCallbackHandler', () => {
   let originalFetch: typeof globalThis.fetch;
@@ -86,20 +102,11 @@ describe('createFreeeCallbackHandler', () => {
   });
 
   it('completes full OAuth callback flow and sets default company', async () => {
-    globalThis.fetch = vi
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeTokenResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeUserResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeCompaniesResponse,
-      }) as unknown as typeof fetch;
+    const fetchMock = mockFetchByPath({
+      '/token': tokenRoute,
+      '/hub/account/users/me': { ok: true, body: accountUsersMeResponse },
+      '/hub/account/companies': { ok: true, body: accountCompaniesResponse },
+    });
 
     const oauthStore = createMockOAuthStore();
     const tokenStore = createMockTokenStore();
@@ -125,8 +132,11 @@ describe('createFreeeCallbackHandler', () => {
     // Verify session consumed
     expect(oauthStore.consumeSession).toHaveBeenCalledWith('session-id');
 
-    // Verify freee token exchange + /users/me + /companies
-    expect(globalThis.fetch).toHaveBeenCalledTimes(3);
+    // Verify freee token exchange + account /users/me + account /companies (first page only)
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const companiesUrl = new URL(String(fetchMock.mock.calls[2][0]));
+    expect(companiesUrl.pathname).toBe('/hub/account/companies');
+    expect(companiesUrl.searchParams.get('page_size')).toBe('100');
 
     // Verify tokens saved to Redis
     expect(tokenStore.saveTokens).toHaveBeenCalledWith(
@@ -137,13 +147,13 @@ describe('createFreeeCallbackHandler', () => {
       }),
     );
 
-    // Verify default company set to first company
+    // Verify default company set to first company. The account API has no official name.
     expect(tokenStore.setCurrentCompany).toHaveBeenCalledWith(
       '42',
       '12345',
+      undefined,
+      undefined,
       'テスト事業所',
-      undefined,
-      undefined,
     );
 
     // Verify MCP auth code saved
@@ -165,16 +175,10 @@ describe('createFreeeCallbackHandler', () => {
   });
 
   it('skips default company setup when company is already set', async () => {
-    globalThis.fetch = vi
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeTokenResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeUserResponse,
-      }) as unknown as typeof fetch;
+    const fetchMock = mockFetchByPath({
+      '/token': tokenRoute,
+      '/hub/account/users/me': { ok: true, body: accountUsersMeResponse },
+    });
 
     const oauthStore = createMockOAuthStore();
     const tokenStore = createMockTokenStore();
@@ -198,29 +202,48 @@ describe('createFreeeCallbackHandler', () => {
     });
 
     // Should not fetch companies or set company
-    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(tokenStore.setCurrentCompany).not.toHaveBeenCalled();
   });
 
-  it('falls back to HR API when accounting companies returns empty', async () => {
-    globalThis.fetch = vi
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeTokenResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeUserResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ companies: [] }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeHrUsersMeResponse,
-      }) as unknown as typeof fetch;
+  it('calls the freee account API at accountApiUrl', async () => {
+    const fetchMock = mockFetchByPath({
+      '/token': tokenRoute,
+      'account-api.example.com/hub/account/users/me': { ok: true, body: accountUsersMeResponse },
+      'account-api.example.com/hub/account/companies': { ok: true, body: accountCompaniesResponse },
+    });
+
+    const oauthStore = createMockOAuthStore();
+    const tokenStore = createMockTokenStore();
+
+    const handler = createFreeeCallbackHandler({
+      oauthStore,
+      tokenStore,
+      freeeClientId: 'freee-client-id',
+      freeeClientSecret: 'freee-client-secret',
+      freeeTokenEndpoint: 'https://accounts.secure.freee.co.jp/public_api/token',
+      freeeScope: 'read write',
+      accountApiUrl: 'https://account-api.example.com',
+      callbackBaseUrl: 'https://mcp.example.com',
+    });
+
+    const { req, res } = createMockReqRes({ code: 'freee-auth-code', state: 'session-id' });
+    handler(req, res);
+
+    await vi.waitFor(() => {
+      expect(res.redirect).toHaveBeenCalled();
+    });
+
+    const hosts = fetchMock.mock.calls.slice(1).map((call) => new URL(String(call[0])).host);
+    expect(hosts).toEqual(['account-api.example.com', 'account-api.example.com']);
+    expect(tokenStore.saveTokens).toHaveBeenCalledWith('42', expect.anything());
+  });
+
+  it('redirects with error when the freee account API users/me fails', async () => {
+    mockFetchByPath({
+      '/token': tokenRoute,
+      '/hub/account/users/me': { ok: false, status: 500 },
+    });
 
     const oauthStore = createMockOAuthStore();
     const tokenStore = createMockTokenStore();
@@ -242,33 +265,53 @@ describe('createFreeeCallbackHandler', () => {
       expect(res.redirect).toHaveBeenCalled();
     });
 
-    // Should fall back to HR API and set the HR company
-    expect(tokenStore.setCurrentCompany).toHaveBeenCalledWith(
-      '42',
-      '11111',
-      'HR事業所',
-      undefined,
-      undefined,
-    );
+    expect(tokenStore.saveTokens).not.toHaveBeenCalled();
+    const redirectUrl = (res.redirect as ReturnType<typeof vi.fn>).mock.calls[0][1] as string;
+    expect(new URL(redirectUrl).searchParams.get('error')).toBe('server_error');
   });
 
-  it('passes display_name through to setCurrentCompany when first company has only display_name', async () => {
-    globalThis.fetch = vi
-      .fn()
-      .mockResolvedValueOnce({
+  it('does not set a default company when the user belongs to no company', async () => {
+    mockFetchByPath({
+      '/token': tokenRoute,
+      '/hub/account/users/me': { ok: true, body: accountUsersMeResponse },
+      '/hub/account/companies': { ok: true, body: { data: [], next_page_token: null } },
+    });
+
+    const oauthStore = createMockOAuthStore();
+    const tokenStore = createMockTokenStore();
+
+    const handler = createFreeeCallbackHandler({
+      oauthStore,
+      tokenStore,
+      freeeClientId: 'freee-client-id',
+      freeeClientSecret: 'freee-client-secret',
+      freeeTokenEndpoint: 'https://accounts.secure.freee.co.jp/public_api/token',
+      freeeScope: 'read write',
+      callbackBaseUrl: 'https://mcp.example.com',
+    });
+
+    const { req, res } = createMockReqRes({ code: 'freee-auth-code', state: 'session-id' });
+    handler(req, res);
+
+    await vi.waitFor(() => {
+      expect(res.redirect).toHaveBeenCalled();
+    });
+
+    expect(tokenStore.setCurrentCompany).not.toHaveBeenCalled();
+  });
+
+  it('sets the default company without a display name when the account API has none', async () => {
+    mockFetchByPath({
+      '/token': tokenRoute,
+      '/hub/account/users/me': { ok: true, body: accountUsersMeResponse },
+      '/hub/account/companies': {
         ok: true,
-        json: async () => freeeTokenResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeUserResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          companies: [{ id: 99999, name: null, display_name: '事業所名（未設定）' }],
-        }),
-      }) as unknown as typeof fetch;
+        body: {
+          data: [{ id: 99999, display_name: null, company_number: null }],
+          next_page_token: null,
+        },
+      },
+    });
 
     const oauthStore = createMockOAuthStore();
     const tokenStore = createMockTokenStore();
@@ -295,29 +338,16 @@ describe('createFreeeCallbackHandler', () => {
       '99999',
       undefined,
       undefined,
-      '事業所名（未設定）',
+      undefined,
     );
   });
 
-  it('continues OAuth flow even when both companies APIs fail', async () => {
-    globalThis.fetch = vi
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeTokenResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeUserResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-      })
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-      }) as unknown as typeof fetch;
+  it('continues OAuth flow even when the companies API fails', async () => {
+    mockFetchByPath({
+      '/token': tokenRoute,
+      '/hub/account/users/me': { ok: true, body: accountUsersMeResponse },
+      '/hub/account/companies': { ok: false, status: 500 },
+    });
 
     const oauthStore = createMockOAuthStore();
     const tokenStore = createMockTokenStore();
@@ -487,7 +517,7 @@ describe('createFreeeCallbackHandler', () => {
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => freeeUserResponse,
+        json: async () => accountUsersMeResponse,
       });
 
     const handler = createFreeeCallbackHandler({
@@ -554,20 +584,11 @@ describe('createFreeeCallbackHandler', () => {
       })),
     };
 
-    globalThis.fetch = vi
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeTokenResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeUserResponse,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => freeeCompaniesResponse,
-      });
+    mockFetchByPath({
+      'token.example.com/': tokenRoute,
+      '/hub/account/users/me': { ok: true, body: accountUsersMeResponse },
+      '/hub/account/companies': { ok: true, body: accountCompaniesResponse },
+    });
 
     const handler = createFreeeCallbackHandler({
       oauthStore,

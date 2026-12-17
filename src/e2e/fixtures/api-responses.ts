@@ -36,24 +36,24 @@ export const mockCompaniesResponse = {
   ],
 };
 
-// Companies list response with nullable name fields
-export const mockCompaniesWithNullNameResponse = {
-  companies: [
-    {
-      id: 12345,
-      name: 'テスト株式会社',
-      name_kana: 'テストカブシキガイシャ',
-      display_name: 'テスト株式会社',
-      role: 'admin',
-    },
-    {
-      id: 34567,
-      name: null,
-      name_kana: null,
-      display_name: 'テスト事業所',
-      role: 'admin',
-    },
+// freee account API (/hub/account/users/me)
+export const mockAccountUserResponse = {
+  id: 1,
+  email: 'test@example.com',
+  display_name: 'テストユーザー',
+  first_name: '太郎',
+  last_name: 'テスト',
+  first_name_kana: 'タロウ',
+  last_name_kana: 'テスト',
+};
+
+// freee account API (/hub/account/companies). It has neither the official name nor the role.
+export const mockAccountCompaniesResponse = {
+  data: [
+    { id: 12345, display_name: 'テスト株式会社', company_number: '1234567890' },
+    { id: 67890, display_name: 'サンプル合同会社', company_number: 'e0e87e9f63' },
   ],
+  next_page_token: null,
 };
 
 // Deals list response

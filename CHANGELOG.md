@@ -1,5 +1,30 @@
 # freee-mcp
 
+## 0.41.0
+
+### Minor Changes
+
+- [`ed4d13a`](https://github.com/freee/freee-mcp/commit/ed4d13adae632014d2ab73403f17830ccd29ae78): ユーザーと事業所の取得に、freeeアカウント API（`/hub/account/users/me`、`/hub/account/companies`）を使うようにしました。会計・人事労務の利用権限に関係なく、所属しているすべての事業所を扱えます。事業所一覧では、正式名称は表示せず、表示名だけを表示します。freeeアカウント API の接続先は、`service: account` と同じく `FREEE_API_BASE_URL_ACCOUNT` で変えられます。
+  
+  次の点が変わります。
+  
+  - `freee_current_user` のユーザー詳細は、freeeアカウント API の users/me の形になります。これまでの会計 API の形（`{ user: { ..., companies: [...] } }`）とは違い、所属事業所の一覧と事業所ごとの権限（`role`）を含みません。所属事業所は `freee_list_companies` で取得してください。
+  - リモート版で、ログイン直後に自動で設定される事業所は、freeeアカウント API が返す最初の事業所になります。これまでは会計 API が返す最初の事業所でした。
+
+### Patch Changes
+
+- [`161a5c7`](https://github.com/freee/freee-mcp/commit/161a5c72ac0157058512ed51cdfa6d3ef50737db): `freee_set_current_company`・`freee_get_current_company`・`freee_current_user` で、正式名称が無い事業所を「(未設定)」と表示せず、`freee_list_companies` と同じく表示名だけを表示するようにしました。
+
+## 0.40.0
+
+### Minor Changes
+
+- [`6c34a0b`](https://github.com/freee/freee-mcp/commit/6c34a0b9af2d951d6ee5df4f2fdc2237406cf28a): freeeアカウント Public API（ログインユーザーの情報、所属している事業所の一覧）に対応しました。`service: account` で呼び出せます。
+
+### Patch Changes
+
+- [`4b22d47`](https://github.com/freee/freee-mcp/commit/4b22d47058cb7cf06d42067df97a3f7883b2b9ba): OpenAPIスキーマを最新版に同期 ( 6 files changed, 208 insertions(+), 36 deletions(-))
+
 ## 0.39.7
 
 ### Patch Changes

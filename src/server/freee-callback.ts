@@ -1,6 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import type { OAuthRegisteredClientsStore } from '@modelcontextprotocol/sdk/server/auth/clients.js';
 import type { Request, Response } from 'express';
+import {
+  ACCOUNT_COMPANIES_PATH,
+  ACCOUNT_USERS_ME_PATH,
+  AccountUserSchema,
+  fetchAccountApi,
+  listAccountCompanies,
+} from '../api/account.js';
 import { createTokenData } from '../auth/token-utils.js';
 import { OAuthTokenResponseSchema } from '../auth/tokens.js';
 import {
@@ -22,7 +29,8 @@ interface FreeeCallbackDeps {
   freeeClientSecret: string;
   freeeTokenEndpoint: string;
   freeeScope: string;
-  freeeApiUrl?: string;
+  /** Base URL of the freee account API (/hub/account/), used for the user ID and the default company */
+  accountApiUrl?: string;
   callbackBaseUrl: string;
 }
 
@@ -70,77 +78,32 @@ async function exchangeFreeeCode(
 }
 
 async function fetchFreeeUserId(accessToken: string, apiUrl: string): Promise<string> {
-  const response = await fetch(`${apiUrl}/api/1/users/me`, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      'User-Agent': getUserAgent(),
-    },
+  const raw = await fetchAccountApi(apiUrl, ACCOUNT_USERS_ME_PATH, accessToken, {
+    headers: { 'User-Agent': getUserAgent() },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_USERINFO_MS),
   });
-
-  if (!response.ok) {
-    throw new Error(`freee /users/me failed: ${response.status}`);
-  }
-
-  const data = (await response.json()) as { user?: { id?: number } };
-  const userId = data.user?.id;
-  if (!userId) {
-    throw new Error('freee /users/me did not return user.id');
-  }
-  return String(userId);
+  return String(AccountUserSchema.parse(raw).id);
 }
 
+/**
+ * Returns the first company the user belongs to, from the freee account API.
+ * The API has no official name (name), so only display_name is returned.
+ */
 async function fetchFirstCompany(
   accessToken: string,
   apiUrl: string,
-): Promise<{ id: number; name?: string | null; display_name?: string | null } | null> {
-  // Try accounting API first
-  try {
-    const response = await fetch(`${apiUrl}/api/1/companies`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'User-Agent': getUserAgent(),
-      },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_USERINFO_MS),
-    });
-
-    if (response.ok) {
-      const data = (await response.json()) as {
-        companies?: Array<{ id: number; name?: string | null; display_name?: string | null }>;
-      };
-      const first = data.companies?.[0];
-      if (first) {
-        return first;
-      }
-    }
-  } catch {
-    // Fall through to HR API
-  }
-
-  // Fall back to HR API (for HR-only users)
-  try {
-    const response = await fetch(`${apiUrl}/hr/api/v1/users/me`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'User-Agent': getUserAgent(),
-      },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_USERINFO_MS),
-    });
-
-    if (response.ok) {
-      const data = (await response.json()) as {
-        companies?: Array<{ id: number; name?: string | null; display_name?: string | null }>;
-      };
-      const first = data.companies?.[0];
-      if (first) {
-        return first;
-      }
-    }
-  } catch {
-    // Both APIs failed
-  }
-
-  return null;
+): Promise<{ id: number; display_name: string | null } | null> {
+  const companies = await listAccountCompanies(
+    (query) =>
+      fetchAccountApi(apiUrl, ACCOUNT_COMPANIES_PATH, accessToken, {
+        query,
+        headers: { 'User-Agent': getUserAgent() },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_USERINFO_MS),
+      }),
+    { firstPageOnly: true },
+  );
+  const first = companies[0];
+  return first ? { id: first.id, display_name: first.display_name } : null;
 }
 
 async function setDefaultCompanyIfNeeded(
@@ -163,12 +126,12 @@ async function setDefaultCompanyIfNeeded(
     await tokenStore.setCurrentCompany(
       userId,
       String(firstCompany.id),
-      firstCompany.name ?? undefined,
+      undefined,
       undefined,
       firstCompany.display_name ?? undefined,
     );
     getLogger().info(
-      { userId, companyId: firstCompany.id, companyName: firstCompany.name },
+      { userId, companyId: firstCompany.id, companyName: firstCompany.display_name },
       'Default company set automatically',
     );
   } catch (err) {
@@ -179,7 +142,7 @@ async function setDefaultCompanyIfNeeded(
 export function createFreeeCallbackHandler(
   deps: FreeeCallbackDeps,
 ): (req: Request, res: Response) => void {
-  const apiUrl = deps.freeeApiUrl || FREEE_API_URL;
+  const apiUrl = deps.accountApiUrl || FREEE_API_URL;
   const callbackRedirectUri = `${deps.callbackBaseUrl}${FREEE_CALLBACK_PATH}`;
 
   return (req: Request, res: Response) => {
