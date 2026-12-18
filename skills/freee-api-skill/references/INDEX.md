@@ -176,7 +176,7 @@
 
 - survey-surveys.md — ⚠ freee-mcp（リモート版） 限定 / survey
 
-## launch - freee開業
+## launch - freee開業・会社設立
 
 - launch-company-formation.md — ⚠ freee-mcp（リモート版） 限定 / launch_company_formation
 - launch-kaigyo-application.md — ⚠ freee-mcp（リモート版） 限定 / launch_kaigyo_application
