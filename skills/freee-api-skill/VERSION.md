@@ -1,1 +1,1 @@
-freee-mcp version: 0.41.0
+freee-mcp version: 0.41.1
