@@ -1,5 +1,13 @@
 # freee-mcp
 
+## 0.41.1
+
+### Patch Changes
+
+- [`39ad2d9`](https://github.com/freee/freee-mcp/commit/39ad2d97020f0febb375e359f36a959e101e08f3): リモート MCP サーバーで、認可リクエストに `scope` を含めないクライアントが `/mcp` を呼ぶと HTTP 500 になる問題を修正しました。`scope` を省略した認可リクエストは `invalid_scope` エラーで拒否し、scope が空のトークンには 401 を返して再認可を促します。また、401 の `WWW-Authenticate` に `scope="mcp:read mcp:write"` を付けるようにしました。
+- [`3da7f7d`](https://github.com/freee/freee-mcp/commit/3da7f7d7103e6fe3db5b71a7bc34a6c4e8f7a1a1): freee サイン のリモート MCP サーバーの `/revoke` で、refresh token が認証した client に発行されたものかを確かめるようにしました。別の client に発行された token は失効させません (応答はこれまでどおり 200 です)。
+- [`501bfb0`](https://github.com/freee/freee-mcp/commit/501bfb03b9109ad406424687a2ee201d26bd1078): freee サイン のリモート MCP サーバーの `/token` (authorization_code) で、認可リクエストの redirect_uri とトークンリクエストの redirect_uri を照合するようにしました。既定は計測のみ (shadow) で、照合の結果を `mcp_token_redirect_uri_check` の log に出し、交換は続けます。環境変数 `SIGN_TOKEN_REDIRECT_URI_ENFORCE=true` のときだけ、不一致や省略 (認可リクエストに redirect_uri を含めたのにトークンリクエストで省いた場合) を `invalid_grant` で拒否します。
+
 ## 0.41.0
 
 ### Minor Changes
