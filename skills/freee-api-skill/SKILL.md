@@ -111,7 +111,7 @@ serviceパラメータ (必須):
 - `survey` - freeeサーベイ（サーベイ企画、実施回）※ freee-mcp（リモート版） 限定 例: `/hub/survey/base_surveys`
 - `launch` - freee開業・freee会社設立（開業申請用データの参照・更新、会社設立に関する情報の入力）※ freee-mcp（リモート版） 限定 例: `/hub/launch/kaigyo_application`, `/hub/launch/company_formation`
 - `employee_evaluation` - 人事評価（人事評価結果の取得）※ freee-mcp（リモート版） 限定 例: `/hub/employee_evaluation/evaluation_results`
-- `payroll` - freee人事労務 従業員マスタ（等級制度・等級・号俸・従業員の等級の参照・登録・更新・削除。パスは `/hub/employee_master/` 配下）※ freee-mcp（リモート版） 限定 例: `/hub/employee_master/job_ranking_systems`, `/hub/employee_master/employee_job_ranks`
+- `employee_master` - freee人事労務 従業員マスタ（等級制度・等級・号俸・従業員の等級の参照・登録・更新・削除）※ freee-mcp（リモート版） 限定 例: `/hub/employee_master/job_ranking_systems`, `/hub/employee_master/employee_job_ranks`
 - `tax_return` - freee申告（法人税申告・帳票参照） 例: `/hub/tax_return/corporate`
 
 ### 基本ワークフロー

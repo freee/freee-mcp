@@ -110,7 +110,7 @@ export type ApiType =
   | 'survey'
   | 'launch'
   | 'employee_evaluation'
-  | 'payroll'
+  | 'employee_master'
   | 'tax_return';
 
 interface ApiConfig {
@@ -204,11 +204,11 @@ const SERVICE_METADATA: Record<ApiType, ServiceMetadata> = {
     baseUrl: 'https://api.freee.co.jp',
     name: '人事評価 API',
   },
-  payroll: {
+  employee_master: {
     source: 'mcponly',
-    pathPrefix: MCPONLY_SERVICE_PATH_PREFIXES.payroll,
+    pathPrefix: MCPONLY_SERVICE_PATH_PREFIXES.employee_master,
     baseUrl: 'https://api.freee.co.jp',
-    name: 'freee人事労務（従業員マスタ） API',
+    name: '人事労務 従業員マスタ API',
   },
   tax_return: {
     source: 'tax_return',
