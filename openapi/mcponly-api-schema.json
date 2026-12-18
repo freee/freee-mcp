@@ -84,6 +84,26 @@
       "name": "employee_evaluation_employee_evaluation_sheet_cells",
       "description": "評価シートのセルの参照",
       "x-displayName": "評価シートのセル"
+    },
+    {
+      "name": "employee_master_job_ranking_systems",
+      "description": "等級・号俸をまとめる等級制度",
+      "x-displayName": "等級制度"
+    },
+    {
+      "name": "employee_master_job_ranks",
+      "description": "等級制度に属する等級",
+      "x-displayName": "等級"
+    },
+    {
+      "name": "employee_master_salary_steps",
+      "description": "等級制度に属する号俸",
+      "x-displayName": "号俸"
+    },
+    {
+      "name": "employee_master_employee_job_ranks",
+      "description": "従業員に付与した等級・号俸",
+      "x-displayName": "従業員の等級"
     }
   ],
   "paths": {
@@ -1220,7 +1240,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -1306,7 +1326,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -1437,7 +1457,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -1533,7 +1553,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -1640,7 +1660,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -1761,7 +1781,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -1857,7 +1877,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -1964,7 +1984,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -2071,7 +2091,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -2182,7 +2202,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -2294,7 +2314,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -2390,7 +2410,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -2497,7 +2517,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -2604,7 +2624,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -2711,7 +2731,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -2818,7 +2838,7 @@
             }
           },
           "409": {
-            "description": "リソースの状態と競合する。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
+            "description": "リソースの状態と競合する。\n競合の理由は message または fields[].message に入ります。fields[].name が base の場合は、特定の項目ではなく事業所の状態による理由です。\nAPI では操作できない入力 (取締役会の設置、監査役など) がすでにある場合は、fields[].message にその入力ごとの理由が入ります。Web から操作を続けるようユーザーに案内してください。\n定款確認をアドバイザーに依頼済みの場合は、依頼中は操作できません。",
             "content": {
               "application/json": {
                 "schema": {
@@ -4349,6 +4369,1411 @@
           "employee_evaluation_employee_evaluation_sheet_cells"
         ]
       }
+    },
+    "/hub/employee_master/job_ranking_systems": {
+      "get": {
+        "operationId": "list_employee_master_job_ranking_systems",
+        "summary": "等級制度一覧取得（リモート版freee-mcp限定）",
+        "description": "等級制度の一覧をカーソルページネーションで取得します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRankingSystems.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRankingSystems.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRankingSystems.ListRequest.page_token"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRankingSystems.ListRequest.ids"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "等級制度一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeMaster.JobRankingSystems.CompanyJobRankingSystem"
+                      },
+                      "maxItems": 100,
+                      "description": "等級制度の一覧"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "次ページ取得用トークン。前回のレスポンスの next_page_token をそのまま指定する。次ページがない場合は null",
+                      "example": "eyJpZCI6MTB9"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_job_ranking_systems"
+        ]
+      },
+      "post": {
+        "operationId": "create_employee_master_job_ranking_system",
+        "summary": "等級制度作成（リモート版freee-mcp限定）",
+        "description": "等級制度を新規作成します。",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "等級制度作成レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeMaster.JobRankingSystems.CompanyJobRankingSystem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_job_ranking_systems"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "company_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "事業所ID",
+                    "example": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "等級制度名（事業所内で一意）",
+                    "example": "総合職"
+                  },
+                  "job_rank_name_prefix": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "等級名の前に付ける呼び方（例：「G1〜G10」の「G」）。省略すると空文字列として登録する",
+                    "example": "G"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "備考。省略すると空文字列として登録する",
+                    "example": "2026年度から適用する等級制度"
+                  },
+                  "is_available": {
+                    "type": "boolean",
+                    "description": "利用可能かどうか。false の等級制度は、従業員への等級の新規付与や、別の等級制度からの付け替えに使えない。付与済みの従業員の等級はそのまま残り、同じ等級制度の中での変更はできる。false でも等級制度と配下の等級・号俸は編集できる",
+                    "example": true
+                  }
+                },
+                "required": [
+                  "company_id",
+                  "name",
+                  "is_available"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/employee_master/job_ranking_systems/{id}": {
+      "patch": {
+        "operationId": "partial_update_employee_master_job_ranking_system",
+        "summary": "等級制度部分更新（リモート版freee-mcp限定）",
+        "description": "等級制度を部分更新します。指定した項目のみ更新し、省略した項目と配下の等級・号俸は変更しません。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRankingSystems.PartialUpdateRequest.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "等級制度部分更新レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeMaster.JobRankingSystems.CompanyJobRankingSystem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_job_ranking_systems"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "company_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "事業所ID",
+                    "example": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "等級制度名（事業所内で一意）",
+                    "example": "総合職"
+                  },
+                  "job_rank_name_prefix": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "等級名の前に付ける呼び方（例：「G1〜G10」の「G」）",
+                    "example": "G"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "備考",
+                    "example": "2026年度から適用する等級制度"
+                  },
+                  "is_available": {
+                    "type": "boolean",
+                    "description": "利用可能かどうか。false の等級制度は、従業員への等級の新規付与や、別の等級制度からの付け替えに使えない。付与済みの従業員の等級はそのまま残り、同じ等級制度の中での変更はできる。false でも等級制度と配下の等級・号俸は編集できる",
+                    "example": true
+                  }
+                },
+                "required": [
+                  "company_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      },
+      "delete": {
+        "operationId": "delete_employee_master_job_ranking_system",
+        "summary": "等級制度削除（リモート版freee-mcp限定）",
+        "description": "等級制度を、配下の等級・号俸とあわせて削除します。配下の等級・号俸を使っている従業員の等級が1件でもあれば削除できずエラーを返します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRankingSystems.DeleteRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRankingSystems.DeleteRequest.id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "等級制度削除レスポンス"
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_job_ranking_systems"
+        ]
+      }
+    },
+    "/hub/employee_master/job_ranking_systems/{company_job_ranking_system_id}/job_ranks": {
+      "get": {
+        "operationId": "list_employee_master_job_ranks",
+        "summary": "等級一覧取得（リモート版freee-mcp限定）",
+        "description": "等級制度に属する等級の一覧を取得します。人事設定の閲覧・編集、または従業員の等級の閲覧の権限がない従業員は、自分が所属する等級制度の等級のみ取得できます。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRanks.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRanks.ListRequest.company_job_ranking_system_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "等級一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeMaster.JobRanks.CompanyJobRank"
+                      },
+                      "maxItems": 500,
+                      "description": "等級制度に属する等級の全件。display_order の昇順"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_job_ranks"
+        ]
+      },
+      "put": {
+        "operationId": "update_employee_master_job_ranks",
+        "summary": "等級全置換（リモート版freee-mcp限定）",
+        "description": "等級制度の等級を全件置き換えます。配列に含まれない既存の等級は削除されます。従業員の等級に使われている等級を配列から外すと削除できずエラーを返します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.JobRanks.UpdateRequest.company_job_ranking_system_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "等級全置換レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeMaster.JobRanks.CompanyJobRank"
+                      },
+                      "maxItems": 500,
+                      "description": "置換後の等級の全件。display_order の昇順"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_job_ranks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "company_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "事業所ID",
+                    "example": 1
+                  },
+                  "company_job_ranks": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/EmployeeMaster.JobRanks.CompanyJobRankForUpdate"
+                    },
+                    "maxItems": 500,
+                    "description": "置換後の等級の全件"
+                  }
+                },
+                "required": [
+                  "company_id",
+                  "company_job_ranks"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/employee_master/job_ranking_systems/{company_job_ranking_system_id}/salary_steps": {
+      "get": {
+        "operationId": "list_employee_master_salary_steps",
+        "summary": "号俸一覧取得（リモート版freee-mcp限定）",
+        "description": "等級制度に属する号俸の一覧を取得します。人事設定の閲覧・編集、または従業員の等級の閲覧の権限がない従業員は、自分が所属する等級制度の号俸のみ取得できます。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.SalarySteps.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.SalarySteps.ListRequest.company_job_ranking_system_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "号俸一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeMaster.SalarySteps.CompanySalaryStep"
+                      },
+                      "maxItems": 500,
+                      "description": "等級制度に属する号俸の全件。display_order の昇順"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_salary_steps"
+        ]
+      },
+      "put": {
+        "operationId": "update_employee_master_salary_steps",
+        "summary": "号俸全置換（リモート版freee-mcp限定）",
+        "description": "等級制度の号俸を全件置き換えます。配列に含まれない既存の号俸は削除されます。従業員の等級に使われている号俸を配列から外すと削除できずエラーを返します。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.SalarySteps.UpdateRequest.company_job_ranking_system_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "号俸全置換レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeMaster.SalarySteps.CompanySalaryStep"
+                      },
+                      "maxItems": 500,
+                      "description": "置換後の号俸の全件。display_order の昇順"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_salary_steps"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "company_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "事業所ID",
+                    "example": 1
+                  },
+                  "company_salary_steps": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/EmployeeMaster.SalarySteps.CompanySalaryStepForUpdate"
+                    },
+                    "maxItems": 500,
+                    "description": "置換後の号俸の全件"
+                  }
+                },
+                "required": [
+                  "company_id",
+                  "company_salary_steps"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/employee_master/employee_job_ranks": {
+      "get": {
+        "operationId": "list_employee_master_employee_job_ranks",
+        "summary": "従業員の等級一覧取得（リモート版freee-mcp限定）",
+        "description": "従業員の等級の一覧をカーソルページネーションで取得します。アクセス可能な従業員の等級のみ返します。等級の閲覧権限がない従業員は、自分の等級のみ取得できます。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.EmployeeJobRanks.ListRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.EmployeeJobRanks.ListRequest.page_size"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.EmployeeJobRanks.ListRequest.page_token"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.EmployeeJobRanks.ListRequest.employee_ids"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "従業員の等級一覧取得レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeMaster.EmployeeJobRanks.EmployeeJobRank"
+                      },
+                      "maxItems": 100,
+                      "description": "従業員の等級の一覧"
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "次ページ取得用トークン。前回のレスポンスの next_page_token をそのまま指定する。次ページがない場合は null",
+                      "example": "eyJpZCI6MTB9"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "next_page_token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_employee_job_ranks"
+        ]
+      },
+      "post": {
+        "operationId": "create_employee_master_employee_job_rank",
+        "summary": "従業員の等級付与（リモート版freee-mcp限定）",
+        "description": "従業員に等級を付与します。直前の等級が無期限なら、その適用終了日を新しい適用開始日の前日に変更します。",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "従業員の等級付与レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeMaster.EmployeeJobRanks.EmployeeJobRank"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_employee_job_ranks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "company_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "事業所ID",
+                    "example": 1
+                  },
+                  "employee_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "従業員ID",
+                    "example": 101
+                  },
+                  "company_job_rank_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "等級ID",
+                    "example": 10
+                  },
+                  "company_salary_step_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "nullable": true,
+                    "description": "号俸ID。等級と同じ等級制度に属する号俸のみ指定できる。号俸なしなら null",
+                    "example": 100
+                  },
+                  "apply_from": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "適用開始日。従業員の入社日以降かつ退職日以前であること。直前の等級が無期限なら、その適用終了日をこの前日に自動で変更する。その変更後の状態で、同じ従業員の他の等級の適用期間と重複しないこと",
+                    "example": "2026-04-01"
+                  },
+                  "apply_until": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true,
+                    "description": "適用終了日。無期限なら null。直前の無期限の等級を自動で終了した後の状態で、同じ従業員の他の等級の適用期間と重複しないこと",
+                    "example": "2027-03-31"
+                  }
+                },
+                "required": [
+                  "company_id",
+                  "employee_id",
+                  "company_job_rank_id",
+                  "company_salary_step_id",
+                  "apply_from",
+                  "apply_until"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      }
+    },
+    "/hub/employee_master/employee_job_ranks/{id}": {
+      "patch": {
+        "operationId": "partial_update_employee_master_employee_job_rank",
+        "summary": "従業員の等級部分更新（リモート版freee-mcp限定）",
+        "description": "従業員の等級を部分更新します。指定した項目のみ更新し、他の等級は変更しません。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.EmployeeJobRanks.PartialUpdateRequest.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "従業員の等級部分更新レスポンス",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeMaster.EmployeeJobRanks.EmployeeJobRank"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_employee_job_ranks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "company_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "事業所ID",
+                    "example": 1
+                  },
+                  "company_job_rank_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "等級ID。更新後の等級と号俸は同じ等級制度に属すること。別の等級制度の等級に変更する場合は、company_salary_step_id にその等級制度の号俸か null を同時に指定しないとエラーになる",
+                    "example": 10
+                  },
+                  "company_salary_step_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "nullable": true,
+                    "description": "号俸ID。等級と同じ等級制度に属する号俸のみ指定できる。null を指定すると号俸を解除する",
+                    "example": 100
+                  },
+                  "apply_from": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "適用開始日。従業員の入社日以降かつ退職日以前で、同じ従業員の他の等級の適用期間と重複しないこと",
+                    "example": "2026-04-01"
+                  },
+                  "apply_until": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true,
+                    "description": "適用終了日。同じ従業員の他の等級の適用期間と重複しないこと。null を指定すると無期限にする",
+                    "example": "2027-03-31"
+                  }
+                },
+                "required": [
+                  "company_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "description": "The body type of the operation request or response."
+        }
+      },
+      "delete": {
+        "operationId": "delete_employee_master_employee_job_rank",
+        "summary": "従業員の等級削除（リモート版freee-mcp限定）",
+        "description": "従業員の等級を削除します。前後の等級の適用期間は変更しません。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.EmployeeJobRanks.DeleteRequest.company_id"
+          },
+          {
+            "$ref": "#/components/parameters/EmployeeMaster.EmployeeJobRanks.DeleteRequest.id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "従業員の等級削除レスポンス"
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "リクエスト回数制限を超過",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "employee_master_employee_job_ranks"
+        ]
+      }
     }
   },
   "security": [
@@ -5697,6 +7122,227 @@
           "type": "string"
         },
         "explode": false
+      },
+      "EmployeeMaster.JobRankingSystems.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeMaster.JobRankingSystems.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト50、最大100）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        },
+        "explode": false
+      },
+      "EmployeeMaster.JobRankingSystems.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン。前回のレスポンスの next_page_token を指定する",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeMaster.JobRankingSystems.ListRequest.ids": {
+        "name": "ids[]",
+        "in": "query",
+        "required": false,
+        "description": "絞り込み対象の等級制度ID。省略すると全件",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "EmployeeMaster.JobRankingSystems.PartialUpdateRequest.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "等級制度ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "EmployeeMaster.JobRankingSystems.DeleteRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeMaster.JobRankingSystems.DeleteRequest.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "等級制度ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "EmployeeMaster.JobRanks.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeMaster.JobRanks.ListRequest.company_job_ranking_system_id": {
+        "name": "company_job_ranking_system_id",
+        "in": "path",
+        "required": true,
+        "description": "等級制度ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "EmployeeMaster.JobRanks.UpdateRequest.company_job_ranking_system_id": {
+        "name": "company_job_ranking_system_id",
+        "in": "path",
+        "required": true,
+        "description": "等級制度ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "EmployeeMaster.SalarySteps.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeMaster.SalarySteps.ListRequest.company_job_ranking_system_id": {
+        "name": "company_job_ranking_system_id",
+        "in": "path",
+        "required": true,
+        "description": "等級制度ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "EmployeeMaster.SalarySteps.UpdateRequest.company_job_ranking_system_id": {
+        "name": "company_job_ranking_system_id",
+        "in": "path",
+        "required": true,
+        "description": "等級制度ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "EmployeeMaster.EmployeeJobRanks.ListRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeMaster.EmployeeJobRanks.ListRequest.page_size": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "1ページあたりの取得件数（デフォルト50、最大100）",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        },
+        "explode": false
+      },
+      "EmployeeMaster.EmployeeJobRanks.ListRequest.page_token": {
+        "name": "page_token",
+        "in": "query",
+        "required": false,
+        "description": "次ページ取得用トークン。前回のレスポンスの next_page_token を指定する",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "EmployeeMaster.EmployeeJobRanks.ListRequest.employee_ids": {
+        "name": "employee_ids[]",
+        "in": "query",
+        "required": false,
+        "description": "絞り込み対象の従業員ID。最大50件まで指定できる。省略するとアクセス可能な全従業員。アクセスできない従業員IDを含むとエラーを返す",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxItems": 50
+        }
+      },
+      "EmployeeMaster.EmployeeJobRanks.PartialUpdateRequest.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "従業員の等級ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "EmployeeMaster.EmployeeJobRanks.DeleteRequest.company_id": {
+        "name": "company_id",
+        "in": "query",
+        "required": true,
+        "description": "事業所ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "EmployeeMaster.EmployeeJobRanks.DeleteRequest.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "従業員の等級ID",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
       }
     },
     "schemas": {
@@ -7057,8 +8703,8 @@
           "message": "現在の状態ではこの操作を実行できません。",
           "fields": [
             {
-              "name": "moj_submission_method",
-              "message": "署名済みの書類があるため変更できません。"
+              "name": "base",
+              "message": "署名済みの書類があるため、法務局への提出方法を変更できません。"
             }
           ]
         },
@@ -7692,14 +9338,9 @@
       "Launch.CompanyFormation.CompanyFormationChecklist": {
         "type": "object",
         "required": [
-          "has_confirmed_receipt_management",
           "has_prepared_officer_seal_certificates"
         ],
         "properties": {
-          "has_confirmed_receipt_management": {
-            "type": "boolean",
-            "description": "証憑管理の方法を確認したか"
-          },
           "has_prepared_officer_seal_certificates": {
             "type": "boolean",
             "description": "役員の印鑑証明書を準備したか"
@@ -7729,11 +9370,38 @@
         "description": "会社設立に関する情報と手続きの状況",
         "additionalProperties": false
       },
+      "Launch.CompanyFormation.CompanyFormationRequirementField": {
+        "type": "object",
+        "required": [
+          "name",
+          "message"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "保存 API のフィールド名",
+            "example": "name"
+          },
+          "message": {
+            "type": "string",
+            "description": "案内の文言",
+            "example": "名称を入力してください"
+          },
+          "attachments": {
+            "type": "object",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "description": "項目の追加情報。例: 対象の役員の id / officer_ids など"
+          }
+        },
+        "description": "次の操作のために入力が必要な項目",
+        "additionalProperties": false
+      },
       "Launch.CompanyFormation.CompanyFormationRequirement": {
         "type": "object",
         "required": [
-          "message",
-          "fields"
+          "message"
         ],
         "properties": {
           "message": {
@@ -7744,9 +9412,16 @@
           "fields": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ErrorField"
+              "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationRequirementField"
             },
-            "description": "入力が必要な項目"
+            "description": "入力が必要な項目。項目単位の案内が無い場合は省略されます"
+          },
+          "attachments": {
+            "type": "object",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "description": "案内の追加情報。例: 入力が完了している場合は、Web で続きを操作するための url"
           }
         },
         "description": "次の操作のために必要な入力の案内",
@@ -7763,7 +9438,7 @@
             "items": {
               "$ref": "#/components/schemas/Launch.CompanyFormation.CompanyFormationRequirement"
             },
-            "description": "次の操作のために必要な入力の案内。案内が無い場合は空配列"
+            "description": "次の操作のための案内。入力が完了している場合は、Web で続きを操作するための案内が返ります"
           }
         },
         "description": "会社設立に関する情報の補足",
@@ -7805,10 +9480,6 @@
             "format": "int64",
             "description": "事業所ID",
             "example": 1
-          },
-          "has_confirmed_receipt_management": {
-            "type": "boolean",
-            "description": "証憑管理の方法を確認したか"
           },
           "has_prepared_officer_seal_certificates": {
             "type": "boolean",
@@ -9595,6 +11266,321 @@
           }
         },
         "description": "評価シートのセル",
+        "additionalProperties": false
+      },
+      "EmployeeMaster.JobRankingSystems.CompanyJobRankingSystem": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "job_rank_name_prefix",
+          "description",
+          "is_available",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "等級制度ID",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級制度名（事業所内で一意）",
+            "example": "総合職"
+          },
+          "job_rank_name_prefix": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級名の前に付ける呼び方（例：「G1〜G10」の「G」）",
+            "example": "G"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "備考",
+            "example": "2026年度から適用する等級制度"
+          },
+          "is_available": {
+            "type": "boolean",
+            "description": "利用可能かどうか。false の等級制度は、従業員への等級の新規付与や、別の等級制度からの付け替えに使えない。付与済みの従業員の等級はそのまま残り、同じ等級制度の中での変更はできる。false でも等級制度と配下の等級・号俸は編集できる",
+            "example": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "最終更新日時",
+            "example": "2026-04-01T00:00:00Z"
+          }
+        },
+        "description": "等級制度",
+        "additionalProperties": false
+      },
+      "EmployeeMaster.JobRanks.CompanyJobRank": {
+        "type": "object",
+        "required": [
+          "id",
+          "company_job_ranking_system_id",
+          "company_job_ranking_system_name",
+          "name",
+          "display_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "等級ID",
+            "example": 10
+          },
+          "company_job_ranking_system_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "所属する等級制度のID",
+            "example": 1
+          },
+          "company_job_ranking_system_name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級制度名",
+            "example": "総合職"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級名。等級制度内で一意",
+            "example": "1"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級の定義・期待値。人事設定の閲覧・編集の権限がある場合のみ返す",
+            "example": "指示を受けて定型業務を遂行できる"
+          },
+          "display_order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "並び順",
+            "example": 1
+          }
+        },
+        "description": "等級制度に属する等級",
+        "additionalProperties": false
+      },
+      "EmployeeMaster.JobRanks.CompanyJobRankForUpdate": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "display_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "既存の等級のID。省略時は新規作成。この等級制度に属さない等級のIDを指定した場合はエラーを返す",
+            "example": 10
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級名。等級制度内で一意",
+            "example": "1"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級の定義・期待値",
+            "example": "指示を受けて定型業務を遂行できる"
+          },
+          "display_order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "並び順。等級制度内で一意",
+            "example": 1
+          }
+        },
+        "description": "置換後の等級",
+        "additionalProperties": false
+      },
+      "EmployeeMaster.SalarySteps.CompanySalaryStep": {
+        "type": "object",
+        "required": [
+          "id",
+          "company_job_ranking_system_id",
+          "company_job_ranking_system_name",
+          "name",
+          "display_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "号俸ID",
+            "example": 100
+          },
+          "company_job_ranking_system_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "所属する等級制度のID",
+            "example": 1
+          },
+          "company_job_ranking_system_name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級制度名",
+            "example": "総合職"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "号俸名。等級制度内で一意",
+            "example": "1号"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "備考。人事設定の閲覧・編集の権限がある場合のみ返す",
+            "example": "初任給相当"
+          },
+          "display_order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "並び順",
+            "example": 1
+          }
+        },
+        "description": "等級制度に属する号俸",
+        "additionalProperties": false
+      },
+      "EmployeeMaster.SalarySteps.CompanySalaryStepForUpdate": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "display_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "既存の号俸のID。省略時は新規作成。この等級制度に属さない号俸のIDを指定した場合はエラーを返す",
+            "example": 100
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "号俸名。等級制度内で一意",
+            "example": "1号"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "備考",
+            "example": "初任給相当"
+          },
+          "display_order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "並び順。等級制度内で一意",
+            "example": 1
+          }
+        },
+        "description": "置換後の号俸",
+        "additionalProperties": false
+      },
+      "EmployeeMaster.EmployeeJobRanks.EmployeeJobRank": {
+        "type": "object",
+        "required": [
+          "id",
+          "employee_id",
+          "company_job_ranking_system_id",
+          "company_job_ranking_system_name",
+          "company_job_ranking_system_job_rank_name_prefix",
+          "company_job_rank_id",
+          "company_job_rank_name",
+          "company_salary_step_id",
+          "company_salary_step_name",
+          "apply_from",
+          "apply_until"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "従業員の等級ID",
+            "example": 1000
+          },
+          "employee_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "従業員ID",
+            "example": 101
+          },
+          "company_job_ranking_system_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "等級・号俸が属する等級制度ID",
+            "example": 1
+          },
+          "company_job_ranking_system_name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級制度名",
+            "example": "総合職"
+          },
+          "company_job_ranking_system_job_rank_name_prefix": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級名の前に付ける呼び方（例：「G1〜G10」の「G」）",
+            "example": "G"
+          },
+          "company_job_rank_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "等級ID",
+            "example": 10
+          },
+          "company_job_rank_name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "等級名",
+            "example": "1"
+          },
+          "company_salary_step_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "号俸ID。号俸なしなら null",
+            "example": 100
+          },
+          "company_salary_step_name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255,
+            "description": "号俸名。号俸なしなら null",
+            "example": "1号"
+          },
+          "apply_from": {
+            "type": "string",
+            "format": "date",
+            "description": "適用開始日",
+            "example": "2026-04-01"
+          },
+          "apply_until": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "適用終了日。無期限なら null",
+            "example": "2027-03-31"
+          }
+        },
+        "description": "従業員の等級。従業員に等級と号俸を適用期間付きで付与したもの。同じ従業員の適用期間は重複しない（空白は許容する）。無期限の等級は従業員ごとに高々1件。等級制度・等級・号俸は表示用の ID と名称のみ持ち、詳細は等級制度の API で取得する",
         "additionalProperties": false
       }
     },

@@ -1128,6 +1128,242 @@
           }
         ]
       }
+    },
+    "/hub/employee_master/job_ranking_systems": {
+      "get": {
+        "summary": "等級制度一覧取得（リモート版freee-mcp限定）",
+        "description": "等級制度の一覧をカーソルページネーションで取得します。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "1ページあたりの取得件数（デフォルト50、最大100）",
+            "explode": false
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "次ページ取得用トークン。前回のレスポンスの next_page_token を指定する",
+            "explode": false
+          },
+          {
+            "name": "ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み対象の等級制度ID。省略すると全件"
+          }
+        ]
+      },
+      "post": {
+        "summary": "等級制度作成（リモート版freee-mcp限定）",
+        "description": "等級制度を新規作成します。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/employee_master/job_ranking_systems/{id}": {
+      "delete": {
+        "summary": "等級制度削除（リモート版freee-mcp限定）",
+        "description": "等級制度を、配下の等級・号俸とあわせて削除します。配下の等級・号俸を使っている従業員の等級が1件でもあれば削除できずエラーを返します。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "等級制度ID"
+          }
+        ]
+      },
+      "patch": {
+        "summary": "等級制度部分更新（リモート版freee-mcp限定）",
+        "description": "等級制度を部分更新します。指定した項目のみ更新し、省略した項目と配下の等級・号俸は変更しません。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "等級制度ID"
+          }
+        ],
+        "hasJsonBody": true
+      }
+    },
+    "/hub/employee_master/job_ranking_systems/{company_job_ranking_system_id}/job_ranks": {
+      "get": {
+        "summary": "等級一覧取得（リモート版freee-mcp限定）",
+        "description": "等級制度に属する等級の一覧を取得します。人事設定の閲覧・編集、または従業員の等級の閲覧の権限がない従業員は、自分が所属する等級制度の等級のみ取得できます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "company_job_ranking_system_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "等級制度ID"
+          }
+        ]
+      },
+      "put": {
+        "summary": "等級全置換（リモート版freee-mcp限定）",
+        "description": "等級制度の等級を全件置き換えます。配列に含まれない既存の等級は削除されます。従業員の等級に使われている等級を配列から外すと削除できずエラーを返します。",
+        "parameters": [
+          {
+            "name": "company_job_ranking_system_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "等級制度ID"
+          }
+        ],
+        "hasJsonBody": true
+      }
+    },
+    "/hub/employee_master/job_ranking_systems/{company_job_ranking_system_id}/salary_steps": {
+      "get": {
+        "summary": "号俸一覧取得（リモート版freee-mcp限定）",
+        "description": "等級制度に属する号俸の一覧を取得します。人事設定の閲覧・編集、または従業員の等級の閲覧の権限がない従業員は、自分が所属する等級制度の号俸のみ取得できます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "company_job_ranking_system_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "等級制度ID"
+          }
+        ]
+      },
+      "put": {
+        "summary": "号俸全置換（リモート版freee-mcp限定）",
+        "description": "等級制度の号俸を全件置き換えます。配列に含まれない既存の号俸は削除されます。従業員の等級に使われている号俸を配列から外すと削除できずエラーを返します。",
+        "parameters": [
+          {
+            "name": "company_job_ranking_system_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "等級制度ID"
+          }
+        ],
+        "hasJsonBody": true
+      }
+    },
+    "/hub/employee_master/employee_job_ranks": {
+      "get": {
+        "summary": "従業員の等級一覧取得（リモート版freee-mcp限定）",
+        "description": "従業員の等級の一覧をカーソルページネーションで取得します。アクセス可能な従業員の等級のみ返します。等級の閲覧権限がない従業員は、自分の等級のみ取得できます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "1ページあたりの取得件数（デフォルト50、最大100）",
+            "explode": false
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "次ページ取得用トークン。前回のレスポンスの next_page_token を指定する",
+            "explode": false
+          },
+          {
+            "name": "employee_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み対象の従業員ID。最大50件まで指定できる。省略するとアクセス可能な全従業員。アクセスできない従業員IDを含むとエラーを返す"
+          }
+        ]
+      },
+      "post": {
+        "summary": "従業員の等級付与（リモート版freee-mcp限定）",
+        "description": "従業員に等級を付与します。直前の等級が無期限なら、その適用終了日を新しい適用開始日の前日に変更します。",
+        "hasJsonBody": true
+      }
+    },
+    "/hub/employee_master/employee_job_ranks/{id}": {
+      "delete": {
+        "summary": "従業員の等級削除（リモート版freee-mcp限定）",
+        "description": "従業員の等級を削除します。前後の等級の適用期間は変更しません。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "従業員の等級ID"
+          }
+        ]
+      },
+      "patch": {
+        "summary": "従業員の等級部分更新（リモート版freee-mcp限定）",
+        "description": "従業員の等級を部分更新します。指定した項目のみ更新し、他の等級は変更しません。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "従業員の等級ID"
+          }
+        ],
+        "hasJsonBody": true
+      }
     }
   }
 }

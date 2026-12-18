@@ -29,7 +29,7 @@ MCP server that exposes freee API endpoints as MCP tools:
   - `sm-api-schema.json` - 販売API (https://api.freee.co.jp/sm)
   - `it-management-api-schema.json` - IT管理API (https://api.freee.co.jp、パスに `/hub/it_management/` プレフィックス)
   - `partner-management-api-schema.json` - 業務委託管理API (https://api.freee.co.jp、パスに `/hub/partner_management/` プレフィックス)
-  - `mcponly-api-schema.json` - mcp-only（freee-mcp リモート版限定）区分のエンドポイント集約スキーマ (https://api.freee.co.jp)。複数ドメインが同居する（サーベイ / 開業 / 人事評価。パスは `/hub/<domain>/` プレフィックス）
+  - `mcponly-api-schema.json` - mcp-only（freee-mcp リモート版限定）区分のエンドポイント集約スキーマ (https://api.freee.co.jp)。複数ドメインが同居する（サーベイ / 開業 / 人事評価 / 従業員マスタ。パスは `/hub/<domain>/` プレフィックス）
   - `sign-api-schema.json` - サイン（電子契約）API (https://ninja-sign.com)
 - Schema Loader: `src/openapi/schema-loader.ts` loads and manages all API schemas
 - Tool Generation: `generateClientModeTool()` in `src/openapi/client-mode.ts` creates method-specific tools
@@ -91,6 +91,7 @@ Sign development mode: Use `"command": "bun", "args": ["run", "src/sign/index.ts
 - `FREEE_API_BASE_URL_SURVEY` - サーベイAPI
 - `FREEE_API_BASE_URL_LAUNCH` - 開業API
 - `FREEE_API_BASE_URL_EMPLOYEE_EVALUATION` - 人事評価API
+- `FREEE_API_BASE_URL_EMPLOYEE_MASTER` - 人事労務 従業員マスタAPI（等級制度）
 - `FREEE_API_BASE_URL_TAX_RETURN` - 申告API
 - `FREEE_API_BASE_URL_FIXED_ASSET_MANAGEMENT` - 固定資産API
 - `FREEE_API_BASE_URL_RECEIVABLE_MANAGEMENT` - 債権管理API

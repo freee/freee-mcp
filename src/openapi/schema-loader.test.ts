@@ -26,6 +26,7 @@ describe('schema-loader', () => {
       'survey',
       'launch',
       'employee_evaluation',
+      'employee_master',
       'tax_return',
     ];
 
