@@ -8,7 +8,11 @@ import { sanitizePath } from '../server/logger.js';
 import { deriveQueryKeys, getCurrentRecorder } from '../server/request-context.js';
 import { getUserAgent } from '../server/user-agent.js';
 import { resolveCompanyId, type TokenContext } from '../storage/context.js';
-import { formatApiErrorMessage, formatResponseErrorInfo } from '../utils/error.js';
+import {
+  formatApiErrorMessage,
+  formatForbiddenMessage,
+  formatResponseErrorInfo,
+} from '../utils/error.js';
 
 /**
  * Response type for binary file downloads
@@ -453,12 +457,13 @@ export async function makeApiRequest(
   }
 
   if (response.status === 403) {
-    const errorInfo = await formatResponseErrorInfo(response);
     const forbiddenError = new ForbiddenError(
-      `アクセス拒否 (403): ${errorInfo}\n` +
-        `事業所ID: ${companyId}\n\n` +
+      await formatForbiddenMessage(
+        response,
+        companyId,
         `レートリミットの可能性があります。数分待ってから再試行してください。\n` +
-        `それでも解決しない場合は、アプリの権限設定を確認するか、freee_authenticate で再認証してください。`,
+          `それでも解決しない場合は、アプリの権限設定を確認するか、freee_authenticate で再認証してください。`,
+      ),
     );
     recorder?.recordApiCall({
       method,

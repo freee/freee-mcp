@@ -71,6 +71,37 @@ export async function formatResponseErrorInfo(response: Response): Promise<strin
 }
 
 /**
+ * Builds the 403 error message. A non-JSON body means the request was rejected
+ * before reaching the freee API (e.g. by an intermediate gateway), so the
+ * permission / re-authentication guidance would be misleading.
+ *
+ * @param response - The fetch Response object
+ * @param companyId - Company ID shown in the message
+ * @param jsonGuidance - Guidance appended when the body is JSON
+ */
+export async function formatForbiddenMessage(
+  response: Response,
+  companyId: string | number | undefined,
+  jsonGuidance: string,
+): Promise<string> {
+  const result = await parseJsonResponse(response);
+  if (!result.success) {
+    return (
+      `アクセス拒否 (403): (JSON parse failed: ${result.error})\n` +
+      `事業所ID: ${companyId}\n\n` +
+      `リクエストが freee API に到達する前に拒否された可能性があります（API 以外の中継経路から JSON ではない応答が返されました）。\n` +
+      `アプリの権限設定や再認証では解決しません。しばらく待ってから再試行してください。\n` +
+      `それでも解決しない場合は、発生日時を添えて freee-mcp の GitHub Issues で報告してください。`
+    );
+  }
+  return (
+    `アクセス拒否 (403): ${JSON.stringify(result.data)}\n` +
+    `事業所ID: ${companyId}\n\n` +
+    jsonGuidance
+  );
+}
+
+/**
  * Extracts structured error messages from freee API error responses.
  * Handles the common { errors: [{ messages: [...] }] } pattern.
  *

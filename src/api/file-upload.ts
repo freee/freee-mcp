@@ -9,7 +9,11 @@ import type { ApiCallErrorType } from '../server/request-context.js';
 import { getCurrentRecorder } from '../server/request-context.js';
 import { getUserAgent } from '../server/user-agent.js';
 import { resolveCompanyId, type TokenContext } from '../storage/context.js';
-import { formatApiErrorMessage, formatResponseErrorInfo } from '../utils/error.js';
+import {
+  formatApiErrorMessage,
+  formatForbiddenMessage,
+  formatResponseErrorInfo,
+} from '../utils/error.js';
 
 const MAX_FILE_SIZE_BYTES = 64 * 1024 * 1024; // 64MB
 
@@ -200,14 +204,15 @@ export async function uploadReceipt(
   }
 
   if (response.status === 403) {
-    const errorInfo = await formatResponseErrorInfo(response);
     recordFailure(
       403,
       'forbidden',
       new Error(
-        `アクセス拒否 (403): ${errorInfo}\n` +
-          `事業所ID: ${companyId}\n\n` +
+        await formatForbiddenMessage(
+          response,
+          companyId,
           `レートリミットの可能性があります。数分待ってから再試行してください。`,
+        ),
       ),
     );
   }

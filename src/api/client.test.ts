@@ -547,6 +547,34 @@ describe('client', () => {
       );
     });
 
+    it('should keep permission / re-authentication hint for JSON 403 response', async () => {
+      await setupAccessToken(TEST_ACCESS_TOKEN);
+      mockFetch.mockResolvedValue(createErrorResponse(403, { error: 'insufficient_scope' }));
+
+      const error = await makeApiRequest('GET', '/api/1/users/me').catch((caught) => caught);
+
+      expect(error.message).toContain('freee_authenticate で再認証してください');
+      expect(error.message).not.toContain('freee API に到達する前');
+    });
+
+    it('should show non-API guidance for 403 response with non-JSON body', async () => {
+      await setupAccessToken(TEST_ACCESS_TOKEN);
+      mockFetch.mockResolvedValue({
+        ok: false,
+        status: 403,
+        json: () => Promise.reject(new SyntaxError('Unexpected token < in JSON')),
+      });
+
+      const error = await makeApiRequest('GET', '/api/1/users/me').catch((caught) => caught);
+
+      expect(error.message).toContain('アクセス拒否 (403)');
+      expect(error.message).toContain('freee API に到達する前に拒否された可能性');
+      expect(error.message).toContain('再認証では解決しません');
+      expect(error.message).toContain('GitHub Issues');
+      expect(error.message).not.toContain('レートリミットの可能性');
+      expect(error.message).not.toContain('Unexpected token');
+    });
+
     it('should throw rate limit error for 429 response', async () => {
       await setupAccessToken(TEST_ACCESS_TOKEN);
       mockFetch.mockResolvedValue({
