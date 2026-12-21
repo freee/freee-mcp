@@ -17,6 +17,16 @@ import { registerTracedTool, setToolAttributes } from '../telemetry/tool-tracer.
 import { createTextResponse, formatErrorMessage } from '../utils/error.js';
 import { getHttpMethodToolAnnotations } from '../utils/http-method-annotations.js';
 import {
+  applySelection,
+  FIELDS_MAX_COUNT,
+  FIELDS_MAX_DEPTH,
+  FIELDS_MAX_LENGTH,
+  FieldSelectorError,
+  findUnmatchedFields,
+  parseFields,
+  type Selection,
+} from '../utils/response-fields.js';
+import {
   type ApiType,
   isMcpOnlyPath,
   listAllAvailablePaths,
@@ -165,6 +175,57 @@ interface ApiRequestArgs {
   path: string;
   query?: Record<string, unknown>;
   body?: Record<string, unknown>;
+  /** GET のみ。Google APIs の partial response と同じ文法でレスポンスを絞り込む */
+  fields?: string;
+}
+
+/**
+ * fields のうちレスポンスに見つからなかったものがあれば、LLM 向けの注記を返す。
+ * 存在しないフィールドは結果から捨てるだけなので、キー名の書き間違いに気づけるよう列挙する。
+ */
+function buildUnmatchedFieldsNote(result: unknown, selection: Selection): string | undefined {
+  const unmatched = findUnmatchedFields(result, selection);
+  if (unmatched.length === 0) {
+    return undefined;
+  }
+  return (
+    `fields のうち、レスポンスに見つからなかったもの: ${unmatched.join(', ')}。` +
+    'キー名が正しいか確認してください（省略可能なフィールドが全件で欠けている場合もあります）。'
+  );
+}
+
+const fieldsSchema = z
+  .string()
+  .max(FIELDS_MAX_LENGTH)
+  .describe(
+    'レスポンスから返すフィールド (オプション)。Google APIs の fields と同じ文法: ' +
+      '`a,b` で複数、`a/b` または `a(b,c)` で入れ子、`*` で全フィールド。配列は各要素に適用。' +
+      `最大 ${FIELDS_MAX_LENGTH} 文字 / ${FIELDS_MAX_DEPTH} 階層 / ${FIELDS_MAX_COUNT} フィールド。` +
+      '例: `taxes(code,name_ja,available)`, `deals(id,issue_date,details(account_item_id,amount)),meta`',
+  );
+
+/**
+ * `fields` をパースする。未指定なら undefined、構文エラーなら利用者向けメッセージを返す。
+ * API を呼ぶ前に検証し、不正な fields で無駄なリクエストを送らないようにする。
+ */
+function parseFieldsArg(
+  fields: string | undefined,
+): { selection?: Selection; error?: undefined } | { selection?: undefined; error: string } {
+  if (fields === undefined) {
+    return {};
+  }
+  try {
+    return { selection: parseFields(fields) };
+  } catch (error) {
+    if (error instanceof FieldSelectorError) {
+      return {
+        error:
+          `${error.message}\n` +
+          `上限: ${FIELDS_MAX_LENGTH} 文字 / ${FIELDS_MAX_DEPTH} 階層 / ${FIELDS_MAX_COUNT} フィールド`,
+      };
+    }
+    throw error;
+  }
 }
 
 type RequestOutcome =
@@ -286,6 +347,22 @@ function createMethodTool(method: HttpMethod) {
         'mcp.tool.method': method,
       });
 
+      const parsedFields = parseFieldsArg(args.fields);
+      if (parsedFields.error !== undefined) {
+        recorder?.recordError({
+          source: 'validation',
+          error_type: 'invalid_fields',
+          chain: makeErrorChain('FieldSelectorError', 'invalid fields selector'),
+        });
+        recorder?.recordToolCall({
+          tool: toolName,
+          service,
+          status: 'error',
+          duration_ms: Date.now() - startTime,
+        });
+        return createTextResponse(parsedFields.error, { isError: true });
+      }
+
       const outcome = await executeRequest(method, args, tokenContext);
       if (outcome.kind === 'rejected') {
         recorder?.recordToolCall({
@@ -366,6 +443,20 @@ function createMethodTool(method: HttpMethod) {
         return createTextResponse('リクエストが正常に完了しました。');
       }
 
+      if (parsedFields.selection) {
+        const text = JSON.stringify(applySelection(result, parsedFields.selection));
+        const note = buildUnmatchedFieldsNote(result, parsedFields.selection);
+        // 1 つ目の text ブロックは常に JSON のままにし、注記は別ブロックで返す
+        return note
+          ? {
+              content: [
+                { type: 'text', text },
+                { type: 'text', text: note },
+              ],
+            }
+          : createTextResponse(text);
+      }
+
       return createTextResponse(JSON.stringify(result));
     } catch (error) {
       recorder?.recordToolCall({
@@ -399,7 +490,7 @@ interface BulkRequestItem extends ApiRequestArgs {
 }
 
 type BulkItemResult =
-  | { index: number; status: 'success'; data: unknown }
+  | { index: number; status: 'success'; data: unknown; note?: string }
   | { index: number; status: 'error'; error: string }
   | { index: number; status: 'skipped'; reason: string };
 
@@ -411,6 +502,7 @@ function toBulkResult(
   index: number,
   item: BulkRequestItem,
   outcome: RequestOutcome,
+  selection: Selection | undefined,
 ): BulkItemResult {
   if (outcome.kind === 'rejected') {
     return { index, status: 'error', error: outcome.message };
@@ -423,6 +515,11 @@ function toBulkResult(
         `バイナリレスポンス（${outcome.result.mimeType}）は bulk ツールでは取得できません。` +
         `freee_api_${item.method.toLowerCase()} を個別に使用してください。`,
     };
+  }
+  if (selection && outcome.result !== null) {
+    const data = applySelection(outcome.result, selection);
+    const note = buildUnmatchedFieldsNote(outcome.result, selection);
+    return note ? { index, status: 'success', data, note } : { index, status: 'success', data };
   }
   return { index, status: 'success', data: outcome.result };
 }
@@ -450,11 +547,24 @@ async function runBulk(
         continue;
       }
       const item = items[index];
+      const parsedFields = parseFieldsArg(item.fields);
+      if (parsedFields.error !== undefined) {
+        getCurrentRecorder()?.recordError({
+          source: 'validation',
+          error_type: 'invalid_fields',
+          chain: makeErrorChain('FieldSelectorError', 'invalid fields selector'),
+        });
+        results[index] = { index, status: 'error', error: parsedFields.error };
+        if (options.stopOnError) {
+          stopReason ??= `リクエスト #${index} が失敗したため実行しませんでした (stop_on_error)。`;
+        }
+        continue;
+      }
       try {
         // 単発の freee_api_delete と同じく DELETE ではボディを送らない
         const request = item.method === 'DELETE' ? { ...item, body: undefined } : item;
         const outcome = await executeRequest(item.method, request, tokenContext);
-        results[index] = toBulkResult(index, item, outcome);
+        results[index] = toBulkResult(index, item, outcome, parsedFields.selection);
       } catch (error) {
         getCurrentRecorder()?.recordError({
           source: 'tool_handler',
@@ -585,6 +695,7 @@ export function generateClientModeTool(server: McpServer): void {
         service: serviceSchema,
         path: z.string().describe('APIパス (例: /api/1/deals)'),
         query: coercibleRecord('クエリパラメータ (オプション)').optional(),
+        fields: fieldsSchema.optional(),
       }),
       annotations: getHttpMethodToolAnnotations('GET'),
     },
@@ -678,6 +789,7 @@ export function generateClientModeTool(server: McpServer): void {
                 service: serviceSchema,
                 path: bulkPathSchema,
                 query: bulkQuerySchema,
+                fields: fieldsSchema.optional(),
               }),
             )
             .min(1)
