@@ -159,6 +159,10 @@
     {
       "name": "User matchers",
       "description": "<p>自動登録ルール</p>"
+    },
+    {
+      "name": "Biz allocations",
+      "description": "<p>家事按分</p>"
     }
   ],
   "paths": {
@@ -4621,6 +4625,331 @@
             }
           }
         }
+      }
+    },
+    "/api/1/deals/{id}/renews/bulk_create": {
+      "post": {
+        "operationId": "bulk_create_deal_renews",
+        "summary": "取引（収入・支出）の+更新の一括作成",
+        "description": "1つの作成元から、＋更新をまとめて作成します。作成元が複数あるときは、作成元ごとに呼びます。\n\n### 制約\n- renewsは1〜200件です。\n- 振替先の行（renews[].details）は、リクエスト全体の合計で200本までです。\n\n### 注意点\n- 作成できない＋更新が含まれていた場合、全件失敗となります。\n- 任意の項目はnullを送っても、省略したときと同じに扱います。\n- 2回目を作るときは、返ってきたdata[].details[].idを次の呼び出しのrenew_target_idに指定します。\n- 同じ取引が別の操作で書き換えられた場合は409エラーが返ります。何も保存されていないので、取引を取得し直してから、もう一度呼んでください。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "取引ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dealRenewsBulkCreateParams"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "作成した＋更新",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dealRenewsBulkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/unauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/forbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソース競合",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conflictError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internalServerError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "現在の会計年度がない、年度締め中、年度巻き戻し中のいずれか",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serviceUnavailableError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Renews"
+        ]
+      }
+    },
+    "/api/1/deals/{id}/renews/bulk_update": {
+      "put": {
+        "operationId": "bulk_update_deal_renews",
+        "summary": "取引（収入・支出）の+更新の一括更新",
+        "description": "同じ取引の＋更新をまとめて更新します。振替先の行の内容を置き換えます。＋更新日と金額は変えられません。\n\n### 制約\n- renewsは1〜200件です。同じIDを重複して指定できません。\n- 振替先の行（renews[].details）は、リクエスト全体の合計で200本までです。\n- 取引の取得（GET /api/1/deals/{id}）のrenews[].renew_target_typeがaccrualの＋更新（決済の＋更新）は、指定できません。\n\n### 注意点\n- 更新できない＋更新が含まれていた場合、全件失敗となります。\n- 置き換えのため、変えない項目も今の値を送ります。省略した任意の項目は未設定になります。ただし、取引先は作成元の行の取引先を引き継ぎ、消費税額は税区分から計算し直します。\n- 任意の項目はnullを送っても、省略したときと同じに扱います。\n- 取引先を省略した行の作成元の行（1回目の振替先の行）も同じリクエストで更新するときは、更新後の取引先を引き継ぎます。\n- 2回目がある1回目の振替先の行を更新すると、その2回目の逆仕訳の行（1回目を打ち消す行）の勘定科目・税区分・取引先・品目・部門・セグメント・メモタグも同じ内容に揃います。逆仕訳の行の消費税額は、更新後の税区分と、2回目の振替額から計算し直します。2回目の振替先の行は変わりません。\n- renewsの並び順は結果に影響しません。1回目と2回目を同じリクエストに入れると、2回目から順に更新します。\n- 同じ取引が別の操作で書き換えられた場合は409エラーが返ります。何も保存されていないので、取引を取得し直してから、もう一度呼んでください。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "取引ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dealRenewsBulkUpdateParams"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新後の＋更新",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dealRenewsBulkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/unauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/forbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソース競合",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conflictError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internalServerError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "現在の会計年度がない、年度締め中、年度巻き戻し中のいずれか",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serviceUnavailableError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Renews"
+        ]
+      }
+    },
+    "/api/1/deals/{id}/renews/bulk_delete": {
+      "post": {
+        "operationId": "bulk_delete_deal_renews",
+        "summary": "取引（収入・支出）の+更新の一括削除",
+        "description": "同じ取引の＋更新をまとめて削除します。指定した＋更新を作成元にした2回目以降も、一緒に削除されます。\n\n### 制約\n- renew_idsは1〜200件です。同じIDを重複して指定できません。\n- 取引の取得（GET /api/1/deals/{id}）のrenews[].renew_target_typeがaccrualの＋更新（決済の＋更新）は、指定できません。\n\n### 注意点\n- 削除できない＋更新が含まれていた場合、全件失敗となります。\n- 一緒に削除される2回目以降は、応答では分かりません。削除の前に、取引の取得（GET /api/1/deals/{id}）のrenews[]で確かめられます（削除する＋更新の明細行のIDをrenew_target_idに持つものが、その2回目です）。\n- 同じ取引が別の操作で書き換えられた場合は409エラーが返ります。何も保存されていないので、取引を取得し直してから、もう一度呼んでください。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "取引ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dealRenewsBulkDeleteParams"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "削除した"
+          },
+          "400": {
+            "description": "クライアントエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/unauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "未認可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/forbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソースが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "リソース競合",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conflictError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internalServerError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Renews"
+        ]
       }
     },
     "/api/1/deals/{id}/payments": {
@@ -23662,6 +23991,507 @@
           }
         }
       }
+    },
+    "/api/1/biz_allocations": {
+      "get": {
+        "tags": [
+          "Biz allocations"
+        ],
+        "summary": "家事按分一覧の取得",
+        "description": "<h2 id=\"_1\">概要</h2>\n<p>指定した事業所・会計年度の家事按分の設定一覧を、按分前の計上額・事業分・私用分などの金額とあわせて取得します。</p>\n<h2 id=\"_2\">定義</h2>\n<ul>\n  <li>按分仕訳: 家事按分の設定にもとづき、私用分を事業主貸（返金超過の場合は事業主借）へ振り替えるため、会計年度の末日付で作成される取引です。</li>\n  <li><code>needs_recalculate</code>: 設定の変更や取引の増減により、按分仕訳の作り直しが必要かどうかを表します。true の場合は家事按分の按分仕訳の作成API（POST /api/1/biz_allocations/deals）で作り直してください。</li>\n</ul>\n<h2 id=\"_3\">注意点</h2>\n<ul>\n  <li>個人事業主の事業所でのみ利用できます。</li>\n  <li>お試し期間を過ぎた無料プランの個人事業主の事業所では利用できません。</li>\n  <li>現在の会計年度と、年度締め済みの会計年度を指定できます。</li>\n  <li>fiscal_year には、会計年度の末日が属する西暦年を指定します。会計年度の期間と年度締め済みかどうかは、事業所の詳細情報の取得API（GET /api/1/companies/{id}）の fiscal_years（start_date・end_date・is_closed）で確かめてください。作成・更新・削除・按分仕訳の作成ができるのは現在の会計年度だけで、年度締め済みの会計年度は一覧の取得だけができます。</li>\n  <li>家事按分ID（id）の昇順で、すべての設定を返します（ページングはありません）。</li>\n  <li>金額はすべて整数で、マイナスになることがあります。マイナスは返金が計上額を上回った場合や、按分仕訳で私用分を振り替えすぎている場合を表します。</li>\n  <li>按分仕訳は会計年度の末日付で作成されるため、会計年度の途中の月の取引には私用分が反映されていません。</li>\n</ul>",
+        "operationId": "get_biz_allocations",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "description": "事業所ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "description": "会計年度。会計年度の末日が属する西暦年 (例: 2025 年 1 月 1 日〜12 月 31 日の年度なら 2025)",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2025
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bizAllocationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/unauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/forbiddenError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internalServerError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Biz allocations"
+        ],
+        "summary": "家事按分の作成",
+        "description": "<h2 id=\"_1\">概要</h2>\n<p>指定した事業所の現在の会計年度に、家事按分の設定を 1 件作成します。</p>\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>家事按分を作成しても、按分仕訳は作成されません。レスポンスの <code>needs_recalculate</code> が true の場合は、家事按分の按分仕訳の作成API（POST /api/1/biz_allocations/deals）で按分仕訳を作り直してください。</li>\n  <li>個人事業主の事業所の、現在の会計年度にだけ作成できます。</li>\n  <li>お試し期間を過ぎた無料プランの個人事業主の事業所では利用できません。</li>\n  <li>fiscal_year には、会計年度の末日が属する西暦年を指定します。会計年度の期間と年度締め済みかどうかは、事業所の詳細情報の取得API（GET /api/1/companies/{id}）の fiscal_years（start_date・end_date・is_closed）で確かめてください。</li>\n  <li>account_item_id には、勘定科目カテゴリー（勘定科目一覧の取得API（GET /api/1/account_items）の account_category）が経費・必要経費・製造経費・労務費の勘定科目だけを指定できます。勘定科目一覧の取得API・品目一覧の取得API（GET /api/1/items）で取得したIDを指定してください。</li>\n  <li>不動産所得を使わない会計年度（事業所の詳細情報の取得API（GET /api/1/companies/{id}）の fiscal_years の return_code が 0）では、不動産所得の勘定科目（勘定科目カテゴリーが必要経費の勘定科目。標準の科目名は [不] で始まる）を account_item_id に指定できません。</li>\n  <li>減価償却費の勘定科目にも家事按分を設定できます。ただし、固定資産台帳で事業専用割合を設定した固定資産は、減価償却の取引で、私用分が減価償却費ではなく事業主貸に計上されています。同じ減価償却費に家事按分も設定すると、私用分を二重に差し引くことになるため、設定しないでください。</li>\n  <li>同じ会計年度・勘定科目・品目の家事按分は作成できません。また、同じ勘定科目に品目を指定しない家事按分と品目を指定した家事按分は共存できません。</li>\n  <li>500 を返した場合でも、家事按分が作成されていることがあります。再実行する前に、家事按分一覧の取得API（GET /api/1/biz_allocations）で作成されていないか確認してください。</li>\n</ul>",
+        "operationId": "create_biz_allocation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/bizAllocationCreateParams"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bizAllocation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/unauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/forbiddenError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "同じ会計年度の家事按分を処理中。時間をおいて再実行してください",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conflictError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internalServerError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "現在の会計年度がない、または年度締め・年度巻き戻しの処理中",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serviceUnavailableError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/1/biz_allocations/deals": {
+      "post": {
+        "tags": [
+          "Biz allocations"
+        ],
+        "summary": "家事按分の按分仕訳の作成",
+        "description": "<h2 id=\"_1\">概要</h2>\n<p>指定した会計年度の按分仕訳をすべて削除し、現在の家事按分の設定と取引から作り直します。レスポンスは、作り直した後の家事按分の設定一覧です。</p>\n<h2 id=\"_2\">定義</h2>\n<ul>\n  <li>按分仕訳: 家事按分の設定にもとづき、私用分を事業主貸（返金超過の場合は事業主借）へ振り替えるため、会計年度の末日付で作成される取引です。家事按分の設定ごと・税区分ごとに 1 件ずつ作成します。私用分が 0 円になる設定・税区分には按分仕訳を作成しません。</li>\n</ul>\n<h2 id=\"_3\">注意点</h2>\n<ul>\n  <li>一部の家事按分だけを作り直すことはできません。</li>\n  <li>按分仕訳の取引IDは、作り直すたびに変わります。按分仕訳の取引IDを保存して参照しないでください。</li>\n  <li>個人事業主の事業所の、現在の会計年度だけを作り直せます。</li>\n  <li>お試し期間を過ぎた無料プランの個人事業主の事業所では利用できません。</li>\n  <li>会計年度の末日を含む月が月締め・仮月締め済みの場合や、按分仕訳が更新処理中の場合は 400 を返します。このとき、元の按分仕訳はそのまま残ります。</li>\n</ul>",
+        "operationId": "create_biz_allocation_deals",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/bizAllocationDealsCreateParams"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bizAllocationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/unauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/forbiddenError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "同じ会計年度の家事按分を処理中。時間をおいて再実行してください",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conflictError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internalServerError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "現在の会計年度がない、または年度締め・年度巻き戻しの処理中",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serviceUnavailableError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/1/biz_allocations/{id}": {
+      "patch": {
+        "tags": [
+          "Biz allocations"
+        ],
+        "summary": "家事按分の更新",
+        "description": "<h2 id=\"_1\">概要</h2>\n<p>指定した家事按分の設定を更新します。リクエストボディで指定した項目だけを更新し、省略した項目は変更しません。</p>\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>item_id に null を指定すると、品目の指定がなくなります。</li>\n  <li>家事按分を更新しても、按分仕訳は作り直されません。レスポンスの <code>needs_recalculate</code> が true の場合は、家事按分の按分仕訳の作成API（POST /api/1/biz_allocations/deals）で按分仕訳を作り直してください。</li>\n  <li>account_item_id か item_id を変更した場合は、<code>needs_recalculate</code> が false でも按分仕訳を作り直してください。変更前の勘定科目・品目で作成された按分仕訳は <code>needs_recalculate</code> の判定に含まれず、作り直すまで残ります。</li>\n  <li>個人事業主の事業所の、現在の会計年度の家事按分だけを更新できます。</li>\n  <li>お試し期間を過ぎた無料プランの個人事業主の事業所では利用できません。</li>\n  <li>account_item_id に指定できる勘定科目と、勘定科目・品目の組み合わせの制約は、家事按分の作成と同じです。ただし、account_item_id に現在と同じ勘定科目を指定した場合は、勘定科目カテゴリーと不動産所得の制約を確認しません。</li>\n  <li>減価償却費の勘定科目にも家事按分を設定できます。ただし、固定資産台帳で事業専用割合を設定した固定資産は、減価償却の取引で、私用分が減価償却費ではなく事業主貸に計上されています。同じ減価償却費に家事按分も設定すると、私用分を二重に差し引くことになるため、設定しないでください。</li>\n</ul>",
+        "operationId": "update_biz_allocation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "更新する家事按分の設定ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/bizAllocationUpdateParams"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bizAllocation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/unauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/forbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "同じ会計年度の家事按分を処理中。時間をおいて再実行してください",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conflictError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internalServerError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "現在の会計年度がない、または年度締め・年度巻き戻しの処理中",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serviceUnavailableError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Biz allocations"
+        ],
+        "summary": "家事按分の削除",
+        "description": "<h2 id=\"_1\">概要</h2>\n<p>指定した家事按分の設定と、その設定から作成された按分仕訳を削除します。他の家事按分の設定から作成された按分仕訳は削除しません。</p>\n<h2 id=\"_2\">注意点</h2>\n<ul>\n  <li>個人事業主の事業所の、現在の会計年度の家事按分だけを削除できます。</li>\n  <li>お試し期間を過ぎた無料プランの個人事業主の事業所では利用できません。</li>\n  <li>按分仕訳が月締め・仮月締め済みの期間にある場合、按分仕訳が更新処理中の場合、按分仕訳の日付を会計年度の末日から変更している場合は 400 を返します。このとき、家事按分の設定も按分仕訳も削除しません。</li>\n</ul>",
+        "operationId": "destroy_biz_allocation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "削除する家事按分の設定ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "description": "事業所ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "description": "会計年度。現在の会計年度の末日が属する西暦年",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2025
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/unauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/forbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/badRequestNotFoundError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "同じ会計年度の家事按分を処理中。時間をおいて再実行してください",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conflictError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internalServerError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "現在の会計年度がない、または年度締め・年度巻き戻しの処理中",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serviceUnavailableError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -25680,6 +26510,336 @@
         ],
         "description": "口座区分\n- `bank_account` - 銀行口座\n- `credit_card` - クレジットカード\n- `wallet` - 現金・その他の決済口座"
       },
+      "bizAllocation": {
+        "type": "object",
+        "required": [
+          "id",
+          "company_id",
+          "fiscal_year",
+          "account_item_id",
+          "item_id",
+          "business_use_rate",
+          "total_amount",
+          "business_use_amount",
+          "owner_drawing_amount",
+          "recalculated_owner_drawing_amount",
+          "unposted_owner_drawing_amount",
+          "unposted_owner_drawing_vat",
+          "needs_recalculate"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "家事按分の設定ID",
+            "example": 101
+          },
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "事業所ID",
+            "example": 1
+          },
+          "fiscal_year": {
+            "type": "integer",
+            "format": "int64",
+            "description": "会計年度。会計年度の末日が属する西暦年",
+            "example": 2025
+          },
+          "account_item_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "按分する勘定科目のID",
+            "example": 501
+          },
+          "item_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "按分する品目のID。null のときは勘定科目の全明細が対象",
+            "example": 601,
+            "nullable": true
+          },
+          "business_use_rate": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "事業用の割合 (%)。0〜100 の整数",
+            "example": 40
+          },
+          "total_amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "按分前の計上額 (円)。年度内の承認済みの明細 (按分仕訳を除く) の合計。返金が支出を上回るとマイナス。税抜経理の事業所では税抜の額",
+            "example": 1200000
+          },
+          "business_use_amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "事業分 (円)。total_amount から、按分仕訳で振り替え済みの owner_drawing_amount を引いた額。最新の設定で計算し直した事業分ではない。税抜経理の事業所では税抜の額",
+            "example": 360000
+          },
+          "owner_drawing_amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "按分仕訳で振り替え済みの私用分 (円)。プラスは事業主貸への振替、マイナスは事業主借への振替。税抜経理の事業所では税抜の額",
+            "example": 840000
+          },
+          "recalculated_owner_drawing_amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "按分仕訳を作り直したときの私用分 (円)。端数は事業用に寄せる (切り捨て)。税抜経理の事業所では税抜の額",
+            "example": 720000
+          },
+          "unposted_owner_drawing_amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "まだ按分仕訳に反映していない私用分 (円)。recalculated_owner_drawing_amount から owner_drawing_amount を引いた額。マイナスは、作り直すと振り替え済みの私用分が減ることを表す (振り替えすぎのほか、返金が計上額を上回って事業主借への振り替えが残っている場合を含む)。税抜経理の事業所では税抜の額",
+            "example": -120000
+          },
+          "unposted_owner_drawing_vat": {
+            "type": "integer",
+            "format": "int64",
+            "description": "まだ按分仕訳に反映していない私用分の消費税額 (円)。税抜経理では unposted_owner_drawing_amount とは別の額、税込経理では unposted_owner_drawing_amount に含まれる内訳",
+            "example": 0
+          },
+          "needs_recalculate": {
+            "type": "boolean",
+            "description": "按分仕訳の作り直しが必要か。unposted_owner_drawing_amount と unposted_owner_drawing_vat のどちらかが 0 でなければ true。金額と消費税額の合計で判定し、税区分ごとの内訳の違いは見ない",
+            "example": true
+          }
+        }
+      },
+      "bizAllocationsResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "家事按分の設定。id の昇順",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "company_id",
+                "fiscal_year",
+                "account_item_id",
+                "item_id",
+                "business_use_rate",
+                "total_amount",
+                "business_use_amount",
+                "owner_drawing_amount",
+                "recalculated_owner_drawing_amount",
+                "unposted_owner_drawing_amount",
+                "unposted_owner_drawing_vat",
+                "needs_recalculate"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "description": "家事按分の設定ID",
+                  "example": 101
+                },
+                "company_id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "description": "事業所ID",
+                  "example": 1
+                },
+                "fiscal_year": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "会計年度。会計年度の末日が属する西暦年",
+                  "example": 2025
+                },
+                "account_item_id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "description": "按分する勘定科目のID",
+                  "example": 501
+                },
+                "item_id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "description": "按分する品目のID。null のときは勘定科目の全明細が対象",
+                  "example": 601,
+                  "nullable": true
+                },
+                "business_use_rate": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "事業用の割合 (%)。0〜100 の整数",
+                  "example": 40
+                },
+                "total_amount": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "按分前の計上額 (円)。年度内の承認済みの明細 (按分仕訳を除く) の合計。返金が支出を上回るとマイナス。税抜経理の事業所では税抜の額",
+                  "example": 1200000
+                },
+                "business_use_amount": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "事業分 (円)。total_amount から、按分仕訳で振り替え済みの owner_drawing_amount を引いた額。最新の設定で計算し直した事業分ではない。税抜経理の事業所では税抜の額",
+                  "example": 360000
+                },
+                "owner_drawing_amount": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "按分仕訳で振り替え済みの私用分 (円)。プラスは事業主貸への振替、マイナスは事業主借への振替。税抜経理の事業所では税抜の額",
+                  "example": 840000
+                },
+                "recalculated_owner_drawing_amount": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "按分仕訳を作り直したときの私用分 (円)。端数は事業用に寄せる (切り捨て)。税抜経理の事業所では税抜の額",
+                  "example": 720000
+                },
+                "unposted_owner_drawing_amount": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "まだ按分仕訳に反映していない私用分 (円)。recalculated_owner_drawing_amount から owner_drawing_amount を引いた額。マイナスは、作り直すと振り替え済みの私用分が減ることを表す (振り替えすぎのほか、返金が計上額を上回って事業主借への振り替えが残っている場合を含む)。税抜経理の事業所では税抜の額",
+                  "example": -120000
+                },
+                "unposted_owner_drawing_vat": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "まだ按分仕訳に反映していない私用分の消費税額 (円)。税抜経理では unposted_owner_drawing_amount とは別の額、税込経理では unposted_owner_drawing_amount に含まれる内訳",
+                  "example": 0
+                },
+                "needs_recalculate": {
+                  "type": "boolean",
+                  "description": "按分仕訳の作り直しが必要か。unposted_owner_drawing_amount と unposted_owner_drawing_vat のどちらかが 0 でなければ true。金額と消費税額の合計で判定し、税区分ごとの内訳の違いは見ない",
+                  "example": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "bizAllocationCreateParams": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "fiscal_year",
+          "account_item_id",
+          "business_use_rate"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "事業所ID",
+            "example": 1
+          },
+          "fiscal_year": {
+            "type": "integer",
+            "format": "int64",
+            "description": "会計年度。現在の会計年度の末日が属する西暦年",
+            "example": 2025
+          },
+          "account_item_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "按分する勘定科目のID。account_category が経費・必要経費・製造経費・労務費の勘定科目だけを指定できる。不動産所得を使わない会計年度は、不動産所得の勘定科目 (account_category が必要経費。標準の科目名は [不] で始まる) を指定できない",
+            "example": 501
+          },
+          "item_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "按分する品目のID。省略または null のときは勘定科目の全明細が対象",
+            "example": 601,
+            "nullable": true
+          },
+          "business_use_rate": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "事業用の割合 (%)。0 以上 100 以下の整数。文字列や小数は受け付けない",
+            "example": 30
+          }
+        }
+      },
+      "bizAllocationUpdateParams": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "fiscal_year"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "事業所ID",
+            "example": 1
+          },
+          "fiscal_year": {
+            "type": "integer",
+            "format": "int64",
+            "description": "会計年度。現在の会計年度の末日が属する西暦年",
+            "example": 2025
+          },
+          "account_item_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "按分する勘定科目のID。account_category が経費・必要経費・製造経費・労務費の勘定科目だけを指定できる。不動産所得を使わない会計年度は、不動産所得の勘定科目 (account_category が必要経費。標準の科目名は [不] で始まる) を指定できない。今の値と同じ勘定科目は、これらの制約によらず指定できる。省略すると変えない",
+            "example": 501
+          },
+          "item_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "按分する品目のID。省略すると変えず、null を送ると品目なし (勘定科目の全明細が対象) になる",
+            "example": 601,
+            "nullable": true
+          },
+          "business_use_rate": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "事業用の割合 (%)。0 以上 100 以下の整数。文字列や小数は受け付けない。省略すると変えない",
+            "example": 40
+          }
+        }
+      },
+      "bizAllocationDealsCreateParams": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "fiscal_year"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "事業所ID",
+            "example": 1
+          },
+          "fiscal_year": {
+            "type": "integer",
+            "format": "int64",
+            "description": "会計年度。現在の会計年度の末日が属する西暦年",
+            "example": 2025
+          }
+        }
+      },
       "expenseApplicationCreateParams": {
         "type": "object",
         "required": [
@@ -25839,7 +26999,7 @@
                               "type": "string",
                               "maxLength": 64,
                               "pattern": "^[a-z][a-z0-9_]*$",
-                              "description": "カスタム申請項目のキー。経費科目APIのカスタム申請項目が返すkeyを指定します。<br>\n明細行の経費科目に存在しないキーを指定した場合は400エラーになります。",
+                              "description": "カスタム申請項目のキー。経費科目APIのカスタム申請項目が返すkeyを指定します。<br>\n明細行の経費科目に存在しないキーを指定した場合は400エラーになります。<br>\n同じ明細行で同じキーを複数回指定した場合も400エラーになります。",
                               "example": "travel_days"
                             },
                             "type": {
@@ -26159,7 +27319,7 @@
                       },
                       "custom_values": {
                         "type": "array",
-                        "description": "カスタム申請項目の値一覧（配列）<br>\n経費科目に設定されたカスタム申請項目に対する入力値を指定します。カスタム申請項目の一覧は経費科目APIから取得してください。<br>\n明細行のカスタム申請項目の値は、指定したcustom_valuesの内容で置き換えられます。custom_valuesに含まれない既存の値は削除されるため、更新後も残したい値は必ずcustom_valuesに含めてください。<br>\n金額の自動計算が設定された経費科目では、custom_valuesから計算した金額とamountが一致しない場合は400エラーになります（サーバー側の計算結果でamountを上書きすることはありません）。",
+                        "description": "カスタム申請項目の値一覧（配列）<br>\n経費科目に設定されたカスタム申請項目に対する入力値を指定します。カスタム申請項目の一覧は経費科目APIから取得してください。<br>\n明細行のカスタム申請項目の値は、指定したcustom_valuesの内容で置き換えられます。custom_valuesに含まれない項目は未入力になり、既存の値は残らないため、更新後も残したい値は必ずcustom_valuesに含めてください。<br>\n金額の自動計算が設定された経費科目では、custom_valuesから計算した金額とamountが一致しない場合は400エラーになります（サーバー側の計算結果でamountを上書きすることはありません）。",
                         "items": {
                           "type": "object",
                           "required": [
@@ -26171,7 +27331,7 @@
                               "type": "string",
                               "maxLength": 64,
                               "pattern": "^[a-z][a-z0-9_]*$",
-                              "description": "カスタム申請項目のキー。経費科目APIのカスタム申請項目が返すkeyを指定します。<br>\n明細行の経費科目に存在しないキーを指定した場合は400エラーになります。",
+                              "description": "カスタム申請項目のキー。経費科目APIのカスタム申請項目が返すkeyを指定します。<br>\n明細行の経費科目に存在しないキーを指定した場合は400エラーになります。<br>\n同じ明細行で同じキーを複数回指定した場合も400エラーになります。",
                               "example": "travel_days"
                             },
                             "type": {
@@ -46234,6 +47394,490 @@
             }
           }
         }
+      },
+      "dealRenewsBulkCreateParams": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "renew_target_id",
+          "renews"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "事業所ID",
+            "example": 1
+          },
+          "renew_target_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "作成元の行のID。取引の明細行のIDか、＋更新の明細行のIDを指定する。債権債務行は指定できない",
+            "example": 9001
+          },
+          "renews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/dealRenewsBulkRenewForCreate"
+            },
+            "description": "作成する＋更新（1〜200件）"
+          }
+        },
+        "description": "＋更新一括作成リクエスト",
+        "additionalProperties": false
+      },
+      "dealRenewsBulkUpdateParams": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "renews"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "事業所ID",
+            "example": 1
+          },
+          "renews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/dealRenewsBulkRenewForUpdate"
+            },
+            "description": "更新する＋更新（1〜200件）"
+          }
+        },
+        "description": "＋更新一括更新リクエスト",
+        "additionalProperties": false
+      },
+      "dealRenewsBulkDeleteParams": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "renew_ids"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "事業所ID",
+            "example": 1
+          },
+          "renew_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "削除する＋更新のID（1〜200件）",
+            "example": [
+              55001,
+              55002
+            ]
+          }
+        },
+        "description": "＋更新一括削除リクエスト",
+        "additionalProperties": false
+      },
+      "dealRenewsBulkResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/dealRenewsBulkRenew"
+            },
+            "description": "作成・更新した＋更新。リクエストのrenewsと同じ順・同じ件数"
+          }
+        },
+        "description": "＋更新一括作成・一括更新レスポンス",
+        "additionalProperties": false
+      },
+      "dealRenewsBulkRenewForCreate": {
+        "type": "object",
+        "required": [
+          "update_date",
+          "details"
+        ],
+        "properties": {
+          "update_date": {
+            "type": "string",
+            "format": "date",
+            "description": "＋更新日（振替日）。同じ日付を複数指定できる",
+            "example": "2026-05-31"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/dealRenewsBulkRenewDetailForCreate"
+            },
+            "description": "振替先の行（1行以上）"
+          }
+        },
+        "description": "作成する＋更新",
+        "additionalProperties": false
+      },
+      "dealRenewsBulkRenewDetailForCreate": {
+        "type": "object",
+        "required": [
+          "account_item_id",
+          "tax_code",
+          "amount"
+        ],
+        "properties": {
+          "account_item_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "勘定科目ID",
+            "example": 10
+          },
+          "tax_code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "税区分コード",
+            "example": 136
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "金額（税込）。マイナスを指定すると控除行になる。0は指定できない",
+            "example": 10000
+          },
+          "vat": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "消費税額。省略かnullなら、税区分から計算する"
+          },
+          "partner_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "取引先ID。省略・null・0なら、作成元の行の取引先になる"
+          },
+          "item_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "品目ID。0は指定できない"
+          },
+          "section_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "部門ID。省略かnullなら部門未選択になる。0は指定できない"
+          },
+          "segment_1_tag_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "セグメント1タグID。0は指定できない"
+          },
+          "segment_2_tag_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "セグメント2タグID。0は指定できない"
+          },
+          "segment_3_tag_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "セグメント3タグID。0は指定できない"
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true,
+            "description": "メモタグID"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "備考"
+          }
+        },
+        "description": "作成する＋更新の振替先の行",
+        "additionalProperties": false
+      },
+      "dealRenewsBulkRenewForUpdate": {
+        "type": "object",
+        "required": [
+          "id",
+          "details"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "＋更新のID",
+            "example": 55006
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/dealRenewsBulkRenewDetailForUpdate"
+            },
+            "description": "振替先の行。その＋更新が持つ行をすべて指定する（行の追加・削除はできない）"
+          }
+        },
+        "description": "更新する＋更新",
+        "additionalProperties": false
+      },
+      "dealRenewsBulkRenewDetailForUpdate": {
+        "type": "object",
+        "required": [
+          "id",
+          "account_item_id",
+          "tax_code"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "明細行のID。その＋更新が持つ行のIDと過不足なく一致させる",
+            "example": 77006
+          },
+          "account_item_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "勘定科目ID",
+            "example": 10
+          },
+          "tax_code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "税区分コード",
+            "example": 136
+          },
+          "vat": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "消費税額。省略かnullなら、税区分から計算する"
+          },
+          "partner_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "取引先ID。省略・null・0なら、作成元の行の取引先になる"
+          },
+          "item_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "品目ID。0は指定できない"
+          },
+          "section_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "部門ID。省略かnullなら部門未選択になる。0は指定できない"
+          },
+          "segment_1_tag_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "セグメント1タグID。0は指定できない"
+          },
+          "segment_2_tag_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "セグメント2タグID。0は指定できない"
+          },
+          "segment_3_tag_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "セグメント3タグID。0は指定できない"
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true,
+            "description": "メモタグID"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "備考"
+          }
+        },
+        "description": "更新する＋更新の振替先の行",
+        "additionalProperties": false
+      },
+      "dealRenewsBulkRenew": {
+        "type": "object",
+        "required": [
+          "id",
+          "update_date",
+          "renew_target_id",
+          "renew_target_type",
+          "details"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "＋更新のID",
+            "example": 55001
+          },
+          "update_date": {
+            "type": "string",
+            "format": "date",
+            "description": "＋更新日",
+            "example": "2026-05-31"
+          },
+          "renew_target_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "作成元の行のID",
+            "example": 9001
+          },
+          "renew_target_type": {
+            "type": "string",
+            "enum": [
+              "detail",
+              "renew"
+            ],
+            "description": "作成元の種類。detailは取引の明細行（1回目）、renewは＋更新の明細行（2回目以降）",
+            "example": "detail"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/dealRenewsBulkRenewDetail"
+            },
+            "description": "振替先の行。リクエストのdetailsと同じ順"
+          }
+        },
+        "description": "＋更新",
+        "additionalProperties": false
+      },
+      "dealRenewsBulkRenewDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "entry_side",
+          "account_item_id",
+          "tax_code",
+          "amount",
+          "vat",
+          "partner_id",
+          "item_id",
+          "section_id",
+          "segment_1_tag_id",
+          "segment_2_tag_id",
+          "segment_3_tag_id",
+          "tag_ids",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "明細行のID。2回目を作るときのrenew_target_idに使う",
+            "example": 77001
+          },
+          "entry_side": {
+            "type": "string",
+            "enum": [
+              "debit",
+              "credit"
+            ],
+            "description": "貸借。作成元の行と逆なら控除行",
+            "example": "debit"
+          },
+          "account_item_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "勘定科目ID",
+            "example": 10
+          },
+          "tax_code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "税区分コード",
+            "example": 136
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "金額（税込）。0以上。控除行かどうかはentry_sideで表す",
+            "example": 10000
+          },
+          "vat": {
+            "type": "integer",
+            "format": "int64",
+            "description": "消費税額。0以上",
+            "example": 909
+          },
+          "partner_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "取引先ID。未設定ならnull"
+          },
+          "item_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "品目ID。未設定ならnull"
+          },
+          "section_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "部門ID。部門未選択ならnull",
+            "example": 3
+          },
+          "segment_1_tag_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "セグメント1タグID。未設定ならnull"
+          },
+          "segment_2_tag_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "セグメント2タグID。未設定ならnull"
+          },
+          "segment_3_tag_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "セグメント3タグID。未設定ならnull"
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "メモタグID。無ければ空の配列"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "備考。未設定ならnull"
+          }
+        },
+        "description": "＋更新の振替先の行",
+        "additionalProperties": false
       },
       "expenseApplicationLineTemplateParams": {
         "type": "object",

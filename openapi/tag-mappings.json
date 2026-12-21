@@ -35,7 +35,8 @@
     "Purchase requests": "purchase-requests",
     "Expense application currencies": "expense-application-currencies",
     "Expense application forms": "expense-application-forms",
-    "Expense application amount calculations": "expense-application-amount-calculations"
+    "Expense application amount calculations": "expense-application-amount-calculations",
+    "Biz allocations": "biz-allocations"
   },
   "hr-api": {
     "ログインユーザー": "login-user",
