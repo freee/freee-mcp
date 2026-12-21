@@ -52,11 +52,12 @@ const serviceSchema = z
     'survey',
     'launch',
     'employee_evaluation',
+    'employee_master',
     'tax_return',
   ])
   // 値名から製品名が自明でないものだけ対応を書く（トークン節約）
   .describe(
-    'pm=工数管理, sm=販売, launch=開業・会社設立, account=freeeアカウント(ログインユーザー・所属事業所)。survey/launch/employee_evaluation はリモート版限定',
+    'pm=工数管理, sm=販売, launch=開業・会社設立, account=freeeアカウント(ログインユーザー・所属事業所)。survey/launch/employee_evaluation/employee_master はリモート版限定',
   );
 
 const UTF8_BOM = String.fromCharCode(0xfeff);

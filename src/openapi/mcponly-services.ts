@@ -6,4 +6,5 @@ export const MCPONLY_SERVICE_PATH_PREFIXES = {
   survey: '/hub/survey/',
   launch: '/hub/launch/',
   employee_evaluation: '/hub/employee_evaluation/',
+  employee_master: '/hub/employee_master/',
 } as const;

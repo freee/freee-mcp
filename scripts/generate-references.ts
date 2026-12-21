@@ -1333,6 +1333,7 @@ const SERVICE_LABELS: Record<string, { service: string; label: string }> = {
   survey: { service: "survey", label: "freeeサーベイ" },
   launch: { service: "launch", label: "freee開業・会社設立" },
   "employee-evaluation": { service: "employee_evaluation", label: "人事評価" },
+  "employee-master": { service: "employee_master", label: "人事労務 従業員マスタ" },
   "tax-return": { service: "tax_return", label: "freee申告" },
 };
 
