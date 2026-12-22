@@ -1,5 +1,27 @@
 # freee-mcp
 
+## 0.42.0
+
+### Minor Changes
+
+- [`46a4c61`](https://github.com/freee/freee-mcp/commit/46a4c615a2349e711d32f15f48474784678e0b14): freee人事労務の従業員マスタ（等級制度・等級・号俸・従業員の等級）API を `freee_api_*` の `service: "employee_master"` として追加しました。freee-mcp（リモート版）限定で、パスは `/hub/employee_master/` 配下です。接続先は `FREEE_API_BASE_URL_EMPLOYEE_MASTER` で上書きできます。
+- [`caf27a2`](https://github.com/freee/freee-mcp/commit/caf27a2a868c5d293b76fb0ee7d52e0a122a7704): `freee_api_get` / `freee_api_bulk_get` に `fields` パラメータを追加し、レスポンスから返すフィールドを絞り込めるようにしました（Google APIs の fields と同じ文法。例: `taxes(code,name_ja,available)`）
+
+### Patch Changes
+
+- [`266c55a`](https://github.com/freee/freee-mcp/commit/266c55af4a4ec46df5bf4b75a35afdab88fdbb46): リモート版のコンテナの Bun を 1.5 系に上げる
+- [`52a020d`](https://github.com/freee/freee-mcp/commit/52a020d9157f1a655d8eeed2698a35a4e3cefa77): 会社設立のレシピで、ユーザーへの返答の伝え方を見直した
+  
+  - API のパスやステータスコードを出さず、会社設立を「開業」と呼ばない
+  - 質問を並べるより、案を示して確認する進め方にする
+  - MCP で続けられないときは、Web で続けるか登記おまかせプランを使うかを選んでもらう
+  - freee のアカウント登録では法人を選ぶよう案内する
+- [`cc8e3c6`](https://github.com/freee/freee-mcp/commit/cc8e3c6086519ccd1137f8d94cee1c3b7eccb6ad): API が JSON ではない本文で 403 を返した場合に、権限設定の確認や再認証を促す誤解を招くメッセージを出さず、freee API に到達する前に拒否された可能性があることと対処方法を案内するようにしました。
+- [`bb29b73`](https://github.com/freee/freee-mcp/commit/bb29b73f7afae64f6dd701d97aea9f8deeed3e1f): リモート MCP サーバーのリクエストログに、前段のプロキシが付けるクライアントの TLS フィンガープリント（JA4）を `tls_fingerprint` として記録するようにしました。
+  
+  - 既定では `x-amzn-waf-ja4-fingerprint` ヘッダーを読みます。別のヘッダー名は `TLS_FINGERPRINT_HEADER` で指定できます
+  - JA4 の形式に合わない値は記録しません
+
 ## 0.41.1
 
 ### Patch Changes
