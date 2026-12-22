@@ -176,7 +176,7 @@
 
 - survey-surveys.md — ⚠ freee-mcp（リモート版） 限定 / survey
 
-## launch - freee開業
+## launch - freee開業・会社設立
 
 - launch-company-formation.md — ⚠ freee-mcp（リモート版） 限定 / launch_company_formation
 - launch-kaigyo-application.md — ⚠ freee-mcp（リモート版） 限定 / launch_kaigyo_application
@@ -195,6 +195,13 @@
 - employee-evaluation-misc.md L233-255 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートのステップの参照
 - employee-evaluation-misc.md L257-279 — ⚠ freee-mcp（リモート版） 限定 / 評価イベントシートの参照
 - employee-evaluation-misc.md L281-305 — ⚠ freee-mcp（リモート版） 限定 / employee_evaluation
+
+## employee_master - 人事労務 従業員マスタ
+
+- employee-master-misc.md L3-96 — ⚠ freee-mcp（リモート版） 限定 / 従業員に付与した等級・号俸
+- employee-master-misc.md L98-180 — ⚠ freee-mcp（リモート版） 限定 / 等級・号俸をまとめる等級制度
+- employee-master-misc.md L182-223 — ⚠ freee-mcp（リモート版） 限定 / 等級制度に属する等級
+- employee-master-misc.md L225-266 — ⚠ freee-mcp（リモート版） 限定 / 等級制度に属する号俸
 
 ## tax_return - freee申告
 

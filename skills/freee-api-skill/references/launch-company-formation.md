@@ -70,7 +70,6 @@ The request has succeeded.
 ### リクエストボディ*
 
 - company_id*: integer(int64) - 事業所ID 例: `1`
-- has_confirmed_receipt_management: boolean - 証憑管理の方法を確認したか
 - has_prepared_officer_seal_certificates: boolean - 役員の印鑑証明書を準備したか
 
 ### レスポンス
