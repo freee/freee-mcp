@@ -16,6 +16,7 @@
 - accounting-account-items.md — 勘定科目
 - accounting-misc.md L25-66 — 申請経路
 - accounting-approval-requests.md — 各種申請
+- accounting-balance-sheet.md — 貸借対照表
 - accounting-misc.md L68-107 — 連携サービス
 - accounting-biz-allocations.md — 家事按分
 - accounting-misc.md L109-145 — 事業所
@@ -34,6 +35,7 @@
 - accounting-partners.md — 取引先
 - accounting-payment-requests.md — 支払依頼
 - accounting-misc.md L429-487 — 取引（収入・支出）の支払行
+- accounting-profit-and-loss.md — 損益計算書
 - accounting-purchase-requests.md — 購買申請
 - accounting-misc.md L489-531 — 見積書
 - accounting-misc.md L533-628 — ファイルボックス（証憑ファイル）
@@ -44,7 +46,7 @@
 - accounting-misc.md L653-747 — メモタグ
 - accounting-misc.md L749-794 — 税区分
 - accounting-transfers.md — 取引（振替）
-- accounting-trial-balance.md — 試算表
+- accounting-trial-balance.md — 試算表（旧）
 - accounting-user-matchers.md — 自動登録ルール
 - accounting-users.md — ユーザー
 - accounting-wallet-txns.md — 口座明細

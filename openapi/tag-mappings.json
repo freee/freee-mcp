@@ -36,7 +36,9 @@
     "Expense application currencies": "expense-application-currencies",
     "Expense application forms": "expense-application-forms",
     "Expense application amount calculations": "expense-application-amount-calculations",
-    "Biz allocations": "biz-allocations"
+    "Biz allocations": "biz-allocations",
+    "Balance sheet": "balance-sheet",
+    "Profit and loss": "profit-and-loss"
   },
   "hr-api": {
     "ログインユーザー": "login-user",
