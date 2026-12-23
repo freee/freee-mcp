@@ -827,7 +827,7 @@
     "/api/1/deals/{id}/renews": {
       "post": {
         "summary": "取引（収入・支出）の+更新の作成",
-        "description": "<h2 id=\"\">概要</h2>\n<p>指定した事業所の取引（収入・支出）の+更新を作成する</p>\n<h2 id=\"_2\">定義</h2>\n<ul> <li> <p>issue_date : 発生日</p> </li>\n<li> <p>due_date : 支払期日</p> </li>\n<li> <p>amount : 金額</p> </li>\n<li> <p>due_amount : 支払残額</p> </li>\n<li> <p>type</p>\n<ul> <li>income : 収入</li>\n<li>expense : 支出</li> </ul> </li>\n<li> <p>details : 取引の明細行</p> </li>\n<li> <p>accruals : 取引の債権債務行</p> </li>\n<li> <p>renews : 取引の+更新行</p> </li>\n<li> <p>payments : 取引の支払行</p> </li>\n<li> <p>from_walletable_type</p>\n<ul> <li>bank_account : 銀行口座</li>\n<li>credit_card : クレジットカード</li>\n<li>wallet : 現金</li>\n<li>private_account_item : プライベート資金（法人の場合は役員貸付金もしくは役員借入金、個人の場合は事業主貸もしくは事業主借）</li>\n</ul> </li> </ul>\n<h2 id=\"_3\">注意点</h2>\n<ul> <li>本APIではdetails(取引の明細行)、accruals(債権債務行)、renewsのdetails(+更新の明細行)のみ操作可能です。</li>\n<li>本APIで取引を更新すると、消費税の計算方法は必ず内税方式が選択されます。</li> </ul>\n",
+        "description": "<h2 id=\"\">概要</h2>\n<p>指定した事業所の取引（収入・支出）の+更新を作成する</p>\n<h2 id=\"_2\">定義</h2>\n<ul> <li> <p>issue_date : 発生日</p> </li>\n<li> <p>due_date : 支払期日</p> </li>\n<li> <p>amount : 金額</p> </li>\n<li> <p>due_amount : 支払残額</p> </li>\n<li> <p>type</p>\n<ul> <li>income : 収入</li>\n<li>expense : 支出</li> </ul> </li>\n<li> <p>details : 取引の明細行</p> </li>\n<li> <p>accruals : 取引の債権債務行</p> </li>\n<li> <p>renews : 取引の+更新行</p> </li>\n<li> <p>payments : 取引の支払行</p> </li>\n<li> <p>from_walletable_type</p>\n<ul> <li>bank_account : 銀行口座</li>\n<li>credit_card : クレジットカード</li>\n<li>wallet : 現金</li>\n<li>private_account_item : プライベート資金（法人の場合は役員貸付金もしくは役員借入金、個人の場合は事業主貸もしくは事業主借）</li>\n</ul> </li> </ul>\n<h2 id=\"_3\">注意点</h2>\n<ul> <li>本APIではdetails(取引の明細行)、accruals(債権債務行)、renewsのdetails(+更新の明細行)のみ操作可能です。</li>\n<li>本APIで取引を更新すると、消費税の計算方法は必ず内税方式が選択されます。</li>\n<li>ほかの操作と同時に実行されて処理が競合した場合は409エラーが返ります。何も保存されていないので、取引を取得し直してから、もう一度呼んでください。</li> </ul>\n",
         "parameters": [
           {
             "name": "id",
@@ -843,7 +843,7 @@
     "/api/1/deals/{id}/renews/{renew_id}": {
       "put": {
         "summary": "取引（収入・支出）の+更新の更新",
-        "description": "<h2 id=\"\">概要</h2>\n<p>指定した事業所の取引（収入・支出）の+更新を更新する</p>\n<h2 id=\"_2\">定義</h2>\n<ul> <li> <p>issue_date : 発生日</p> </li>\n<li> <p>due_date : 支払期日</p> </li>\n<li> <p>amount : 金額</p> </li>\n<li> <p>due_amount : 支払残額</p> </li>\n<li> <p>type</p>\n<ul> <li>income : 収入</li>\n<li>expense : 支出</li> </ul> </li>\n<li> <p>details : 取引の明細行</p> </li>\n<li> <p>accruals : 取引の債権債務行</p> </li>\n<li> <p>renews : 取引の+更新行</p> </li>\n<li> <p>payments : 取引の支払行</p> </li>\n<li> <p>from_walletable_type</p>\n<ul> <li>bank_account : 銀行口座</li>\n<li>credit_card : クレジットカード</li>\n<li>wallet : 現金</li>\n<li>private_account_item : プライベート資金（法人の場合は役員貸付金もしくは役員借入金、個人の場合は事業主貸もしくは事業主借）</li>\n</ul> </li> </ul>\n<h2 id=\"_3\">注意点</h2>\n<ul> <li>本APIでは+更新の更新のみ可能です。取引や支払行に対する更新はできません。</li> <li>renew_idにはrenewsのid(+更新ID)を指定してください。renewsのdetailsのid(+更新の明細行ID)を指定できません。</li> <li>月締めされている仕訳に紐づく＋更新行の編集・削除はできません。</li> <li>承認済み仕訳に紐づく＋更新行の編集・削除は管理者権限のユーザーのみ可能です。</li>\n<li>本APIで取引を更新すると、消費税の計算方法は必ず内税方式が選択されます。</li> </ul>\n",
+        "description": "<h2 id=\"\">概要</h2>\n<p>指定した事業所の取引（収入・支出）の+更新を更新する</p>\n<h2 id=\"_2\">定義</h2>\n<ul> <li> <p>issue_date : 発生日</p> </li>\n<li> <p>due_date : 支払期日</p> </li>\n<li> <p>amount : 金額</p> </li>\n<li> <p>due_amount : 支払残額</p> </li>\n<li> <p>type</p>\n<ul> <li>income : 収入</li>\n<li>expense : 支出</li> </ul> </li>\n<li> <p>details : 取引の明細行</p> </li>\n<li> <p>accruals : 取引の債権債務行</p> </li>\n<li> <p>renews : 取引の+更新行</p> </li>\n<li> <p>payments : 取引の支払行</p> </li>\n<li> <p>from_walletable_type</p>\n<ul> <li>bank_account : 銀行口座</li>\n<li>credit_card : クレジットカード</li>\n<li>wallet : 現金</li>\n<li>private_account_item : プライベート資金（法人の場合は役員貸付金もしくは役員借入金、個人の場合は事業主貸もしくは事業主借）</li>\n</ul> </li> </ul>\n<h2 id=\"_3\">注意点</h2>\n<ul> <li>本APIでは+更新の更新のみ可能です。取引や支払行に対する更新はできません。</li> <li>renew_idにはrenewsのid(+更新ID)を指定してください。renewsのdetailsのid(+更新の明細行ID)を指定できません。</li> <li>月締めされている仕訳に紐づく＋更新行の編集・削除はできません。</li> <li>承認済み仕訳に紐づく＋更新行の編集・削除は管理者権限のユーザーのみ可能です。</li>\n<li>本APIで取引を更新すると、消費税の計算方法は必ず内税方式が選択されます。</li>\n<li>ほかの操作と同時に実行されて処理が競合した場合は409エラーが返ります。何も保存されていないので、取引を取得し直してから、もう一度呼んでください。</li> </ul>\n",
         "parameters": [
           {
             "name": "id",
@@ -864,7 +864,7 @@
       },
       "delete": {
         "summary": "取引（収入・支出）の+更新の削除",
-        "description": "<h2 id=\"\">概要</h2>\n<p>指定した事業所の取引（収入・支出）の+更新を削除する</p>\n<h2 id=\"_3\">注意点</h2>\n<ul> <li>本APIでは+更新の削除のみ可能です。取引や支払行に対する削除はできません。</li> <li>renew_idにはrenewsのid(+更新ID)を指定してください。renewsのdetailsのid(+更新の明細行ID)を指定できません。</li>\n<li>月締めされている仕訳に紐づく＋更新行の編集・削除はできません。</li> <li>承認済み仕訳に紐づく＋更新行の編集・削除は管理者権限のユーザーのみ可能です。</li>\n<li>本APIで取引を更新すると、消費税の計算方法は必ず内税方式が選択されます。</li> </ul>\n",
+        "description": "<h2 id=\"\">概要</h2>\n<p>指定した事業所の取引（収入・支出）の+更新を削除する</p>\n<h2 id=\"_3\">注意点</h2>\n<ul> <li>本APIでは+更新の削除のみ可能です。取引や支払行に対する削除はできません。</li> <li>renew_idにはrenewsのid(+更新ID)を指定してください。renewsのdetailsのid(+更新の明細行ID)を指定できません。</li>\n<li>月締めされている仕訳に紐づく＋更新行の編集・削除はできません。</li> <li>承認済み仕訳に紐づく＋更新行の編集・削除は管理者権限のユーザーのみ可能です。</li>\n<li>本APIで取引を更新すると、消費税の計算方法は必ず内税方式が選択されます。</li>\n<li>ほかの操作と同時に実行されて処理が競合した場合は409エラーが返ります。何も保存されていないので、取引を取得し直してから、もう一度呼んでください。</li> </ul>\n",
         "parameters": [
           {
             "name": "id",
@@ -2363,6 +2363,630 @@
         ]
       }
     },
+    "/api/1/reports/balance_sheet/trial": {
+      "get": {
+        "summary": "試算表BS取得（比較なし）",
+        "description": "## 概要\n\n試算表BSデータを比較なしで取得します。\n\n## 注意点\n\n- 期間指定: `fiscal_year_id` / `fiscal_year` を指定しない場合、`start_date` を指定していればその日付を含む会計年度、指定していなければ現在の会計年度が対象になります。`date` / `month` が対象の会計年度に含まれない場合はエラーになります。\n- `start_date` と `end_date` は両方指定するか、両方とも省略してください。片方だけを指定するとエラーになります。\n- `start_date` / `end_date` と `start_month` / `end_month` は同時に指定することはできません。\n- `fiscal_year` と `fiscal_year_id` は同時に指定することはできません。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- タグ絞り込み (`partner_ids` / `item_ids` / `section_ids` / `tag_ids` / `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度ID。`fiscal_year` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度（開始日の属する年）。`fiscal_year_id` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：開始会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "end_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：終了会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の開始日",
+            "explode": false
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の終了日",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `section`                        - 部門別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み部門ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 合計金額",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/api/1/reports/balance_sheet/trial/two_years": {
+      "get": {
+        "summary": "試算表BS取得（前年比較）",
+        "description": "## 概要\n\n試算表BSデータを前年比較で取得します。\n\n## 注意点\n\n- 期間指定: `fiscal_year_id` / `fiscal_year` を指定しない場合、`start_date` を指定していればその日付を含む会計年度、指定していなければ現在の会計年度が対象になります。`date` / `month` が対象の会計年度に含まれない場合はエラーになります。\n- `start_date` と `end_date` は両方指定するか、両方とも省略してください。片方だけを指定するとエラーになります。\n- 前年度が存在しない場合、および表示期間を1年前にずらした期間が前年度と重ならない場合はエラーになります。\n- `start_date` / `end_date` と `start_month` / `end_month` は同時に指定することはできません。\n- `fiscal_year` と `fiscal_year_id` は同時に指定することはできません。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- タグ絞り込み (`partner_ids` / `item_ids` / `section_ids` / `tag_ids` / `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度ID。`fiscal_year` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度（開始日の属する年）。`fiscal_year_id` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：開始会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "end_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：終了会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の開始日",
+            "explode": false
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の終了日",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `section`                        - 部門別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み部門ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 当年の期末残高（同額のときは前年期末残高）",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/api/1/reports/balance_sheet/trial/three_years": {
+      "get": {
+        "summary": "試算表BS取得（3期間比較）",
+        "description": "## 概要\n\n試算表BSデータを3期間比較で取得します。\n\n## 注意点\n\n- 期間指定: `fiscal_year_id` / `fiscal_year` を指定しない場合、`start_date` を指定していればその日付を含む会計年度、指定していなければ現在の会計年度が対象になります。`date` / `month` が対象の会計年度に含まれない場合はエラーになります。\n- `start_date` と `end_date` は両方指定するか、両方とも省略してください。片方だけを指定するとエラーになります。\n- 前年度または前々年度が存在しない場合、および表示期間を1年前・2年前にずらした期間がそれぞれ前年度・前々年度と重ならない場合はエラーになります。\n- 会計年度の全期間を表示しない場合で、前々年度の開始日が当年度の終了日の2年前より後のとき（決算期変更が続き、前年度と前々年度を合わせても1年以下のときなど）はエラーになります。会計年度の全期間を指定してください。\n- `start_date` / `end_date` と `start_month` / `end_month` は同時に指定することはできません。\n- `fiscal_year` と `fiscal_year_id` は同時に指定することはできません。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- タグ絞り込み (`partner_ids` / `item_ids` / `section_ids` / `tag_ids` / `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度ID。`fiscal_year` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度（開始日の属する年）。`fiscal_year_id` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：開始会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "end_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：終了会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の開始日",
+            "explode": false
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の終了日",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `section`                        - 部門別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み部門ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 当年の期末残高（同額のときは前年期末残高、さらに同額のときは前々年期末残高）",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/api/1/reports/balance_sheet/transition": {
+      "get": {
+        "summary": "月次推移BS取得",
+        "description": "## 概要\n\n月次推移BSデータを取得します。表示期間の各月度の開始残高・借方金額・貸方金額・終了残高を返します。\n\n## 注意点\n\n- 期間指定: `fiscal_year_id` / `fiscal_year` を指定しない場合、現在の会計年度が対象になります。表示期間は対象の会計年度の中の月度を `start_month` / `end_month`（1-12）で指定します。会計年度をまたいで指定することはできません。対象の会計年度に存在しない月度を指定した場合はエラーになります。\n- `start_month` / `end_month` は片方だけを指定することもできます。省略した側は対象の会計年度の期首（`start_month`）・期末（`end_month`）になり、両方を省略すると対象の会計年度の全期間を表示します。\n- `fiscal_year` と `fiscal_year_id` は同時に指定することはできません。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- タグ絞り込み (`partner_ids` / `item_ids` / `section_ids` / `tag_ids` / `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度ID。`fiscal_year` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度（開始日の属する年）。`fiscal_year_id` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "表示期間の開始会計月（1-12）。対象の会計年度内の月度として解釈されます。",
+            "explode": false
+          },
+          {
+            "name": "end_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "表示期間の終了会計月（1-12）。対象の会計年度内の月度として解釈されます。",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `section`                        - 部門別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み部門ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 表示期間の最終月度の終了残高",
+            "explode": false
+          }
+        ]
+      }
+    },
     "/api/1/reports/trial_pl": {
       "get": {
         "summary": "損益計算書の取得",
@@ -3074,6 +3698,1086 @@
             "in": "query",
             "type": "string",
             "description": "承認ステータスの絞り込み条件。プレミアムプラン、法人アドバンスプラン（および旧法人プロフェッショナルプラン）以上で、かつ事業所の設定から仕訳承認フローの利用を有効にした場合に指定可能です。\n* `without_in_progress` - 未承認を除く（デフォルト）\n* `all` - 全ての承認ステータスを含む\n"
+          }
+        ]
+      }
+    },
+    "/api/1/reports/profit_and_loss/trial": {
+      "get": {
+        "summary": "試算表PL取得（比較なし）",
+        "description": "## 概要\n\n試算表PLデータを比較なしで取得します。\n\n## 注意点\n\n- 期間指定: `fiscal_year_id` / `fiscal_year` を指定しない場合、`start_date` を指定していればその日付を含む会計年度、指定していなければ現在の会計年度が対象になります。`date` / `month` が対象の会計年度に含まれない場合はエラーになります。\n- `start_date` と `end_date` は両方指定するか、両方とも省略してください。片方だけを指定するとエラーになります。\n- `start_date` / `end_date` と `start_month` / `end_month` は同時に指定することはできません。\n- `fiscal_year` と `fiscal_year_id` は同時に指定することはできません。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- `category` に `real_estate` / `cost_report` を指定した場合、事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n- タグ絞り込み (`partner_ids` / `item_ids` / `section_ids` / `tag_ids` / `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度ID。`fiscal_year` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度（開始日の属する年）。`fiscal_year_id` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：開始会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "end_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：終了会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の開始日",
+            "explode": false
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の終了日",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "帳票の種類。事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n* `profit_and_loss` - 損益計算書\n* `real_estate`     - 不動産所得\n* `cost_report`     - 製造原価報告書",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `section`                        - 部門別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み部門ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "cost_allocation",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み配賦仕訳ステータス。\n* `all`         - 含める\n* `only`        - 配賦仕訳のみ\n* `without`     - 配賦仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tax_inclusion_mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "税込・税抜の表示。\n* `tax_account_method` - 会計年度の経理方式に従う\n* `including_tax`      - 税込\n* `excluding_tax`      - 税抜",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 合計金額",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/api/1/reports/profit_and_loss/trial/two_years": {
+      "get": {
+        "summary": "試算表PL取得（前年比較）",
+        "description": "## 概要\n\n試算表PLデータを前年比較で取得します。\n\n## 注意点\n\n- 期間指定: `fiscal_year_id` / `fiscal_year` を指定しない場合、`start_date` を指定していればその日付を含む会計年度、指定していなければ現在の会計年度が対象になります。`date` / `month` が対象の会計年度に含まれない場合はエラーになります。\n- `start_date` と `end_date` は両方指定するか、両方とも省略してください。片方だけを指定するとエラーになります。\n- 前年度が存在しない場合、および表示期間を1年前にずらした期間が前年度と重ならない場合はエラーになります。\n- `start_date` / `end_date` と `start_month` / `end_month` は同時に指定することはできません。\n- `fiscal_year` と `fiscal_year_id` は同時に指定することはできません。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- `category` に `real_estate` / `cost_report` を指定した場合、事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n- タグ絞り込み (`partner_ids` / `item_ids` / `section_ids` / `tag_ids` / `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度ID。`fiscal_year` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度（開始日の属する年）。`fiscal_year_id` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：開始会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "end_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：終了会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の開始日",
+            "explode": false
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の終了日",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "帳票の種類。事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n* `profit_and_loss` - 損益計算書\n* `real_estate`     - 不動産所得\n* `cost_report`     - 製造原価報告書",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `section`                        - 部門別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み部門ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "cost_allocation",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み配賦仕訳ステータス。\n* `all`         - 含める\n* `only`        - 配賦仕訳のみ\n* `without`     - 配賦仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tax_inclusion_mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "税込・税抜の表示。\n* `tax_account_method` - 会計年度の経理方式に従う\n* `including_tax`      - 税込\n* `excluding_tax`      - 税抜",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 当年の期末残高（同額のときは前年期末残高）",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/api/1/reports/profit_and_loss/trial/three_years": {
+      "get": {
+        "summary": "試算表PL取得（3期間比較）",
+        "description": "## 概要\n\n試算表PLデータを3期間比較で取得します。\n\n## 注意点\n\n- 期間指定: `fiscal_year_id` / `fiscal_year` を指定しない場合、`start_date` を指定していればその日付を含む会計年度、指定していなければ現在の会計年度が対象になります。`date` / `month` が対象の会計年度に含まれない場合はエラーになります。\n- `start_date` と `end_date` は両方指定するか、両方とも省略してください。片方だけを指定するとエラーになります。\n- 前年度または前々年度が存在しない場合、および表示期間を1年前・2年前にずらした期間がそれぞれ前年度・前々年度と重ならない場合はエラーになります。\n- 会計年度の全期間を表示しない場合で、前々年度の開始日が当年度の終了日の2年前より後のとき（決算期変更が続き、前年度と前々年度を合わせても1年以下のときなど）はエラーになります。会計年度の全期間を指定してください。\n- `start_date` / `end_date` と `start_month` / `end_month` は同時に指定することはできません。\n- `fiscal_year` と `fiscal_year_id` は同時に指定することはできません。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- `category` に `real_estate` / `cost_report` を指定した場合、事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n- タグ絞り込み (`partner_ids` / `item_ids` / `section_ids` / `tag_ids` / `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度ID。`fiscal_year` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度（開始日の属する年）。`fiscal_year_id` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：開始会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "end_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：終了会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の開始日",
+            "explode": false
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の終了日",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "帳票の種類。事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n* `profit_and_loss` - 損益計算書\n* `real_estate`     - 不動産所得\n* `cost_report`     - 製造原価報告書",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `section`                        - 部門別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み部門ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "cost_allocation",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み配賦仕訳ステータス。\n* `all`         - 含める\n* `only`        - 配賦仕訳のみ\n* `without`     - 配賦仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tax_inclusion_mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "税込・税抜の表示。\n* `tax_account_method` - 会計年度の経理方式に従う\n* `including_tax`      - 税込\n* `excluding_tax`      - 税抜",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 当年の期末残高（同額のときは前年期末残高、さらに同額のときは前々年期末残高）",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/api/1/reports/profit_and_loss/trial/sections": {
+      "get": {
+        "summary": "試算表PL取得（部門比較）",
+        "description": "## 概要\n\n試算表PLデータを部門比較で取得します。\n\n## 注意点\n\n- 期間指定: `fiscal_year_id` / `fiscal_year` を指定しない場合、`start_date` を指定していればその日付を含む会計年度、指定していなければ現在の会計年度が対象になります。`date` / `month` が対象の会計年度に含まれない場合はエラーになります。\n- `start_date` と `end_date` は両方指定するか、両方とも省略してください。片方だけを指定するとエラーになります。\n- `start_date` / `end_date` と `start_month` / `end_month` は同時に指定することはできません。\n- `fiscal_year` と `fiscal_year_id` は同時に指定することはできません。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- `category` に `real_estate` / `cost_report` を指定した場合、事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n- `section_ids` には比較する部門を指定します。各行の `sections` は `section_ids` の順に並びます。\n- タグ絞り込み (`partner_ids` / `item_ids` / `tag_ids` / `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度ID。`fiscal_year` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度（開始日の属する年）。`fiscal_year_id` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：開始会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "end_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：終了会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の開始日",
+            "explode": false
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の終了日",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "帳票の種類。事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n* `profit_and_loss` - 損益計算書\n* `real_estate`     - 不動産所得\n* `cost_report`     - 製造原価報告書",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "比較する部門のID（必須、1〜5件、0 で未選択）。親部門を指定すると配下の部門の合計"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "cost_allocation",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み配賦仕訳ステータス。\n* `all`         - 含める\n* `only`        - 配賦仕訳のみ\n* `without`     - 配賦仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tax_inclusion_mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "税込・税抜の表示。\n* `tax_account_method` - 会計年度の経理方式に従う\n* `including_tax`      - 税込\n* `excluding_tax`      - 税抜",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 比較する部門の期末残高の合計",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/api/1/reports/profit_and_loss/trial/segment_tags": {
+      "get": {
+        "summary": "試算表PL取得（セグメント比較）",
+        "description": "## 概要\n\n試算表PLデータをセグメント比較で取得します。\n\n## 注意点\n\n- 期間指定: `fiscal_year_id` / `fiscal_year` を指定しない場合、`start_date` を指定していればその日付を含む会計年度、指定していなければ現在の会計年度が対象になります。`date` / `month` が対象の会計年度に含まれない場合はエラーになります。\n- `start_date` と `end_date` は両方指定するか、両方とも省略してください。片方だけを指定するとエラーになります。\n- `start_date` / `end_date` と `start_month` / `end_month` は同時に指定することはできません。\n- `fiscal_year` と `fiscal_year_id` は同時に指定することはできません。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- `category` に `real_estate` / `cost_report` を指定した場合、事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n- `compare_segment` で比較するセグメントの番号（1〜3）を選び、対応する `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids` に比較するセグメントタグを指定します（必須、1〜5件、0 で未選択のセグメントタグと比較）。各行の `segment_tags` はその順に並びます。\n- `breakdown_display_type` に `compare_segment` と同じセグメントは指定できません。\n- タグ絞り込み (`partner_ids` / `item_ids` / `section_ids` / `tag_ids` と、`compare_segment` で選ばなかった `segment_tag_N_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year_id",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度ID。`fiscal_year` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "fiscal_year",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "会計年度（開始日の属する年）。`fiscal_year_id` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：開始会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "end_month",
+            "in": "query",
+            "type": "integer",
+            "required": false,
+            "description": "発生月で絞込：終了会計月（1-12）。対象の会計年度内の月として解釈されます。`start_date` / `end_date` との同時指定不可。",
+            "explode": false
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の開始日",
+            "explode": false
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の終了日",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "帳票の種類。事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n* `profit_and_loss` - 損益計算書\n* `real_estate`     - 不動産所得\n* `cost_report`     - 製造原価報告書",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。`compare_segment` と同じセグメントは指定できません。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `section`                        - 部門別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み部門ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "cost_allocation",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み配賦仕訳ステータス。\n* `all`         - 含める\n* `only`        - 配賦仕訳のみ\n* `without`     - 配賦仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tax_inclusion_mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "税込・税抜の表示。\n* `tax_account_method` - 会計年度の経理方式に従う\n* `including_tax`      - 税込\n* `excluding_tax`      - 税抜",
+            "explode": false
+          },
+          {
+            "name": "compare_segment",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "比較するセグメントの番号（1〜3）。`compare_segment=N` のとき `segment_tag_N_ids` が比較するセグメントタグのID（必須、1〜5件、0 で未選択）になり、それ以外の `segment_tag_N_ids` は絞り込みになります。",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 比較するセグメントタグの期末残高の合計",
+            "explode": false
+          }
+        ]
+      }
+    },
+    "/api/1/reports/profit_and_loss/transition": {
+      "get": {
+        "summary": "月次推移PL取得",
+        "description": "## 概要\n\n月次推移PLデータを取得します。表示期間の各月度の開始残高・借方金額・貸方金額・終了残高を返します。\n\n## 注意点\n\n- 期間指定: `start_year_month` / `end_year_month`（`YYYY-MM` 形式、例: `2027-01`）で表示期間を指定します。`start_year_month` は開始月度、`end_year_month` は終了月度で、同じ年月を指定することもできます。両方を省略した場合は現在の会計年度の期首から期末までを表示します。片方だけを指定するとエラーになります。\n- `start_year_month` / `end_year_month` は締め日で区切った月度の呼び名です（締め日が属する月）。暦月とは限りません（例: 20 日締めの `2026-11` は 2026-10-21 から 2026-11-20 までの月度）。\n- 表示期間は最大 12 か月で、会計年度をまたいで指定できます。`start_year_month` が `end_year_month` より後の場合や、12 か月を超える場合、最新の会計年度の翌年度より先の月度を指定した場合はエラーになります。\n- `up_to_date` が false の場合、残高の集計が完了していません。最新の集計結果を確認したい場合は、時間を空けて再度取得してください。\n- `partner_codes` と `partner_ids` は同時に指定することはできません。\n- `category` に `real_estate` / `cost_report` を指定した場合、事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n- タグ絞り込み (`partner_ids` / `item_ids` / `section_ids` / `tag_ids` / `segment_tag_1_ids` / `segment_tag_2_ids` / `segment_tag_3_ids`) において 0 を指定すると未選択で絞り込めます。",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "事業所ID",
+            "explode": false
+          },
+          {
+            "name": "start_year_month",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の開始月度（YYYY-MM）。締め日で区切った月度の呼び名を指定する。`end_year_month` と両方指定するか、両方とも省略する",
+            "explode": false
+          },
+          {
+            "name": "end_year_month",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "表示期間の終了月度（YYYY-MM）。締め日で区切った月度の呼び名を指定する。`start_year_month` と両方指定するか、両方とも省略する",
+            "explode": false
+          },
+          {
+            "name": "account_item_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "グルーピング種別。\n* `account_item` - 勘定科目\n* `group`        - 決算書表示名",
+            "explode": false
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "帳票の種類。事業所または表示期間の最後の日を含む年度で利用できない場合はエラーになります。\n* `profit_and_loss` - 損益計算書\n* `real_estate`     - 不動産所得\n* `cost_report`     - 製造原価報告書",
+            "explode": false
+          },
+          {
+            "name": "breakdown_display_type",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ内訳種別。表示する内訳行の種類を指定します。\n\n* `default`                        - 内訳行なし（既定）\n* `account_item`                   - 勘定科目行を内訳として表示。**`account_item_display_type=group` との組み合わせでのみ有効**（決算書表示名の下に勘定科目行を展開する用途）\n* `partner`                        - 取引先別の内訳行を表示\n* `item`                           - 品目別の内訳行を表示\n* `section`                        - 部門別の内訳行を表示\n* `segment_tag_1`                  - セグメント1タグ別の内訳行を表示\n* `segment_tag_2`                  - セグメント2タグ別の内訳行を表示\n* `segment_tag_3`                  - セグメント3タグ別の内訳行を表示\n* `sub_account_item_priority_tag`  - その勘定科目の補助科目優先タグ別の内訳行を表示",
+            "explode": false
+          },
+          {
+            "name": "partner_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先ID（複数指定可、最大10件、0 で未選択）。`partner_codes` との同時指定不可。"
+          },
+          {
+            "name": "partner_codes[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み取引先コード（複数指定可、最大10件）。`partner_ids` との同時指定不可。"
+          },
+          {
+            "name": "item_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み品目ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "section_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込み部門ID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "tag_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みメモタグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_1_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント1タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_2_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント2タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "segment_tag_3_ids[]",
+            "in": "query",
+            "type": "array",
+            "required": false,
+            "description": "絞り込みセグメント3タグID（複数指定可、最大10件、0 で未選択）"
+          },
+          {
+            "name": "adjustment",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み決算整理仕訳ステータス。\n* `all`     - 含める\n* `only`    - 決算整理仕訳のみ\n* `without` - 決算整理仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "cost_allocation",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み配賦仕訳ステータス。\n* `all`         - 含める\n* `only`        - 配賦仕訳のみ\n* `without`     - 配賦仕訳を除く",
+            "explode": false
+          },
+          {
+            "name": "approval_flow_status",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "絞り込み仕訳承認ステータス。\n* `all`                 - 含める\n* `without_in_progress` - 未承認を除く",
+            "explode": false
+          },
+          {
+            "name": "tax_inclusion_mode",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "税込・税抜の表示。\n* `tax_account_method` - 会計年度の経理方式に従う\n* `including_tax`      - 税込\n* `excluding_tax`      - 税抜",
+            "explode": false
+          },
+          {
+            "name": "tag_sort_key",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "タグ行の並び順（省略時は帳票ごとの既定順）。\n* `name`         - 名称\n* `master_code`  - マスタコード\n* `shortcut`     - ショートカット\n* `shortcut_num` - ショートカット番号\n* `total`        - 表示期間の発生額の合計（同額のときは後ろの月度の発生額から順に比べる）",
+            "explode": false
           }
         ]
       }
