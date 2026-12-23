@@ -17,6 +17,7 @@
 - accounting-misc.md L25-66 — 申請経路
 - accounting-approval-requests.md — 各種申請
 - accounting-misc.md L68-107 — 連携サービス
+- accounting-biz-allocations.md — 家事按分
 - accounting-misc.md L109-145 — 事業所
 - accounting-deals.md — 取引（収入・支出）
 - accounting-misc.md L147-175 — 経費申請の金額の自動計算
@@ -36,12 +37,12 @@
 - accounting-purchase-requests.md — 購買申請
 - accounting-misc.md L489-531 — 見積書
 - accounting-misc.md L533-628 — ファイルボックス（証憑ファイル）
-- accounting-misc.md L630-733 — 取引（収入・支出）の+更新
+- accounting-renews.md — 取引（収入・支出）の+更新
 - accounting-sections.md — 部門
 - accounting-segment-tags.md — セグメントタグ
-- accounting-misc.md L735-756 — フォーム用選択項目情報
-- accounting-misc.md L758-852 — メモタグ
-- accounting-misc.md L854-899 — 税区分
+- accounting-misc.md L630-651 — フォーム用選択項目情報
+- accounting-misc.md L653-747 — メモタグ
+- accounting-misc.md L749-794 — 税区分
 - accounting-transfers.md — 取引（振替）
 - accounting-trial-balance.md — 試算表
 - accounting-user-matchers.md — 自動登録ルール
