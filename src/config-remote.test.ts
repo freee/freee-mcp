@@ -39,6 +39,7 @@ describe('loadRemoteServerConfig', () => {
       redisUrl: 'redis://localhost:6379',
       corsAllowedOrigins: undefined,
       openaiAppsChallengeToken: undefined,
+      wellKnownFiles: undefined,
       rateLimitEnabled: true,
       logLevel: 'info',
       httpRequestTimeoutMs: 10 * 60 * 1000,
@@ -61,6 +62,36 @@ describe('loadRemoteServerConfig', () => {
       const { loadRemoteServerConfig } = await import('./config.js');
 
       expect(loadRemoteServerConfig().openaiAppsChallengeToken).toBeUndefined();
+    });
+  });
+
+  describe('WELL_KNOWN_FILES', () => {
+    it('parses the path-to-body map', async () => {
+      process.env.WELL_KNOWN_FILES = '{"/.well-known/example-challenge/a":"example-challenge=a"}';
+      const { loadRemoteServerConfig } = await import('./config.js');
+
+      expect(loadRemoteServerConfig().wellKnownFiles).toEqual({
+        '/.well-known/example-challenge/a': 'example-challenge=a',
+      });
+    });
+
+    it('is undefined when the variable is unset', async () => {
+      delete process.env.WELL_KNOWN_FILES;
+      const { loadRemoteServerConfig } = await import('./config.js');
+
+      expect(loadRemoteServerConfig().wellKnownFiles).toBeUndefined();
+    });
+
+    it.each([
+      ['malformed JSON', '{'],
+      ['a non-object', '"text"'],
+      ['a path outside /.well-known/', '{"/mcp":"x"}'],
+      ['an empty body', '{"/.well-known/a":""}'],
+    ])('fails startup on %s', async (_label, value) => {
+      process.env.WELL_KNOWN_FILES = value;
+      const { loadRemoteServerConfig } = await import('./config.js');
+
+      expect(() => loadRemoteServerConfig()).toThrow(/WELL_KNOWN_FILES/);
     });
   });
 
