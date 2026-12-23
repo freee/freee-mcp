@@ -29,6 +29,7 @@ import { getCurrentRecorder } from './request-context.js';
 import { HELMET_OPTIONS } from './security-headers.js';
 import { TRUST_PROXY } from './trust-proxy.js';
 import { initUserAgentTransportMode } from './user-agent.js';
+import { createWellKnownFilesHandler } from './well-known-files.js';
 
 const BODY_SIZE_LIMIT = 1_048_576; // 1 MB
 const MINUTE_MS = 60 * 1000;
@@ -220,6 +221,9 @@ export async function startHttpServer(options?: {
     '/.well-known/openai-apps-challenge',
     createOpenAIAppsChallengeHandler(remoteConfig.openaiAppsChallengeToken),
   );
+
+  // Other domain-verification files (no auth required); unknown paths fall through.
+  app.get(/^\/\.well-known\//, createWellKnownFilesHandler(remoteConfig.wellKnownFiles ?? {}));
 
   // MCP Auth Router: /.well-known/*, /authorize, /token, /register, /revoke
   const { mcpAuthRouter } = await import('@modelcontextprotocol/sdk/server/auth/router.js');

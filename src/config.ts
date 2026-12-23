@@ -220,6 +220,9 @@ interface RemoteServerConfig {
   // hostname to the OpenAI Plugin Directory. Scoped to one plugin draft, so it is
   // injected per environment; the endpoint stays 404 where it is unset.
   openaiAppsChallengeToken?: string;
+  // Other domain-verification files, as exact path -> body. The values are public by
+  // design, but belong to one deployment, so they are injected per environment.
+  wellKnownFiles?: Record<string, string>;
   rateLimitEnabled: boolean;
   logLevel: string;
   // HTTP server timeouts for long-lived MCP Streamable-HTTP / SSE connections.
@@ -271,6 +274,27 @@ function positiveIntEnv(name: string) {
   return z.coerce.number({ error: message }).int(message).positive(message).optional();
 }
 
+const WELL_KNOWN_FILES_MESSAGE =
+  'WELL_KNOWN_FILES must be a JSON object of "/.well-known/..." paths to non-empty strings.';
+
+/** Optional env var holding a JSON object of `/.well-known/...` path -> response body. */
+const wellKnownFilesEnv = z
+  .string()
+  .transform((value, ctx): unknown => {
+    try {
+      return JSON.parse(value);
+    } catch {
+      ctx.addIssue({ code: 'custom', message: WELL_KNOWN_FILES_MESSAGE });
+      return z.NEVER;
+    }
+  })
+  .pipe(
+    z.record(z.string().startsWith('/.well-known/'), z.string().min(1), {
+      error: WELL_KNOWN_FILES_MESSAGE,
+    }),
+  )
+  .optional();
+
 /**
  * Schema for validating remote server environment variables at startup.
  * All required envs must be present and well-formed; invalid values fail loudly.
@@ -303,6 +327,7 @@ const RemoteServerEnvSchema = z.object({
   REDIS_URL: z.string().min(1).optional(),
   CORS_ALLOWED_ORIGINS: z.string().optional(),
   OPENAI_APPS_CHALLENGE_TOKEN: z.string().min(1).optional(),
+  WELL_KNOWN_FILES: wellKnownFilesEnv,
   RATE_LIMIT_ENABLED: z.string().optional(),
   LOG_LEVEL: z.enum(VALID_LOG_LEVELS).optional(),
   HTTP_REQUEST_TIMEOUT_MS: positiveIntEnv('HTTP_REQUEST_TIMEOUT_MS'),
@@ -334,6 +359,7 @@ export function loadRemoteServerConfig(): RemoteServerConfig {
     REDIS_URL: process.env.REDIS_URL,
     CORS_ALLOWED_ORIGINS: process.env.CORS_ALLOWED_ORIGINS,
     OPENAI_APPS_CHALLENGE_TOKEN: process.env.OPENAI_APPS_CHALLENGE_TOKEN,
+    WELL_KNOWN_FILES: process.env.WELL_KNOWN_FILES,
     RATE_LIMIT_ENABLED: process.env.RATE_LIMIT_ENABLED,
     LOG_LEVEL: process.env.LOG_LEVEL,
     HTTP_REQUEST_TIMEOUT_MS: process.env.HTTP_REQUEST_TIMEOUT_MS,
@@ -397,6 +423,7 @@ export function loadRemoteServerConfig(): RemoteServerConfig {
     redisUrl: env.REDIS_URL || 'redis://localhost:6379',
     corsAllowedOrigins: env.CORS_ALLOWED_ORIGINS,
     openaiAppsChallengeToken: env.OPENAI_APPS_CHALLENGE_TOKEN,
+    wellKnownFiles: env.WELL_KNOWN_FILES,
     rateLimitEnabled,
     logLevel: env.LOG_LEVEL || 'info',
     httpRequestTimeoutMs,
@@ -439,6 +466,7 @@ export function summarizeRemoteServerConfig(
     redisUrl: config.redisUrl,
     corsAllowedOrigins: config.corsAllowedOrigins,
     openaiAppsChallengeToken: maskSecret(config.openaiAppsChallengeToken),
+    wellKnownFiles: Object.keys(config.wellKnownFiles ?? {}).join(',') || '<unset>',
     rateLimitEnabled: config.rateLimitEnabled,
     logLevel: config.logLevel,
     httpRequestTimeoutMs: config.httpRequestTimeoutMs,
