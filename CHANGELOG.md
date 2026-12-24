@@ -1,5 +1,24 @@
 # freee-mcp
 
+## 0.43.0
+
+### Minor Changes
+
+- [`f793014`](https://github.com/freee/freee-mcp/commit/f793014361aa70e50934307df2abd9537b888de7): Remote モードで、ドメイン所有確認用のテキストを `/.well-known/` 配下で返せるようにする
+  
+  - 環境変数 `WELL_KNOWN_FILES` に、パスと本文の対応を JSON で設定する（未設定なら何も返さない）
+  - 設定したパスと完全に一致する GET / HEAD だけに、認証なしの `text/plain` で返す
+
+### Patch Changes
+
+- [`112603d`](https://github.com/freee/freee-mcp/commit/112603d19a85165387f065c2c3a96624f2233320): freee-api-skill の取引のレシピに、+更新の一括作成・一括更新・一括削除の使い方を足しました。
+  
+  - 同じ明細行に 2 件以上作るとき、同じ取引で 2 件以上を更新・削除するときは一括の API でまとめる。1 件なら 1 件ずつの API でもよい
+  - 一括の API で扱えない更新・+更新は、件数によらず 1 件ずつの API で呼ぶ
+  - API の上限までは分けずに 1 回で送り、超えるときは分けて順に呼ぶ
+  - 一括の API が失敗したとき・応答が返らなかったときの扱いと、削除の前に一緒に消える 2 回目以降を示すことを書いた
+- [`b79a4f9`](https://github.com/freee/freee-mcp/commit/b79a4f96ab537229f2290e9e3f7bdde6873de09e): OpenAPIスキーマを最新版に同期 ( 3 files changed, 26584 insertions(+), 9849 deletions(-))
+
 ## 0.42.0
 
 ### Minor Changes
