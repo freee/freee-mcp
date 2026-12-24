@@ -1,6 +1,6 @@
 # Trial balance
 
-試算表
+試算表（旧）
 
 ## GET /api/1/reports/trial_bs — 貸借対照表の取得
 
