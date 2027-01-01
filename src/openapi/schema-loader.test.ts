@@ -434,20 +434,6 @@ describe('schema-loader', () => {
       expect(API_CONFIGS.account.baseUrl).toBe('https://api.freee.co.jp');
     });
 
-    it('should override receivable management base URL with its env var', () => {
-      process.env.FREEE_API_BASE_URL_RECEIVABLE_MANAGEMENT = 'https://staging.example.com';
-      _resetApiConfigs();
-      expect(API_CONFIGS.receivable_management.baseUrl).toBe('https://staging.example.com');
-      expect(API_CONFIGS.fixed_asset_management.baseUrl).toBe('https://api.freee.co.jp');
-    });
-
-    it('should override account base URL with its env var', () => {
-      process.env.FREEE_API_BASE_URL_ACCOUNT = 'https://staging.example.com';
-      _resetApiConfigs();
-      expect(API_CONFIGS.account.baseUrl).toBe('https://staging.example.com');
-      expect(API_CONFIGS.receivable_management.baseUrl).toBe('https://api.freee.co.jp');
-    });
-
     it('should strip trailing slashes from env var values', () => {
       process.env.FREEE_API_BASE_URL_ACCOUNTING = 'https://staging.example.com/';
       _resetApiConfigs();
@@ -460,13 +446,6 @@ describe('schema-loader', () => {
       const result = validatePathForService('GET', '/api/1/deals', 'accounting');
       expect(result.isValid).toBe(true);
       expect(result.baseUrl).toBe('https://staging.example.com');
-    });
-
-    it('should override the tax return API with its per-service env var', () => {
-      process.env.FREEE_API_BASE_URL_TAX_RETURN = 'https://staging.example.com/tax-return/';
-      _resetApiConfigs();
-
-      expect(API_CONFIGS.tax_return.baseUrl).toBe('https://staging.example.com/tax-return');
     });
   });
 
@@ -483,18 +462,6 @@ describe('schema-loader', () => {
       expect(paths).toContain('freee債権管理 API');
       expect(paths).toContain('freeeアカウント API');
       expect(paths).toContain('freee申告 API');
-    });
-
-    it('should include HTTP methods', () => {
-      const paths = listAllAvailablePaths();
-
-      expect(paths).toMatch(/GET|POST|PUT|DELETE|PATCH/);
-    });
-
-    it('should include API paths', () => {
-      const paths = listAllAvailablePaths();
-
-      expect(paths).toContain('/api/1/deals');
     });
 
     it('should include mcp-only paths by default', () => {

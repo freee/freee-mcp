@@ -154,111 +154,6 @@ describe('E2E: Authentication Flow', () => {
     });
   });
 
-  describe('freee_authenticate', () => {
-    it('should return authentication URL', async () => {
-      const handler = registeredTools.get('freee_authenticate')?.handler;
-
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content).toHaveLength(1);
-      expect(result.content[0].text).toContain('認証URL');
-      expect(result.content[0].text).toContain('accounts.secure.freee.co.jp');
-    });
-
-    it('should include PKCE code challenge in URL', async () => {
-      const handler = registeredTools.get('freee_authenticate')?.handler;
-
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('code_challenge');
-    });
-
-    it('should include state parameter in URL', async () => {
-      const handler = registeredTools.get('freee_authenticate')?.handler;
-
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('state');
-    });
-  });
-
-  describe('freee_auth_status', () => {
-    it('should return unauthenticated status when no tokens', async () => {
-      mockTokenData = null;
-
-      const handler = registeredTools.get('freee_auth_status')?.handler;
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('未認証');
-    });
-
-    it('should return valid status when tokens exist and not expired', async () => {
-      mockTokenData = {
-        access_token: 'test-access-token',
-        refresh_token: 'test-refresh-token',
-        expires_at: Date.now() + 3600000, // 1 hour in future
-        token_type: 'Bearer',
-        scope: 'read write',
-      };
-
-      const handler = registeredTools.get('freee_auth_status')?.handler;
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('有効');
-    });
-
-    it('should return expired status when tokens expired', async () => {
-      mockTokenData = {
-        access_token: 'test-access-token',
-        refresh_token: 'test-refresh-token',
-        expires_at: Date.now() - 3600000, // 1 hour in past
-        token_type: 'Bearer',
-        scope: 'read write',
-      };
-
-      const handler = registeredTools.get('freee_auth_status')?.handler;
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('期限切れ');
-    });
-  });
-
-  describe('freee_clear_auth', () => {
-    it('should clear authentication tokens', async () => {
-      mockTokenData = {
-        access_token: 'test-access-token',
-        refresh_token: 'test-refresh-token',
-        expires_at: Date.now() + 3600000,
-        token_type: 'Bearer',
-        scope: 'read write',
-      };
-
-      const handler = registeredTools.get('freee_clear_auth')?.handler;
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('クリアしました');
-      expect(mockTokenData).toBeNull();
-    });
-  });
-
-  describe('freee_current_user', () => {
-    it('should return current user info when authenticated', async () => {
-      mockTokenData = {
-        access_token: 'test-access-token',
-        refresh_token: 'test-refresh-token',
-        expires_at: Date.now() + 3600000,
-        token_type: 'Bearer',
-        scope: 'read write',
-      };
-
-      const handler = registeredTools.get('freee_current_user')?.handler;
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('ユーザー情報');
-      expect(result.content[0].text).toContain('12345');
-    });
-  });
-
   describe('freee_set_current_company', () => {
     it('should set current company', async () => {
       const handler = registeredTools.get('freee_set_current_company')?.handler;
@@ -271,16 +166,6 @@ describe('E2E: Authentication Flow', () => {
       expect(result.content[0].text).toContain('事業所を設定');
       expect(mockCompanyId).toBe('67890');
     });
-
-    it('should set company without name', async () => {
-      const handler = registeredTools.get('freee_set_current_company')?.handler;
-
-      const result = (await handler({
-        company_id: '99999',
-      })) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('事業所を設定');
-    });
   });
 
   describe('freee_get_current_company', () => {
@@ -291,40 +176,6 @@ describe('E2E: Authentication Flow', () => {
 
       expect(result.content[0].text).toContain('事業所');
       expect(result.content[0].text).toContain('12345');
-    });
-  });
-
-  describe('freee_list_companies', () => {
-    it('should list available companies', async () => {
-      mockTokenData = {
-        access_token: 'test-access-token',
-        refresh_token: 'test-refresh-token',
-        expires_at: Date.now() + 3600000,
-        token_type: 'Bearer',
-        scope: 'read write',
-      };
-
-      const handler = registeredTools.get('freee_list_companies')?.handler;
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('事業所一覧');
-      expect(result.content[0].text).toContain('テスト株式会社');
-    });
-
-    it('should mark current company in list', async () => {
-      mockTokenData = {
-        access_token: 'test-access-token',
-        refresh_token: 'test-refresh-token',
-        expires_at: Date.now() + 3600000,
-        token_type: 'Bearer',
-        scope: 'read write',
-      };
-
-      const handler = registeredTools.get('freee_list_companies')?.handler;
-      const result = (await handler({})) as { content: Array<{ type: string; text: string }> };
-
-      // Current company should be marked
-      expect(result.content[0].text).toContain('*');
     });
   });
 

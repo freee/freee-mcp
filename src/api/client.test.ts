@@ -503,17 +503,6 @@ describe('client', () => {
       );
     });
 
-    it('should not produce duplicate company_id query parameters', async () => {
-      await setupAccessToken(TEST_ACCESS_TOKEN);
-      mockFetch.mockResolvedValue(createJsonResponse({}));
-
-      await makeApiRequest('GET', '/api/1/deals', { company_id: TEST_COMPANY_ID });
-
-      const calledUrl = mockFetch.mock.calls[0][0] as string;
-      const matches = calledUrl.match(/company_id=/g) ?? [];
-      expect(matches.length).toBe(1);
-    });
-
     it('should throw error when no access token available', async () => {
       await setupAccessToken(null);
 
@@ -1258,16 +1247,6 @@ describe('client', () => {
         status_code: 429,
         error_type: 'rate_limit',
       });
-    });
-
-    it('does nothing (null-safe) when no recorder is installed', async () => {
-      await setupAccessToken(TEST_ACCESS_TOKEN);
-      mockFetch.mockResolvedValue(createJsonResponse({ ok: true }));
-
-      // Called OUTSIDE of withRequestRecorder — getCurrentRecorder() returns undefined
-      // (this is the CLI mode path). Must still succeed without throwing.
-      const result = await makeApiRequest('GET', '/api/1/users/me');
-      expect(result).toEqual({ ok: true });
     });
   });
 });

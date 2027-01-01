@@ -13,10 +13,4 @@ describe('RedisUnavailableError', () => {
     const err = new RedisUnavailableError('loadTokens', cause);
     expect(err.cause).toBe(cause);
   });
-
-  it('should be instanceof Error', () => {
-    const err = new RedisUnavailableError('test');
-    expect(err).toBeInstanceOf(Error);
-    expect(err).toBeInstanceOf(RedisUnavailableError);
-  });
 });

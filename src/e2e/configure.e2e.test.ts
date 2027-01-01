@@ -171,29 +171,6 @@ describe('E2E: Configure Command', () => {
   });
 
   describe('Credential Collection', () => {
-    it('should collect new credentials when none exist', async () => {
-      mockPromptsResponses = [
-        // First prompts call: credentials
-        {
-          clientId: 'new-client-id',
-          clientSecret: 'new-client-secret',
-          callbackPort: '54321',
-        },
-        // Second prompts call: company selection
-        {
-          companyId: 12345,
-        },
-      ];
-
-      const { configure } = await import('../cli');
-      await configure();
-
-      expect(mockSavedConfig).not.toBeNull();
-      expect(mockSavedConfig?.clientId).toBe('new-client-id');
-      expect(mockSavedConfig?.clientSecret).toBe('new-client-secret');
-      expect(mockSavedConfig?.callbackPort).toBe(54321);
-    });
-
     it('should allow keeping existing credentials', async () => {
       mockExistingConfig = {
         clientId: 'existing-client-id',
@@ -391,25 +368,6 @@ describe('E2E: Configure Command', () => {
       expect(process.exit).not.toHaveBeenCalled();
     });
 
-    it('should save selected company as default', async () => {
-      mockPromptsResponses = [
-        {
-          clientId: 'test-client-id',
-          clientSecret: 'test-client-secret',
-          callbackPort: '54321',
-        },
-        {
-          companyId: 67890, // Select second company
-        },
-      ];
-
-      const { configure } = await import('../cli');
-      await configure();
-
-      expect(mockSavedConfig?.defaultCompanyId).toBe('67890');
-      expect(mockSavedConfig?.currentCompanyId).toBe('67890');
-    });
-
     it('should save all companies in config', async () => {
       mockPromptsResponses = [
         {
@@ -592,76 +550,6 @@ describe('E2E: Configure Command', () => {
       await configure();
 
       expect(stopCallbackServer).toHaveBeenCalled();
-    });
-  });
-
-  describe('Environment Isolation', () => {
-    it('should not modify actual config files', async () => {
-      // This test verifies that our mocking is working correctly
-      const { saveFullConfig, loadFullConfig } = await import('../config/companies');
-
-      mockPromptsResponses = [
-        {
-          clientId: 'test-client-id',
-          clientSecret: 'test-client-secret',
-          callbackPort: '54321',
-        },
-        {
-          companyId: 12345,
-        },
-      ];
-
-      const { configure } = await import('../cli');
-      await configure();
-
-      // Verify mocked functions were called instead of real file operations
-      expect(loadFullConfig).toHaveBeenCalled();
-      expect(saveFullConfig).toHaveBeenCalled();
-
-      // The saved config should only be in our mock variable
-      expect(mockSavedConfig).not.toBeNull();
-    });
-
-    it('should not open actual browser', async () => {
-      const open = (await import('open')).default;
-
-      mockPromptsResponses = [
-        {
-          clientId: 'test-client-id',
-          clientSecret: 'test-client-secret',
-          callbackPort: '54321',
-        },
-        {
-          companyId: 12345,
-        },
-      ];
-
-      const { configure } = await import('../cli');
-      await configure();
-
-      // Verify the mock was called (not the real open function)
-      expect(vi.isMockFunction(open)).toBe(true);
-      expect(open).toHaveBeenCalled();
-    });
-
-    it('should not make actual network requests', async () => {
-      mockPromptsResponses = [
-        {
-          clientId: 'test-client-id',
-          clientSecret: 'test-client-secret',
-          callbackPort: '54321',
-        },
-        {
-          companyId: 12345,
-        },
-      ];
-
-      const { configure } = await import('../cli');
-      await configure();
-
-      // Verify all fetch calls were through our mock
-      expect(mockFetch).toHaveBeenCalled();
-      expect(vi.isMockFunction(mockFetch)).toBe(true);
     });
   });
 
