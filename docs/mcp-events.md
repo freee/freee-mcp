@@ -44,7 +44,7 @@ sequenceDiagram
 
 ## 手元で試す
 
-freee のアカウントも、外部に公開した URL も要りません。freee 側だけを模擬に差し替え、freee-mcp は本番と同じ入口で起動します。必要なものは Bun と Redis です。
+freee のアカウントも、外部に公開した URL も要りません。freee 側だけを模擬に差し替え、freee-mcp は本番と同じ入口で起動します。必要なものは Bun と Redis（6.2 以降）です。
 
 ```bash
 bun install
@@ -73,7 +73,9 @@ Redis の接続先は `REDIS_URL` で変えられます。既定は `redis://loc
 
 ### Claude Code から購読する
 
-Claude Code 2.1.345 以降が、実験的な機能として push と poll に対応しています。`events:playground` を起動した状態で次を実行し、`/mcp` から認証してください。ブラウザに模擬 freee の画面が開くので、ユーザーを選びます。
+Claude Code 2.1.345 以降が、ベータ機能として対応しています。claude.ai の Pro、Max、Ultra プランでサインインし、対話モードで使います。条件の詳細は [Claude Code のドキュメント](https://code.claude.com/docs/en/mcp#mcp-events) を参照してください。
+
+`events:playground` を起動した状態で次を実行し、`/mcp` から認証してください。ブラウザに模擬 freee の画面が開くので、ユーザーを選びます。
 
 ```bash
 claude mcp add --transport http freee-events http://localhost:3000/mcp
