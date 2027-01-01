@@ -4,7 +4,8 @@ import { MemoryStore } from 'express-rate-limit';
 import { describe, expect, it, vi } from 'vitest';
 import { requestOnLoopback } from '../test-utils/loopback.js';
 import { RedisClientStore } from './client-store.js';
-import { setupRateLimiting } from './http-server.js';
+import { RedisUnavailableError } from './errors.js';
+import { createRedisRateLimitStoreFactory, setupRateLimiting } from './http-server.js';
 import { RequestRecorder, withRequestRecorder } from './request-context.js';
 
 // Exercises the real /token middleware chain wired by setupRateLimiting
@@ -240,5 +241,20 @@ describe('/token rate limiting (integration)', () => {
     expect(errors[0]?.error_type).toBe('rate_limited');
     expect(errors[0]?.chain[0]?.message).toContain('limiter=token key=rt:');
     expect(errors[0]?.chain[0]?.message).not.toContain('same-rt');
+  });
+});
+
+describe('Redis-backed rate limit store', () => {
+  it('reports a Redis outage as RedisUnavailableError so the app answers 503', async () => {
+    const call = vi.fn(async (_command: string, subcommand: string) => {
+      if (subcommand === 'LOAD') return 'sha';
+      throw new Error('Connection is closed.');
+    });
+    const createStore = await createRedisRateLimitStoreFactory({ call } as never);
+
+    const store = createStore('token');
+    store.init?.({ windowMs: 60_000 } as never);
+
+    await expect(store.increment('key')).rejects.toBeInstanceOf(RedisUnavailableError);
   });
 });

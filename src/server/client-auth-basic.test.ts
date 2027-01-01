@@ -1,9 +1,10 @@
 import type { OAuthRegisteredClientsStore } from '@modelcontextprotocol/sdk/server/auth/clients.js';
 import type { OAuthClientInformationFull } from '@modelcontextprotocol/sdk/shared/auth.js';
-import express, { type Express } from 'express';
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
 import { requestOnLoopback } from '../test-utils/loopback.js';
 import { decodeBasicAuth } from './client-auth-basic.js';
+import { RedisUnavailableError } from './errors.js';
 import { RequestRecorder, withRequestRecorder } from './request-context.js';
 
 function basicHeader(id: string, secret: string): string {
@@ -288,5 +289,32 @@ describe('decodeBasicAuth', () => {
     expect(err?.source).toBe('auth');
     expect(err?.status_code).toBe(401);
     expect(err?.error_type).toBe('invalid_client');
+  });
+
+  it.each([
+    ['Redis is unavailable', new RedisUnavailableError('getDcrClient:read')],
+    ['the lookup fails unexpectedly', new TypeError('boom')],
+  ])('forwards the error instead of answering 401 when %s', async (_label, error) => {
+    const clientStore: OAuthRegisteredClientsStore = {
+      getClient: vi.fn().mockRejectedValue(error),
+    };
+    const recorderHolder: { recorder?: RequestRecorder } = {};
+    const app = buildApp(clientStore, recorderHolder);
+    const onError = vi.fn();
+    app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+      onError(err);
+      res.status(503).json({ error: 'service_unavailable' });
+    });
+
+    const res = await postToken(app, {
+      headers: { Authorization: basicHeader('client-a', 'secret-x') },
+      body: 'grant_type=refresh_token',
+    });
+
+    expect(onError).toHaveBeenCalledExactlyOnceWith(error);
+    expect(res.status).toBe(503);
+    expect(res.headers['www-authenticate']).toBeUndefined();
+    const payload = recorderHolder.recorder?.buildPayload({ status: 503, duration_ms: 0 });
+    expect(payload?.errors).toEqual([]);
   });
 });

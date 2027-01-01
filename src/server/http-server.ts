@@ -16,7 +16,7 @@ import { RedisTokenStore } from '../storage/redis-token-store.js';
 import { createTracingMiddleware } from '../telemetry/middleware.js';
 import { computeClientFingerprint, RedisClientStore } from './client-store.js';
 import { makeErrorChain, serializeErrorChain } from './error-serializer.js';
-import { RedisUnavailableError } from './errors.js';
+import { RedisUnavailableError, withRedis } from './errors.js';
 import { createFreeeCallbackHandler } from './freee-callback.js';
 import { createLivenessHandler, createReadinessHandler } from './health-endpoints.js';
 import { initLogger } from './logger.js';
@@ -509,7 +509,10 @@ export async function createRedisRateLimitStoreFactory(
   const RedisStore = redisStoreModule.RedisStore ?? redisStoreModule.default;
   return (prefix: string) =>
     new RedisStore({
-      sendCommand: (...args: string[]) => redis.call(args[0], ...args.slice(1)) as never,
+      // The limiters run before every other handler, so an outage surfaces here
+      // first. Wrapping makes it a RedisUnavailableError, i.e. a 503, not a 500.
+      sendCommand: (...args: string[]) =>
+        withRedis('rateLimit', () => redis.call(args[0], ...args.slice(1))) as never,
       prefix: `${keyPrefix}:${prefix}:`,
     });
 }
