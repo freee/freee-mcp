@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RequestRecorder, withRequestRecorder } from '../server/request-context.js';
 import { uploadReceipt } from './file-upload.js';
 
 vi.mock('fs/promises', () => ({
@@ -205,6 +206,61 @@ describe('uploadReceipt', () => {
     await expect(uploadReceipt('/path/to/test.pdf', '12345')).rejects.toThrow(
       'API request failed: 400',
     );
+  });
+
+  it.each<[string, () => Promise<Response>, string, number | null, string]>([
+    [
+      'タイムアウト',
+      () => Promise.reject(new DOMException('timed out', 'TimeoutError')),
+      'timeout',
+      null,
+      'timed out',
+    ],
+    [
+      '通信エラー',
+      () => Promise.reject(new TypeError('fetch failed')),
+      'network_error',
+      null,
+      'fetch failed',
+    ],
+    [
+      'JSON でない応答',
+      () => Promise.resolve(new Response('<html>', { status: 200 })),
+      'json_parse_error',
+      200,
+      'Failed to parse API response as JSON',
+    ],
+    [
+      'API のエラー応答',
+      () => Promise.resolve(new Response('{}', { status: 500 })),
+      'http_error',
+      500,
+      '500',
+    ],
+  ])('%sで失敗したら、種類をログに記録して失敗する', async (_name, respond, type, status, message) => {
+    vi.mocked(mockFs.default.readFile).mockResolvedValue(Buffer.from('12345'));
+    vi.mocked(fetch).mockImplementation(respond);
+    const recorder = new RequestRecorder({
+      request_id: 'r',
+      source_ip: '127.0.0.1',
+      method: 'POST',
+      path: '/mcp',
+    });
+
+    await expect(
+      withRequestRecorder(recorder, () => uploadReceipt('/path/to/test.pdf', '12345')),
+    ).rejects.toThrow(message);
+
+    const { api, errors } = recorder.buildPayload({ status: 200, duration_ms: 0 });
+    expect(api.calls).toEqual([
+      expect.objectContaining({
+        status_code: status,
+        error_type: type,
+        file_size_bytes: 5,
+        company_id: '12345',
+      }),
+    ]);
+    expect(errors).toEqual([expect.objectContaining({ source: 'file_upload', error_type: type })]);
   });
 
   it('should detect MIME type from file extension', async () => {
