@@ -255,7 +255,8 @@ describeWithRedis('startSignHttpServer', () => {
   it('ミドルウェアの想定外のエラーは、内容を伏せて 500 を返す', async () => {
     vi.stubEnv('SIGN_RATE_LIMIT_ENABLED', 'true');
     const baseUrl = await start();
-    vi.spyOn(redisClient.current as Redis, 'call').mockRejectedValue(new Error('secret detail'));
+    // 接続エラーではなく、レート制限のライブラリが解釈できない応答で例外を起こす
+    vi.spyOn(redisClient.current as Redis, 'call').mockResolvedValue('secret detail');
 
     const res = await request(baseUrl).post('/mcp').send({});
 
