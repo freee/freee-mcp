@@ -28,18 +28,13 @@ function buildWwwAuthenticate(realm: string, error: string, description: string)
   return `Basic realm="${realm}", charset="UTF-8", error="${error}", error_description="${description}"`;
 }
 
-function reject401(
-  res: express.Response,
-  realm: string,
-  description: string,
-  errorName: string = 'InvalidClientError',
-): void {
+function reject401(res: express.Response, realm: string, description: string): void {
   const wwwAuthenticate = buildWwwAuthenticate(realm, 'invalid_client', description);
   getCurrentRecorder()?.recordError({
     source: 'auth',
     status_code: 401,
     error_type: 'invalid_client',
-    chain: makeErrorChain(errorName, description),
+    chain: makeErrorChain('InvalidClientError', description),
   });
   res.setHeader('WWW-Authenticate', wwwAuthenticate);
   res.status(401).json({ error: 'invalid_client', error_description: description });
@@ -110,6 +105,8 @@ function parseBasicHeader(
  * - Non-POST (e.g., OPTIONS preflight) → pass through.
  * - Authorization: Basic with malformed payload → 401 + WWW-Authenticate, never reaches SDK.
  * - Authorization: Basic with valid payload but client validation fails → 401 + WWW-Authenticate.
+ * - Client lookup throws (e.g. Redis unavailable) → next(err), so the app error handler answers
+ *   503 / 500 rather than a misleading 401 invalid_client.
  * - Authorization: Basic + body credentials present → 400 invalid_request (RFC §2.3 ambiguity).
  * - Public client attempting Basic → 401 (RFC §2.3.1 limits Basic to clients with passwords).
  * - Authorization: Basic with valid creds → merge into req.body so SDK's authenticateClient
@@ -182,12 +179,10 @@ export function decodeBasicAuth(options: DecodeBasicAuthOptions): RequestHandler
           reqBody.client_secret = parsed.clientSecret;
           next();
         } catch (err) {
-          reject401(
-            res,
-            realm,
-            'Unable to validate Basic credentials',
-            err instanceof Error ? err.name : undefined,
-          );
+          // The lookup itself failed (e.g. Redis is down), so nothing is known about
+          // the credentials. Answering invalid_client would tell the client its
+          // registration is gone; let the app error handler return 503 / 500 instead.
+          next(err);
         }
       })();
     });

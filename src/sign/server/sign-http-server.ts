@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { RedisClientStore } from '../../server/client-store.js';
 import { makeErrorChain, serializeErrorChain } from '../../server/error-serializer.js';
-import { RedisUnavailableError } from '../../server/errors.js';
+import { RedisUnavailableError, withRedis } from '../../server/errors.js';
 import { createLivenessHandler, createReadinessHandler } from '../../server/health-endpoints.js';
 import { initLogger } from '../../server/logger.js';
 import { createMcpNodeHandler, rejectNonPostMcpRequest } from '../../server/mcp-node-handler.js';
@@ -367,7 +367,9 @@ async function setupRateLimiting(
       standardHeaders: true,
       legacyHeaders: false,
       store: new RedisStore({
-        sendCommand: (...args: string[]) => redis.call(args[0], ...args.slice(1)) as never,
+        // An outage surfaces here first; wrapping makes it a 503 instead of a 500.
+        sendCommand: (...args: string[]) =>
+          withRedis('rateLimit', () => redis.call(args[0], ...args.slice(1))) as never,
         // freee 本体と同一 Redis を共有する場合にカウンタが合算されるのを防ぐため sign namespace を付与
         prefix: `rl:sign:${prefix}:`,
       }),
