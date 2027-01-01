@@ -21,6 +21,10 @@
     "knip": "knip",
     "format": "biome format --write src/",
     "check": "biome check src/",
+    "events:playground": "bun run scripts/events-playground.ts start",
+    "events:send": "bun run scripts/events-playground.ts send",
+    "events:watch": "bun run scripts/events-playground.ts watch",
+    "events:smoke": "bun run scripts/events-playground.ts smoke",
     "inspector": "mcp-inspector bun run src/index.ts",
     "test": "vitest",
     "test:run": "vitest run",
@@ -39,7 +43,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
     "@changesets/cli": "^3.0.0",
-    "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/client": "~2.6.0",
     "@modelcontextprotocol/inspector": "^2.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
@@ -57,7 +61,7 @@
   "dependencies": {
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "@modelcontextprotocol/server": "^2.4.0",
+    "@modelcontextprotocol/server": "~2.6.0",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/context-async-hooks": "^3.1.1",
     "@opentelemetry/core": "^3.1.1",

@@ -1,6 +1,6 @@
 import type { OAuthClientInformationFull } from '@modelcontextprotocol/sdk/shared/auth.js';
 import express from 'express';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { TokenData } from '../auth/tokens.js';
 import { REFRESH_TOKEN_TTL_SECONDS } from '../constants.js';
 import { computeClientFingerprint, RedisClientStore } from '../server/client-store.js';
@@ -43,6 +43,29 @@ describeWithRedis('real Redis', () => {
       const ttl = await ctx.redis.ttl(`freee-mcp:tokens:${userId}`);
       expect(ttl).toBeGreaterThan(REFRESH_TOKEN_TTL_SECONDS - 60);
       expect(ttl).toBeLessThanOrEqual(REFRESH_TOKEN_TTL_SECONDS);
+    });
+
+    it('refreshes an expired token once for concurrent callers', async () => {
+      const userId = `${ctx.namespace}-refresh`;
+      const fetchMock = vi.mocked(fetch).mockImplementation(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        return Response.json({
+          access_token: 'refreshed',
+          refresh_token: 'next-refresh',
+          token_type: 'Bearer',
+          expires_in: 3600,
+        });
+      });
+      // Two stores stand in for two server processes.
+      const stores = [1, 2].map(() => new RedisTokenStore(ctx.redis, oauthConfig));
+      await stores[0].saveTokens(userId, { ...tokens, expires_at: Date.now() - 1000 });
+
+      const results = await Promise.all(stores.map((store) => store.getValidAccessToken(userId)));
+
+      expect(results).toEqual(['refreshed', 'refreshed']);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(await ctx.redis.exists(`freee-mcp:tokens:refresh-lock:${userId}`)).toBe(0);
+      fetchMock.mockReset();
     });
 
     it('stores the current company and its dictionary entry', async () => {

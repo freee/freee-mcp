@@ -223,6 +223,9 @@ interface RemoteServerConfig {
   // Other domain-verification files, as exact path -> body. The values are public by
   // design, but belong to one deployment, so they are injected per environment.
   wellKnownFiles?: Record<string, string>;
+  // Verification token of the freee app's Webhook settings. MCP Events and the
+  // /webhooks/freee receiver are on only where it is set.
+  freeeWebhookToken?: string;
   rateLimitEnabled: boolean;
   logLevel: string;
   // HTTP server timeouts for long-lived MCP Streamable-HTTP / SSE connections.
@@ -328,6 +331,7 @@ const RemoteServerEnvSchema = z.object({
   CORS_ALLOWED_ORIGINS: z.string().optional(),
   OPENAI_APPS_CHALLENGE_TOKEN: z.string().min(1).optional(),
   WELL_KNOWN_FILES: wellKnownFilesEnv,
+  FREEE_WEBHOOK_TOKEN: z.string().min(1).optional(),
   RATE_LIMIT_ENABLED: z.string().optional(),
   LOG_LEVEL: z.enum(VALID_LOG_LEVELS).optional(),
   HTTP_REQUEST_TIMEOUT_MS: positiveIntEnv('HTTP_REQUEST_TIMEOUT_MS'),
@@ -360,6 +364,7 @@ export function loadRemoteServerConfig(): RemoteServerConfig {
     CORS_ALLOWED_ORIGINS: process.env.CORS_ALLOWED_ORIGINS,
     OPENAI_APPS_CHALLENGE_TOKEN: process.env.OPENAI_APPS_CHALLENGE_TOKEN,
     WELL_KNOWN_FILES: process.env.WELL_KNOWN_FILES,
+    FREEE_WEBHOOK_TOKEN: process.env.FREEE_WEBHOOK_TOKEN || undefined,
     RATE_LIMIT_ENABLED: process.env.RATE_LIMIT_ENABLED,
     LOG_LEVEL: process.env.LOG_LEVEL,
     HTTP_REQUEST_TIMEOUT_MS: process.env.HTTP_REQUEST_TIMEOUT_MS,
@@ -424,6 +429,7 @@ export function loadRemoteServerConfig(): RemoteServerConfig {
     corsAllowedOrigins: env.CORS_ALLOWED_ORIGINS,
     openaiAppsChallengeToken: env.OPENAI_APPS_CHALLENGE_TOKEN,
     wellKnownFiles: env.WELL_KNOWN_FILES,
+    freeeWebhookToken: env.FREEE_WEBHOOK_TOKEN,
     rateLimitEnabled,
     logLevel: env.LOG_LEVEL || 'info',
     httpRequestTimeoutMs,
@@ -446,7 +452,7 @@ function maskSecret(value: string | undefined): string {
 
 /**
  * Build a log-safe summary of the resolved remote server config.
- * Secrets (jwtSecret, freeeClientSecret, openaiAppsChallengeToken) are masked.
+ * Secrets (jwtSecret, freeeClientSecret, openaiAppsChallengeToken, freeeWebhookToken) are masked.
  */
 export function summarizeRemoteServerConfig(
   config: RemoteServerConfig,
@@ -467,6 +473,7 @@ export function summarizeRemoteServerConfig(
     corsAllowedOrigins: config.corsAllowedOrigins,
     openaiAppsChallengeToken: maskSecret(config.openaiAppsChallengeToken),
     wellKnownFiles: Object.keys(config.wellKnownFiles ?? {}).join(',') || '<unset>',
+    freeeWebhookToken: maskSecret(config.freeeWebhookToken),
     rateLimitEnabled: config.rateLimitEnabled,
     logLevel: config.logLevel,
     httpRequestTimeoutMs: config.httpRequestTimeoutMs,

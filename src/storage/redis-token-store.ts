@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
 import {
   isTokenValid,
   type OAuthClientConfig,
@@ -6,13 +8,20 @@ import {
   TokenDataSchema,
 } from '../auth/tokens.js';
 import type { CompanyConfig } from '../config/companies.js';
-import { REFRESH_TOKEN_TTL_SECONDS } from '../constants.js';
+import { FETCH_TIMEOUT_TOKEN_MS, REFRESH_TOKEN_TTL_SECONDS } from '../constants.js';
 import { withRedis } from '../server/errors.js';
 import { getLogger } from '../server/logger.js';
 import type { Redis } from './redis-client.js';
 import type { TokenStore } from './token-store.js';
 
 const TOKEN_KEY_PREFIX = 'freee-mcp:tokens:';
+// Held while one process refreshes a user's tokens.
+const REFRESH_LOCK_KEY_PREFIX = 'freee-mcp:tokens:refresh-lock:';
+const REFRESH_LOCK_TTL_MS = FETCH_TIMEOUT_TOKEN_MS + 5_000;
+const REFRESH_LOCK_POLL_MS = 100;
+// Delete the lock only if this process still holds it.
+const RELEASE_LOCK_SCRIPT =
+  "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0";
 // Legacy single-slot hash. Read-only fallback; new writes go to the keys below.
 const COMPANY_KEY_PREFIX = 'freee-mcp:company:';
 // Current company id, one value per user.
@@ -88,11 +97,46 @@ export class RedisTokenStore implements TokenStore {
       return tokens.access_token;
     }
 
-    // refreshFreeeTokenRaw may throw a freee API error -- that is NOT a Redis error
-    const newTokens = await refreshFreeeTokenRaw(tokens.refresh_token, this.oauthConfig);
+    return this.refreshExclusively(userId);
+  }
 
-    await this.saveTokens(userId, newTokens);
-    return newTokens.access_token;
+  /**
+   * freee refresh tokens are single-use, so two concurrent refreshes would make
+   * one of them fail. Take a per-user lock, and let the others wait for the
+   * tokens its holder saves. MCP Events checks permissions in the background,
+   * which makes such overlaps with tool calls common.
+   */
+  private async refreshExclusively(userId: string): Promise<string | null> {
+    const lockKey = `${REFRESH_LOCK_KEY_PREFIX}${userId}`;
+    const lockId = randomUUID();
+    const deadline = Date.now() + REFRESH_LOCK_TTL_MS;
+
+    while (
+      (await withRedis('lockTokenRefresh', () =>
+        this.redis.set(lockKey, lockId, 'PX', REFRESH_LOCK_TTL_MS, 'NX'),
+      )) !== 'OK'
+    ) {
+      if (Date.now() >= deadline) {
+        throw new Error('Timed out waiting for another token refresh');
+      }
+      await sleep(REFRESH_LOCK_POLL_MS);
+    }
+
+    try {
+      // The previous holder may have refreshed them while this call waited.
+      const tokens = await this.loadTokens(userId);
+      if (!tokens) return null;
+      if (isTokenValid(tokens)) return tokens.access_token;
+
+      // refreshFreeeTokenRaw may throw a freee API error -- that is NOT a Redis error
+      const newTokens = await refreshFreeeTokenRaw(tokens.refresh_token, this.oauthConfig);
+      await this.saveTokens(userId, newTokens);
+      return newTokens.access_token;
+    } finally {
+      await this.redis.eval(RELEASE_LOCK_SCRIPT, 1, lockKey, lockId).catch((err: unknown) => {
+        getLogger().warn({ err }, 'Failed to release the token refresh lock; it will expire');
+      });
+    }
   }
 
   async getCurrentCompanyId(userId: string): Promise<string> {

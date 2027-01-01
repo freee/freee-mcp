@@ -92,6 +92,17 @@ export interface OAuthClientConfig {
   scope: string;
 }
 
+/** トークンの更新を freee の認可サーバーが拒否した。`status` は HTTP ステータス。 */
+export class TokenRefreshError extends Error {
+  constructor(
+    readonly status: number,
+    errorInfo: string,
+  ) {
+    super(`Token refresh failed: ${status} ${errorInfo}`);
+    this.name = 'TokenRefreshError';
+  }
+}
+
 export async function refreshFreeeTokenRaw(
   refreshToken: string,
   oauthConfig: OAuthClientConfig,
@@ -113,7 +124,7 @@ export async function refreshFreeeTokenRaw(
 
   if (!response.ok) {
     const errorInfo = await formatResponseErrorInfo(response);
-    throw new Error(`Token refresh failed: ${response.status} ${errorInfo}`);
+    throw new TokenRefreshError(response.status, errorInfo);
   }
 
   const jsonData: unknown = await response.json();

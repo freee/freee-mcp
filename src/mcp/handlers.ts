@@ -1,4 +1,4 @@
-import { McpServer } from '@modelcontextprotocol/server';
+import { McpServer, type ServerExtension } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { type Config, loadConfig } from '../config.js';
 import { generateClientModeTool } from '../openapi/client-mode.js';
@@ -11,6 +11,7 @@ export function createMcpServer(
   config: Config,
   options?: {
     remote?: boolean;
+    extensions?: ServerExtension[];
   },
 ): McpServer {
   const server = new McpServer(
@@ -21,6 +22,7 @@ export function createMcpServer(
     {
       instructions: config.server.instructions,
       capabilities: STATIC_TOOLS_CAPABILITIES,
+      extensions: options?.extensions,
     },
   );
 

@@ -16,6 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `bun run version` - Apply changesets to update versions and CHANGELOG
 - `bun run release` - Build and publish to npm
 - `bun run count:apis` - Count operations/paths per OpenAPI schema (`--json` for machine-readable output)
+- `bun run events:smoke` - End-to-end check of MCP Events against a mock freee (needs Redis; see `docs/mcp-events.md`)
 
 ## Architecture
 
@@ -97,6 +98,10 @@ Sign development mode: Use `"command": "bun", "args": ["run", "src/sign/index.ts
 - `FREEE_API_BASE_URL_RECEIVABLE_MANAGEMENT` - 債権管理API
 - `FREEE_API_BASE_URL_ACCOUNT` - アカウントAPI
 - `FREEE_SIGN_API_URL` - サインAPI（`src/sign/config.ts` で処理）
+
+### MCP Events（PoC、Remote モードのみ）
+
+`FREEE_WEBHOOK_TOKEN` を設定すると `POST /webhooks/freee` と Events 拡張が有効になる（`src/events/`）。仕組みと試し方は `docs/mcp-events.md` を参照。
 
 ### Remote モードのロギング (canonical log line)
 
