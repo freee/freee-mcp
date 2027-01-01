@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { ServerExtension } from '@modelcontextprotocol/server';
 import type { Request, RequestHandler, Response } from 'express';
 import { ipKeyGenerator } from 'express-rate-limit';
 import { getAccountApiBaseUrl } from '../api/account.js';
@@ -9,6 +10,10 @@ import {
   summarizeRemoteServerConfig,
 } from '../config.js';
 import { FREEE_CALLBACK_PATH } from '../constants.js';
+import { FreeeEventAuthorizer } from '../events/authorize.js';
+import { RedisEventLog } from '../events/event-log.js';
+import { createFreeeEventsExtension } from '../events/extension.js';
+import { createFreeeWebhookHandlers, FREEE_WEBHOOK_PATH } from '../events/freee-webhook.js';
 import { createMcpServer } from '../mcp/handlers.js';
 import type { Redis } from '../storage/redis-client.js';
 import { closeRedisClient, getRedisClient } from '../storage/redis-client.js';
@@ -296,8 +301,33 @@ export async function startHttpServer(options?: {
     }),
   );
 
+  // MCP Events (PoC): receive freee webhooks and deliver them to subscribers.
+  // Off unless FREEE_WEBHOOK_TOKEN is set. One extension instance serves every
+  // per-request McpServer, since it holds the live push subscriptions.
+  const extensions: ServerExtension[] = [];
+  if (remoteConfig.freeeWebhookToken) {
+    const eventLog = new RedisEventLog(redis);
+    app.post(
+      FREEE_WEBHOOK_PATH,
+      ...createFreeeWebhookHandlers({
+        verificationToken: remoteConfig.freeeWebhookToken,
+        eventLog,
+      }),
+    );
+    extensions.push(
+      createFreeeEventsExtension({ eventLog, authorizer: new FreeeEventAuthorizer(tokenStore) }),
+    );
+    logger.info({ path: FREEE_WEBHOOK_PATH }, 'MCP Events enabled');
+  }
+
   // MCP endpoint handler (both protocol eras, stateless; see mcp-node-handler.ts).
-  const mcpHttpHandler = createMcpNodeHandler(() => createMcpServer(config, { remote: true }));
+  const mcpHttpHandler = createMcpNodeHandler(() =>
+    createMcpServer(config, { remote: true, extensions }),
+  );
+
+  // Open events/stream responses. They end only when the client leaves, so
+  // shutdown closes them itself instead of waiting for SHUTDOWN_TIMEOUT_MS.
+  const eventStreams = new Set<Response>();
 
   async function handleMcpRequest(req: Request, res: Response): Promise<void> {
     const sessionId = req.headers['mcp-session-id'] as string | undefined;
@@ -329,6 +359,12 @@ export async function startHttpServer(options?: {
       });
       res.status(404).json({ error: 'Session not found' });
       return;
+    }
+
+    // 2026-07-28 clients must send the method in Mcp-Method, so the body need not be read here.
+    if (req.headers['mcp-method'] === 'events/stream') {
+      eventStreams.add(res);
+      res.once('close', () => eventStreams.delete(res));
     }
 
     await mcpHttpHandler(req, res);
@@ -418,6 +454,8 @@ export async function startHttpServer(options?: {
         logger.info('HTTP server closed');
         resolve();
       });
+      // Clients reconnect to another instance and resume from their cursor.
+      for (const res of eventStreams) res.destroy();
     });
 
     // Flush pending OTel spans before closing connections

@@ -40,12 +40,29 @@ describe('loadRemoteServerConfig', () => {
       corsAllowedOrigins: undefined,
       openaiAppsChallengeToken: undefined,
       wellKnownFiles: undefined,
+      freeeWebhookToken: undefined,
       rateLimitEnabled: true,
       logLevel: 'info',
       httpRequestTimeoutMs: 10 * 60 * 1000,
       httpHeadersTimeoutMs: 65 * 1000,
       httpKeepAliveTimeoutMs: 60 * 1000,
       allowInsecureLocalhostCimd: false,
+    });
+  });
+
+  describe('FREEE_WEBHOOK_TOKEN', () => {
+    afterEach(() => {
+      delete process.env.FREEE_WEBHOOK_TOKEN;
+    });
+
+    it.each([
+      ['webhook-token', 'webhook-token'],
+      ['', undefined],
+    ])('reads %j as %j', async (value, expected) => {
+      process.env.FREEE_WEBHOOK_TOKEN = value;
+      const { loadRemoteServerConfig } = await import('./config.js');
+
+      expect(loadRemoteServerConfig().freeeWebhookToken).toBe(expected);
     });
   });
 
@@ -346,6 +363,7 @@ describe('summarizeRemoteServerConfig', () => {
       freeeScope: 'read write',
       freeeApiUrl: 'https://api.freee.co.jp',
       redisUrl: 'redis://localhost:6379',
+      freeeWebhookToken: 'webhook-token',
       rateLimitEnabled: true,
       logLevel: 'info',
       httpRequestTimeoutMs: 600_000,
@@ -356,6 +374,7 @@ describe('summarizeRemoteServerConfig', () => {
     expect(summary.jwtSecret).toBe('<redacted>');
     expect(summary.freeeClientSecret).toBe('<redacted>');
     expect(summary.openaiAppsChallengeToken).toBe('<unset>');
+    expect(summary.freeeWebhookToken).toBe('<redacted>');
     expect(summary.freeeClientId).toBe('cid');
     expect(summary.rateLimitEnabled).toBe(true);
     expect(summary.httpRequestTimeoutMs).toBe(600_000);

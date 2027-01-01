@@ -27,6 +27,7 @@ function createMockRedis() {
       store.delete(key);
       return 1;
     }),
+    eval: vi.fn(async () => 1),
     hget: vi.fn(async (key: string, field: string) => {
       const hash = hashStore.get(key);
       return hash?.[field] || null;

@@ -392,7 +392,12 @@ bun run generate:references
 
 # OpenAPI スキーマの操作数・パス数を集計（プロダクト別の内訳も表示）
 bun run count:apis
+
+# MCP Events（PoC）をローカルで試す
+bun run events:smoke
 ```
+
+MCP Events（freee の Webhook をイベントとして購読する機能）の仕組みと試し方は [docs/mcp-events.md](./docs/mcp-events.md) を参照してください。
 
 ### 技術スタック
 
