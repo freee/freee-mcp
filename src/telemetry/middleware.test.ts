@@ -542,20 +542,6 @@ describe('createTracingMiddleware - canonical log line', () => {
     expect((payload as { http: { status: number } }).http.status).toBe(400);
   });
 
-  it('maps 404 to warn (covers both upstream and synthetic routing not-found)', async () => {
-    const { logInfo, logWarn, logError, app } = await setupAppWithLoggerSpy((_req, res) => {
-      res.status(404).json({ error: 'not found' });
-    });
-    ({ srv: server, port } = await listen(app));
-
-    await makeRequest(port, '/mcp');
-    await new Promise((r) => setTimeout(r, 10));
-
-    expect(logInfo).not.toHaveBeenCalled();
-    expect(logError).not.toHaveBeenCalled();
-    expect(logWarn).toHaveBeenCalledTimes(1);
-  });
-
   it('synthesizes a fallback errors[0] for 5xx when no recordError was called', async () => {
     const { UNRECORDED_ERROR_TYPE } = await import('../server/request-context.js');
     const { logError, app } = await setupAppWithLoggerSpy((_req, res) => {

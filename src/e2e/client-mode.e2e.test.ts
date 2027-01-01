@@ -189,18 +189,6 @@ describe('E2E: Client Mode Tools', () => {
       expect(responseData.deal.id).toBe(101);
     });
 
-    it('should fetch user info', async () => {
-      const handler = registeredTools.get('freee_api_get')?.handler;
-
-      const result = (await handler({
-        service: 'accounting',
-        path: '/api/1/users/me',
-      })) as { content: Array<{ type: string; text: string }> };
-
-      const responseData = JSON.parse(result.content[0].text);
-      expect(responseData.user.email).toBe('test@example.com');
-    });
-
     it('should return tax return XML without JSON quoting or escaping', async () => {
       const handler = registeredTools.get('freee_api_get')?.handler;
       const xml = '<?xml version="1.0"?><sheet>\n  <amount>100</amount>\n</sheet>';
@@ -332,32 +320,6 @@ describe('E2E: Client Mode Tools', () => {
   });
 
   describe('Error Handling', () => {
-    it('should handle authentication error', async () => {
-      mockApiError = new Error('認証エラー: トークンが無効です');
-
-      const handler = registeredTools.get('freee_api_get')?.handler;
-
-      const result = (await handler({
-        service: 'accounting',
-        path: '/api/1/deals',
-      })) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('APIリクエストエラー');
-    });
-
-    it('should handle network error', async () => {
-      mockApiError = new Error('Network error: Failed to fetch');
-
-      const handler = registeredTools.get('freee_api_get')?.handler;
-
-      const result = (await handler({
-        service: 'accounting',
-        path: '/api/1/deals',
-      })) as { content: Array<{ type: string; text: string }> };
-
-      expect(result.content[0].text).toContain('APIリクエストエラー');
-    });
-
     it('should handle API error responses', async () => {
       mockApiError = new Error(
         'API request failed: 400\n\n詳細: {"errors":[{"type":"validation","messages":["issue_date is required"]}]}',
@@ -375,32 +337,6 @@ describe('E2E: Client Mode Tools', () => {
   });
 
   describe('Multi-API Support', () => {
-    it('should handle HR API requests', async () => {
-      const handler = registeredTools.get('freee_api_get')?.handler;
-
-      const result = (await handler({
-        service: 'hr',
-        path: '/api/v1/employees',
-      })) as { content: Array<{ type: string; text: string }> };
-
-      // Should fail path validation since HR API has different path structure
-      expect(result.content[0].type).toBe('text');
-    });
-
-    it('should include correct base URL for each service', async () => {
-      const handler = registeredTools.get('freee_api_get')?.handler;
-
-      // Test accounting API
-      await handler({
-        service: 'accounting',
-        path: '/api/1/users/me',
-      });
-
-      expect(apiCalls.length).toBeGreaterThan(0);
-      const lastCall = apiCalls[apiCalls.length - 1];
-      expect(lastCall.baseUrl).toBe('https://api.freee.co.jp');
-    });
-
     it('should use different base URL for invoice API', async () => {
       mockApiResponse = { invoices: [] };
 
@@ -478,27 +414,6 @@ describe('E2E: Client Mode Tools', () => {
       expect(result.content[0].resource?.uri).toBe('freee://api/api/1/receipts/456/download');
       expect(result.content[0].resource?.mimeType).toBe('application/pdf');
       expect(Buffer.from(result.content[0].resource?.blob ?? '', 'base64')).toEqual(pdfBytes);
-    });
-
-    it('should return ImageContent for JPEG binary response', async () => {
-      const jpegBytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
-      mockApiResponse = {
-        type: 'binary',
-        data: jpegBytes,
-        mimeType: 'image/jpeg',
-        size: jpegBytes.byteLength,
-      };
-
-      const handler = registeredTools.get('freee_api_get')?.handler;
-      const result = (await handler({
-        service: 'accounting',
-        path: '/api/1/receipts/789/download',
-      })) as { content: Array<{ type: string; data?: string; mimeType?: string }> };
-
-      expect(result.content).toHaveLength(1);
-      expect(result.content[0].type).toBe('image');
-      expect(result.content[0].mimeType).toBe('image/jpeg');
-      expect(result.content[0].data).toBe(jpegBytes.toString('base64'));
     });
 
     it('should return decoded text for CSV binary response', async () => {

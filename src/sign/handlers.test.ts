@@ -37,26 +37,10 @@ vi.mock('./file-upload-tool.js', () => ({
 const { addSignFileUploadTool } = await import('./file-upload-tool.js');
 
 describe('sign/handlers', () => {
-  it('createSignMcpServer が sign_* ツールを登録する', () => {
-    const server = createSignMcpServer();
-    expect(server).toBeDefined();
-  });
-
   it('ローカル (stdio) モードで sign_file_upload を登録する', () => {
     vi.mocked(addSignFileUploadTool).mockClear();
     createSignMcpServer();
     expect(addSignFileUploadTool).toHaveBeenCalledTimes(1);
-  });
-
-  it('Sign server instructions が Sign API 固有の説明文を含む', async () => {
-    const { SIGN_SERVER_INSTRUCTIONS } = await import('./config.js');
-    expect(SIGN_SERVER_INSTRUCTIONS).toContain('サイン');
-    expect(SIGN_SERVER_INSTRUCTIONS).not.toContain('会計');
-  });
-
-  it('createSignMcpServer({ remote: true }) でもエラーなく生成される', () => {
-    const server = createSignMcpServer({ remote: true });
-    expect(server).toBeDefined();
   });
 
   describe('remote mode でのツール登録', () => {

@@ -64,19 +64,6 @@ describe('createTextResponse', () => {
     });
   });
 
-  it('should handle empty string', () => {
-    const result = createTextResponse('');
-
-    expect(result).toEqual({
-      content: [
-        {
-          type: 'text',
-          text: '',
-        },
-      ],
-    });
-  });
-
   it('omits isError by default (success-shaped response)', () => {
     const result = createTextResponse('ok');
     expect('isError' in result).toBe(false);

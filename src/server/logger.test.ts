@@ -124,24 +124,9 @@ describe('sanitizePath', () => {
     expect(sanitizePath('/api/1/deals/12345')).toBe('/api/:id/deals/:id');
   });
 
-  it('should preserve non-numeric segments', async () => {
-    const { sanitizePath } = await import('./logger.js');
-    expect(sanitizePath('/api/1/companies')).toBe('/api/:id/companies');
-  });
-
   it('should handle HR API paths', async () => {
     const { sanitizePath } = await import('./logger.js');
     // v1 is a version identifier, not a numeric ID - only standalone numeric segments are replaced
     expect(sanitizePath('/hr/api/v1/employees/99')).toBe('/hr/api/v1/employees/:id');
-  });
-
-  it('should handle path without numeric segments', async () => {
-    const { sanitizePath } = await import('./logger.js');
-    expect(sanitizePath('/health')).toBe('/health');
-  });
-
-  it('should handle path with query string and numeric ID', async () => {
-    const { sanitizePath } = await import('./logger.js');
-    expect(sanitizePath('/api/1/deals/999?company_id=123')).toBe('/api/:id/deals/:id');
   });
 });

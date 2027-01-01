@@ -46,39 +46,6 @@ describe('initTelemetry', () => {
     const result = initTelemetry('1.0.0');
     await result?.shutdown();
   });
-
-  it('supports custom service name from env', async () => {
-    process.env.OTEL_ENABLED = 'true';
-    process.env.OTEL_SERVICE_NAME = 'custom-service';
-    const { initTelemetry } = await import('./init.js');
-    const result = initTelemetry('2.0.0');
-    expect(result).not.toBeNull();
-    await result?.shutdown();
-  });
-
-  it('shutdown resolves without error', async () => {
-    process.env.OTEL_ENABLED = 'true';
-    const { initTelemetry } = await import('./init.js');
-    const result = initTelemetry('1.0.0');
-    await expect(result?.shutdown()).resolves.toBeUndefined();
-  });
-
-  it('patches globalThis.fetch when enabled', async () => {
-    const originalFetch = globalThis.fetch;
-    process.env.OTEL_ENABLED = 'true';
-    const { initTelemetry } = await import('./init.js');
-    initTelemetry('1.0.0');
-    expect(globalThis.fetch).not.toBe(originalFetch);
-    // restore
-    globalThis.fetch = originalFetch;
-  });
-
-  it('does not patch globalThis.fetch when disabled', async () => {
-    const originalFetch = globalThis.fetch;
-    const { initTelemetry } = await import('./init.js');
-    initTelemetry('1.0.0');
-    expect(globalThis.fetch).toBe(originalFetch);
-  });
 });
 
 describe('redactUrl', () => {

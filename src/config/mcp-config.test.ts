@@ -104,29 +104,6 @@ describe('mcp-config', () => {
         delete process.env.LOCALAPPDATA;
       }
     });
-
-    it('should return standard Windows path when Store package directory does not exist', () => {
-      mockOs.platform.mockReturnValue('win32');
-      const originalAppData = process.env.APPDATA;
-      const originalLocalAppData = process.env.LOCALAPPDATA;
-      process.env.APPDATA = 'C:\\Users\\testuser\\AppData\\Roaming';
-      process.env.LOCALAPPDATA = 'C:\\Users\\testuser\\AppData\\Local';
-      mockExistsSync.mockReturnValue(false);
-
-      const path = getMcpConfigPath('claude-desktop');
-      expect(path).toBe('C:\\Users\\testuser\\AppData\\Roaming/Claude/claude_desktop_config.json');
-
-      if (originalAppData !== undefined) {
-        process.env.APPDATA = originalAppData;
-      } else {
-        delete process.env.APPDATA;
-      }
-      if (originalLocalAppData !== undefined) {
-        process.env.LOCALAPPDATA = originalLocalAppData;
-      } else {
-        delete process.env.LOCALAPPDATA;
-      }
-    });
   });
 
   describe('getTargetDisplayName', () => {

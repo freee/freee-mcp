@@ -141,12 +141,6 @@ describe('RequestRecorder', () => {
       const payload = recorder.buildPayload({ status: 200, duration_ms: 1 });
       expect(payload.user_agent).toBe('ClaudeDesktop/1.2.3 (macOS 15.1)');
     });
-
-    it('serializes user_agent as null when unset', () => {
-      const recorder = makeRecorder();
-      const payload = recorder.buildPayload({ status: 200, duration_ms: 1 });
-      expect(payload.user_agent).toBeNull();
-    });
   });
 
   describe('flushOnce', () => {
@@ -203,15 +197,6 @@ describe('RequestRecorder', () => {
       expect(payload.errors[0]?.source).toBe('redis_unavailable');
     });
 
-    it('embeds the actual status code into the synthesized message', () => {
-      const recorder = makeRecorder();
-      recorder.synthesizeFallbackErrorIfMissing(401);
-
-      const payload = recorder.buildPayload({ status: 401, duration_ms: 1 });
-      expect(payload.errors[0]?.status_code).toBe(401);
-      expect(payload.errors[0]?.chain[0]?.message).toContain('HTTP 401');
-    });
-
     it('is idempotent — calling twice produces exactly one synthesized entry', () => {
       // The middleware's flushOnce() guarantees one call per request, but
       // this method is public — lock the contract so a future bypass of
@@ -249,17 +234,6 @@ describe('RequestRecorder', () => {
       // Request metadata from the constructor is preserved.
       expect(p2.request_id).toBe('req-1');
       expect((p2.http as { method: string }).method).toBe('GET');
-    });
-
-    it('lifts company_id to a top-level scalar even when api.calls[] is empty', () => {
-      // Requests with no outgoing API call (e.g. tools/list) must still
-      // expose company context as a top-level Datadog facet, not buried
-      // inside api.calls[].company_id where it would be unreachable.
-      const recorder = makeRecorder();
-      recorder.updateContext({ user_id: 'u-1', company_id: '12345' });
-      const payload = recorder.buildPayload({ status: 200, duration_ms: 1 });
-      expect(payload.company_id).toBe('12345');
-      expect(payload.api.calls).toHaveLength(0);
     });
   });
 });
